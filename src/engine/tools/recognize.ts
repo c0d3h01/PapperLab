@@ -1,0 +1,420 @@
+import { PDFDocument, TextRenderingMode, beginText, endText, setFontAndSize, setTextMatrix, setTextRenderingMode, showText, type PDFPage } from "@cantoo/pdf-lib";
+import { ToolError, invalid, throwIfAborted } from "../errors";
+import { FontBook } from "../fonts";
+import { Flow, heading, para, type Block } from "../layout/flow";
+import { inDisplaySpace } from "../pdf/geometry";
+import { encryptionNote, openPdf, savePdf } from "../pdf/open";
+import { canvasBytes, openPdfjs, pageText, renderPage, type PageText } from "../pdf/pdfjs";
+import { paperSize } from "../pdf/paper";
+import { pagePlainText } from "../text/structure";
+import { file, named, textFile } from "../util/files";
+import { parsePageList, range } from "../util/pages";
+import { rasterize } from "./raster";
+import type { ToolRun } from "../types";
+
+/* ------------------------------------------------------------------ OCR */
+
+interface OcrWord {
+  text: string;
+  x0: number;
+  y0: number;
+  x1: number;
+  y1: number;
+  baseline: number;
+}
+
+type TesseractWorker = {
+  recognize(image: unknown, options?: object, output?: object): Promise<{ data: { text: string; blocks: { paragraphs: { lines: { baseline: { y0: number; y1: number }; words: { text: string; bbox: { x0: number; y0: number; x1: number; y1: number } }[] }[] }[] }[] | null } }>;
+  terminate(): Promise<unknown>;
+};
+
+let workerFactory: (lang: string, logger: (p: number) => void) => Promise<TesseractWorker> = async (lang, logger) => {
+  const { createWorker } = await import("tesseract.js");
+  return (await createWorker(lang, 1, {
+    workerPath: "/vendor/tesseract/worker.min.js",
+    corePath: "/vendor/tesseract/core",
+    workerBlobURL: false,
+    logger: (m) => {
+      if (m.status === "recognizing text") logger(m.progress);
+    },
+  })) as unknown as TesseractWorker;
+};
+
+export function setOcrWorkerFactory(fn: typeof workerFactory) {
+  workerFactory = fn;
+}
+
+/** Writes recognised words as invisible text positioned over the page image. */
+export async function addInvisibleText(page: PDFPage, fonts: FontBook, words: OcrWord[], scale: number) {
+  await inDisplaySpace(page, async ({ height }) => {
+    for (const w of words) {
+      const text = w.text.trim();
+      if (!text) continue;
+      const width = (w.x1 - w.x0) / scale;
+      const size = Math.max(2, ((w.y1 - w.y0) / scale) * 0.92);
+      const x = w.x0 / scale;
+      const y = height - w.baseline / scale;
+      const segments = await fonts.segments(text, "sans");
+      const natural = segments.reduce((s, g) => s + g.font.widthOfTextAtSize(g.text, size), 0) || 1;
+      const squeeze = width / natural;
+      let cx = x;
+      for (const seg of segments) {
+        const key = page.node.newFontDictionary(seg.font.name, seg.font.ref);
+        page.pushOperators(
+          beginText(),
+          setTextRenderingMode(TextRenderingMode.Invisible),
+          setFontAndSize(key, size),
+          setTextMatrix(squeeze, 0, 0, 1, cx, y),
+          showText(seg.font.encodeText(seg.text)),
+          endText(),
+        );
+        cx += seg.font.widthOfTextAtSize(seg.text, size) * squeeze;
+      }
+    }
+  });
+}
+
+export const ocr: ToolRun = async ([f], options, ctx) => {
+  const doc = await openPdf(f!, options.password);
+  const { doc: pdf, close } = await openPdfjs(f!, options.password);
+  const lang = String(options.language || "eng");
+  const dpi = Number(options.dpi) || 300;
+  const wanted = parsePageList(options.pages, doc.getPageCount());
+  const pages = wanted.length ? wanted : range(0, doc.getPageCount() - 1);
+  const fonts = new FontBook(doc);
+  const texts: string[] = [];
+  let skipped = 0;
+  let recognised = 0;
+  let worker: TesseractWorker | null = null;
+  let current = 0;
+  try {
+    ctx.progress({ label: "Loading OCR engine and language data" });
+    worker = await workerFactory(lang, (p) => ctx.progress({ value: (current + p) / pages.length, label: `Recognising page ${pages[current]! + 1}` }));
+    for (const [n, i] of pages.entries()) {
+      throwIfAborted(ctx.signal);
+      current = n;
+      const page = await pdf.getPage(i + 1);
+      const existing = await pageText(page);
+      if (options.skipText !== false && existing.runs.reduce((s, r) => s + r.text.trim().length, 0) > 20) {
+        skipped++;
+        texts.push(pagePlainText(existing));
+        page.cleanup();
+        continue;
+      }
+      const { canvas, scale } = await renderPage(page, dpi, { annotations: false });
+      page.cleanup();
+      const { data } = await worker.recognize(canvas, {}, { blocks: true, text: true });
+      const words: OcrWord[] = [];
+      for (const block of data.blocks ?? [])
+        for (const p of block.paragraphs)
+          for (const line of p.lines)
+            for (const w of line.words) {
+              const b = w.bbox;
+              const base = line.baseline ? line.baseline.y0 + ((line.baseline.y1 - line.baseline.y0) * ((b.x0 + b.x1) / 2 - b.x0)) / Math.max(1, b.x1 - b.x0) : b.y1;
+              words.push({ text: w.text, ...b, baseline: Math.min(b.y1, Math.max(b.y0, base)) });
+            }
+      await addInvisibleText(doc.getPage(i), fonts, words, scale);
+      texts.push(data.text.trim());
+      recognised++;
+    }
+  } finally {
+    await worker?.terminate().catch(() => {});
+    await close();
+  }
+  const files = [file(named(f!.name, "ocr", "pdf"), await savePdf(doc), "pdf")];
+  if (options.alsoText) files.push(textFile(named(f!.name, "ocr", "txt"), texts.map((t, k) => `--- Page ${pages[k]! + 1} ---\n${t}`).join("\n\n")));
+  return {
+    files,
+    report: [
+      { label: "Pages recognised", value: String(recognised), tone: recognised ? "good" : "neutral" },
+      ...(skipped ? [{ label: "Already had text", value: String(skipped) }] : []),
+      { label: "Language", value: lang },
+      ...encryptionNote(doc),
+    ],
+  };
+};
+
+/* --------------------------------------------------------------- redact */
+
+const PATTERNS: Record<string, RegExp> = {
+  email: /[\w.+-]+@[\w-]+(\.[\w-]+)+/g,
+  phone: /(?<!\w)(\+?\d[\d ().-]{7,}\d)(?!\w)/g,
+  card: /(?<!\d)(?:\d[ -]?){13,19}(?!\d)/g,
+  iban: /\b[A-Z]{2}\d{2}(?: ?[A-Z0-9]{4}){2,7}(?: ?[A-Z0-9]{1,4})?\b/g,
+};
+
+function luhn(digits: string): boolean {
+  let sum = 0;
+  let alt = false;
+  for (let i = digits.length - 1; i >= 0; i--) {
+    let n = Number(digits[i]);
+    if (alt) n = n * 2 > 9 ? n * 2 - 9 : n * 2;
+    sum += n;
+    alt = !alt;
+  }
+  return digits.length >= 13 && sum % 10 === 0;
+}
+
+export interface RedactionBox {
+  page: number;
+  x: number;
+  y: number;
+  w: number;
+  h: number;
+}
+
+export interface Match {
+  page: number;
+  kind: string;
+  text: string;
+  boxes: RedactionBox[];
+}
+
+/** Finds terms and patterns in positioned text. Boxes are in display points, top-left origin. */
+export function findMatches(page: PageText, pageIndex: number, terms: string[], patterns: string[]): Match[] {
+  // Build a page string with a box for every character.
+  const chars: { box: RedactionBox | null }[] = [];
+  let str = "";
+  const runs = [...page.runs].sort((a, b) => a.y - b.y || a.x - b.x);
+  let prevY = -Infinity;
+  for (const r of runs) {
+    if (Math.abs(r.y - prevY) > r.size * 0.5 && str) {
+      str += "\n";
+      chars.push({ box: null });
+    } else if (str && !str.endsWith(" ")) {
+      str += " ";
+      chars.push({ box: null });
+    }
+    prevY = r.y;
+    const n = [...r.text].length || 1;
+    const cw = r.w / n;
+    for (const [k, ch] of [...r.text].entries()) {
+      str += ch;
+      chars.push({ box: { page: pageIndex, x: r.x + k * cw, y: r.y - r.size * 0.88, w: cw, h: r.size * 1.12 } });
+    }
+  }
+  const out: Match[] = [];
+  const collect = (re: RegExp, kind: string, check?: (s: string) => boolean) => {
+    for (const m of str.matchAll(re)) {
+      const value = m[0];
+      if (check && !check(value)) continue;
+      const start = [...str.slice(0, m.index)].length;
+      const len = [...value].length;
+      const boxes = mergeBoxes(chars.slice(start, start + len).flatMap((c) => (c.box ? [c.box] : [])));
+      if (boxes.length) out.push({ page: pageIndex, kind, text: value, boxes });
+    }
+  };
+  for (const t of terms) {
+    const escaped = t.trim().replace(/[.*+?^${}()|[\]\\]/g, "\\$&").replace(/\s+/g, "\\s+");
+    if (escaped) collect(new RegExp(escaped, "giu"), "term");
+  }
+  for (const p of patterns) {
+    const re = PATTERNS[p];
+    if (re) collect(new RegExp(re.source, re.flags), p, p === "card" ? (s) => luhn(s.replace(/\D/g, "")) : undefined);
+  }
+  return out;
+}
+
+/** Merges per-character boxes into one box per line. */
+function mergeBoxes(boxes: RedactionBox[]): RedactionBox[] {
+  const out: RedactionBox[] = [];
+  for (const b of boxes) {
+    const last = out.at(-1);
+    if (last && Math.abs(last.y - b.y) < b.h * 0.5) {
+      const right = Math.max(last.x + last.w, b.x + b.w);
+      last.x = Math.min(last.x, b.x);
+      last.w = right - last.x;
+      last.h = Math.max(last.h, b.h);
+    } else out.push({ ...b });
+  }
+  return out;
+}
+
+export const redact: ToolRun = async ([f], options, ctx) => {
+  const terms = String(options.terms ?? "")
+    .split(/\n/)
+    .map((t) => t.trim())
+    .filter(Boolean);
+  const patterns = Array.isArray(options.patterns) ? (options.patterns as string[]) : [];
+  // Boxes drawn in the Studio: fractions of the displayed page.
+  const drawn = (Array.isArray(options.boxes) ? options.boxes : []) as RedactionBox[];
+  if (!terms.length && !patterns.length && !drawn.length) throw invalid("Enter words to redact, pick a pattern, or draw boxes in the Studio.");
+  const doc = await openPdf(f!, options.password);
+  const { doc: pdf, close } = await openPdfjs(f!, options.password);
+  const byPage = new Map<number, RedactionBox[]>();
+  const matches: Match[] = [];
+  try {
+    for (let i = 0; i < pdf.numPages; i++) {
+      throwIfAborted(ctx.signal);
+      ctx.progress({ value: (i / pdf.numPages) * 0.3, label: `Searching page ${i + 1}` });
+      const page = await pdf.getPage(i + 1);
+      const text = await pageText(page);
+      page.cleanup();
+      const found = findMatches(text, i, terms, patterns);
+      matches.push(...found);
+      const boxes = found.flatMap((m) => m.boxes);
+      for (const d of drawn.filter((b) => b.page === i)) boxes.push({ page: i, x: d.x * text.width, y: d.y * text.height, w: d.w * text.width, h: d.h * text.height });
+      if (boxes.length) byPage.set(i, boxes);
+    }
+  } finally {
+    await close();
+  }
+  if (!byPage.size) throw new ToolError("empty", "Nothing matched, so nothing was redacted. Check spelling, or note that scanned pages need OCR first.");
+  const dpi = Number(options.dpi) || 200;
+  const pad = 1.5;
+  await rasterize(doc, f!.bytes, options.password, [...byPage.keys()].sort((a, b) => a - b), dpi, ctx, (i) => (g, scale) => {
+    g.fillStyle = "#000";
+    for (const b of byPage.get(i) ?? []) g.fillRect((b.x - pad) * scale, (b.y - pad) * scale, (b.w + pad * 2) * scale, (b.h + pad * 2) * scale);
+  });
+  // Metadata can leak the very names being redacted.
+  const leaks = (v: string | undefined) => Boolean(v) && terms.some((t) => v!.toLowerCase().includes(t.toLowerCase()));
+  if (leaks(doc.getTitle())) doc.setTitle("");
+  if (leaks(doc.getSubject())) doc.setSubject("");
+  if (leaks(doc.getKeywords())) doc.setKeywords([]);
+  const report = {
+    tool: "paperlab.redact",
+    document: f!.name,
+    redactedAt: new Date().toISOString(),
+    pages: [...byPage.keys()].map((p) => p + 1),
+    matches: matches.map((m) => ({ page: m.page + 1, kind: m.kind, length: m.text.length, preview: m.text.length > 4 ? `${m.text.slice(0, 2)}…${m.text.slice(-1)}` : "…" })),
+    drawnBoxes: drawn.length,
+  };
+  return {
+    files: [file(named(f!.name, "redacted", "pdf"), await savePdf(doc), "pdf"), textFile(named(f!.name, "redaction-report", "json"), JSON.stringify(report, null, 2), "json")],
+    report: [
+      { label: "Matches", value: String(matches.length) },
+      { label: "Pages rebuilt as images", value: report.pages.join(", ") },
+      { label: "Other pages", value: "Unchanged, text still selectable" },
+    ],
+    data: report,
+  };
+};
+
+/* -------------------------------------------------------------- compare */
+
+/** Word-level diff (LCS) returning removed and added word runs. */
+export function diffWords(a: string[], b: string[]): { op: "same" | "add" | "del"; words: string[] }[] {
+  const n = a.length;
+  const m = b.length;
+  if (n * m > 4_000_000) {
+    // Too large for a full table: report whole-page replacement.
+    return [{ op: "del", words: a }, { op: "add", words: b }];
+  }
+  const dp = Array.from({ length: n + 1 }, () => new Uint32Array(m + 1));
+  for (let i = n - 1; i >= 0; i--) for (let j = m - 1; j >= 0; j--) dp[i]![j] = a[i] === b[j] ? dp[i + 1]![j + 1]! + 1 : Math.max(dp[i + 1]![j]!, dp[i]![j + 1]!);
+  const out: { op: "same" | "add" | "del"; words: string[] }[] = [];
+  const push = (op: "same" | "add" | "del", w: string) => {
+    const last = out.at(-1);
+    if (last?.op === op) last.words.push(w);
+    else out.push({ op, words: [w] });
+  };
+  let i = 0;
+  let j = 0;
+  while (i < n && j < m) {
+    if (a[i] === b[j]) push("same", a[i++]!), j++;
+    else if (dp[i + 1]![j]! >= dp[i]![j + 1]!) push("del", a[i++]!);
+    else push("add", b[j++]!);
+  }
+  while (i < n) push("del", a[i++]!);
+  while (j < m) push("add", b[j++]!);
+  return out;
+}
+
+export const compare: ToolRun = async (files, options, ctx) => {
+  if (files.length !== 2) throw invalid("Choose exactly two PDFs: the original first, then the revised version.");
+  const [fa, fb] = files as [typeof files[0], typeof files[0]];
+  const A = await openPdfjs(fa!, options.password);
+  const B = await openPdfjs(fb!, options.password);
+  const dpi = Number(options.dpi) || 110;
+  const out = await PDFDocument.create();
+  const flow = new Flow(out, { size: paperSize("a4"), margin: 48 });
+  const pages = Math.max(A.doc.numPages, B.doc.numPages);
+  const summary: { page: number; pixels: number; added: string[]; removed: string[] }[] = [];
+  try {
+    for (let i = 0; i < pages; i++) {
+      throwIfAborted(ctx.signal);
+      ctx.progress({ value: i / pages, label: `Comparing page ${i + 1} of ${pages}` });
+      const pa = i < A.doc.numPages ? await A.doc.getPage(i + 1) : null;
+      const pb = i < B.doc.numPages ? await B.doc.getPage(i + 1) : null;
+      const ra = pa ? await renderPage(pa, dpi) : null;
+      const rb = pb ? await renderPage(pb, dpi) : null;
+      const ta = pa ? (await pageText(pa)).runs.map((r) => r.text).join(" ").split(/\s+/).filter(Boolean) : [];
+      const tb = pb ? (await pageText(pb)).runs.map((r) => r.text).join(" ").split(/\s+/).filter(Boolean) : [];
+      const diff = diffWords(ta, tb);
+      const added = diff.filter((d) => d.op === "add").map((d) => d.words.join(" "));
+      const removed = diff.filter((d) => d.op === "del").map((d) => d.words.join(" "));
+      const base = rb ?? ra!;
+      const w = base.width;
+      const h = base.height;
+      const g = base.canvas.getContext("2d") as CanvasRenderingContext2D | OffscreenCanvasRenderingContext2D;
+      let changed = 0;
+      if (ra && rb) {
+        const ga = ra.canvas.getContext("2d") as CanvasRenderingContext2D | OffscreenCanvasRenderingContext2D;
+        const da = ga.getImageData(0, 0, Math.min(w, ra.width), Math.min(h, ra.height));
+        const db = g.getImageData(0, 0, w, h);
+        for (let y = 0; y < h; y++) {
+          for (let x = 0; x < w; x++) {
+            const k = (y * w + x) * 4;
+            const inA = x < da.width && y < da.height;
+            const ka = (y * da.width + x) * 4;
+            const delta = inA ? Math.abs(db.data[k]! - da.data[ka]!) + Math.abs(db.data[k + 1]! - da.data[ka + 1]!) + Math.abs(db.data[k + 2]! - da.data[ka + 2]!) : 255;
+            if (delta > 60) {
+              changed++;
+              db.data[k] = 236;
+              db.data[k + 1] = 18;
+              db.data[k + 2] = 120;
+            } else {
+              // Fade unchanged content so the differences stand out.
+              db.data[k] = 255 - (255 - db.data[k]!) * 0.35;
+              db.data[k + 1] = 255 - (255 - db.data[k + 1]!) * 0.35;
+              db.data[k + 2] = 255 - (255 - db.data[k + 2]!) * 0.35;
+            }
+          }
+        }
+        g.putImageData(db, 0, 0);
+      }
+      pa?.cleanup();
+      pb?.cleanup();
+      const pct = ra && rb ? (changed / (w * h)) * 100 : 100;
+      summary.push({ page: i + 1, pixels: Number(pct.toFixed(2)), added, removed });
+      if (pct === 0 && !added.length && !removed.length) continue;
+      const blocks: Block[] = [heading(`Page ${i + 1}${!pa ? " — only in revised" : !pb ? " — only in original" : ""}`, 2)];
+      blocks.push(para(`${pct.toFixed(2)}% of pixels changed · ${added.length} insertion(s) · ${removed.length} deletion(s)`, { size: 9, color: [0.35, 0.38, 0.4], spaceAfter: 8 }));
+      blocks.push({ kind: "image", bytes: await canvasBytes(base.canvas, "image/jpeg", 0.85), format: "jpg", width: flow.contentWidth, align: "center", spaceAfter: 10 });
+      for (const r of removed.slice(0, 40)) blocks.push(para(`− ${r}`, { size: 9, color: [0.71, 0.14, 0.14], spaceAfter: 2 }));
+      for (const a of added.slice(0, 40)) blocks.push(para(`+ ${a}`, { size: 9, color: [0.04, 0.42, 0.29], spaceAfter: 2 }));
+      if (flow.pages.length) await flow.add({ kind: "pagebreak" });
+      else await flow.newPage();
+      await flow.addAll(blocks);
+    }
+  } finally {
+    await A.close();
+    await B.close();
+  }
+  const changedPages = summary.filter((s) => s.pixels > 0 || s.added.length || s.removed.length);
+  // Cover page with the summary, followed by one page per changed page.
+  const final = await PDFDocument.create();
+  const cover = new Flow(final, { size: paperSize("a4"), margin: 56 });
+  await cover.newPage();
+  await cover.addAll([
+    heading("Comparison report"),
+    para(`Original: ${fa!.name} (${A.doc.numPages} pages)`, { size: 11, spaceAfter: 2 }),
+    para(`Revised: ${fb!.name} (${B.doc.numPages} pages)`, { size: 11, spaceAfter: 12 }),
+    para(
+      changedPages.length
+        ? `${changedPages.length} of ${pages} page(s) differ. Changed pixels are shown in magenta on the revised page; unchanged content is faded.`
+        : "No visible or textual differences were found.",
+      { size: 11 },
+    ),
+  ]);
+  for (const p of await final.copyPages(out, out.getPageIndices())) final.addPage(p);
+  return {
+    files: [file(named(fb!.name, "comparison", "pdf"), await savePdf(final), "pdf")],
+    report: [
+      { label: "Pages compared", value: String(pages) },
+      { label: "Pages with changes", value: String(changedPages.length), tone: changedPages.length ? "warn" : "good" },
+    ],
+    data: { original: fa!.name, revised: fb!.name, pages: summary },
+  };
+};
+

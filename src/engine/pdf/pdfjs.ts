@@ -48,7 +48,6 @@ export async function openPdfjs(input: InputFile | Uint8Array, password?: unknow
     standardFontDataUrl: `${assetBase}standard_fonts/`,
     wasmUrl: `${assetBase}wasm/`,
     iccUrl: `${assetBase}iccs/`,
-    isEvalSupported: false,
     verbosity: 0,
   });
   try {

@@ -1,0 +1,61 @@
+import type { ToolRun } from "./types";
+
+/*
+ * Where each tool runs. "worker" tools use only pdf-lib, fflate, qpdf and
+ * OffscreenCanvas, so they run in a dedicated Web Worker and never block
+ * the page. "main" tools need pdf.js rendering, tesseract.js, DOMParser or
+ * the network, so they run on the main thread (pdf.js and tesseract still
+ * do their heavy lifting in their own workers).
+ */
+
+type Loader = () => Promise<ToolRun>;
+
+export const WORKER_TOOLS: Record<string, Loader> = {
+  merge: () => import("./tools/organize").then((m) => m.merge),
+  split: () => import("./tools/organize").then((m) => m.split),
+  "remove-pages": () => import("./tools/organize").then((m) => m.removePages),
+  "extract-pages": () => import("./tools/organize").then((m) => m.extractPages),
+  organize: () => import("./tools/organize").then((m) => m.organize),
+  rotate: () => import("./tools/organize").then((m) => m.rotate),
+  crop: () => import("./tools/organize").then((m) => m.crop),
+  "n-up": () => import("./tools/organize").then((m) => m.nUp),
+  booklet: () => import("./tools/organize").then((m) => m.booklet),
+  compress: () => import("./tools/images").then((m) => m.compress),
+  repair: () => import("./tools/images").then((m) => m.repair),
+  "jpg-to-pdf": () => import("./tools/images").then((m) => m.imagesToPdf),
+  "scan-to-pdf": () => import("./tools/images").then((m) => m.scanToPdf),
+  "extract-images": () => import("./tools/images").then((m) => m.extractImages),
+  "word-to-pdf": () => import("./tools/office").then((m) => m.wordToPdf),
+  "powerpoint-to-pdf": () => import("./tools/office").then((m) => m.powerpointToPdf),
+  "excel-to-pdf": () => import("./tools/office").then((m) => m.excelToPdf),
+  "page-numbers": () => import("./tools/stamp").then((m) => m.pageNumbers),
+  watermark: () => import("./tools/stamp").then((m) => m.watermark),
+  edit: () => import("./tools/annotate").then((m) => m.edit),
+  sign: () => import("./tools/annotate").then((m) => m.sign),
+  metadata: () => import("./tools/document").then((m) => m.metadata),
+  protect: () => import("./tools/document").then((m) => m.protect),
+  unlock: () => import("./tools/document").then((m) => m.unlock),
+  "fill-form": () => import("./tools/document").then((m) => m.fillForm),
+  "export-form": () => import("./tools/document").then((m) => m.exportForm),
+};
+
+export const MAIN_TOOLS: Record<string, Loader> = {
+  ocr: () => import("./tools/recognize").then((m) => m.ocr),
+  redact: () => import("./tools/recognize").then((m) => m.redact),
+  compare: () => import("./tools/recognize").then((m) => m.compare),
+  pdfa: () => import("./tools/raster").then((m) => m.pdfa),
+  flatten: () => import("./tools/raster").then((m) => m.flatten),
+  "pdf-to-jpg": () => import("./tools/convert").then((m) => m.pdfToJpg),
+  "pdf-to-word": () => import("./tools/convert").then((m) => m.pdfToWord),
+  "pdf-to-powerpoint": () => import("./tools/convert").then((m) => m.pdfToPowerpoint),
+  "pdf-to-excel": () => import("./tools/convert").then((m) => m.pdfToExcel),
+  "pdf-to-text": () => import("./tools/convert").then((m) => m.pdfToText),
+  "pdf-to-markdown": () => import("./tools/convert").then((m) => m.pdfToMarkdown),
+  "html-to-pdf": () => import("./tools/ai").then((m) => m.htmlToPdf),
+  summarize: () => import("./tools/ai").then((m) => m.summarize),
+  translate: () => import("./tools/ai").then((m) => m.translate),
+};
+
+export function threadOf(id: string): "worker" | "main" | null {
+  return id in WORKER_TOOLS ? "worker" : id in MAIN_TOOLS ? "main" : null;
+}

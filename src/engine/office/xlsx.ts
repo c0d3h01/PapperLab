@@ -1,4 +1,4 @@
-import { attr, child, children, descendants, text, type XNode } from "../util/xml";
+import { attr, child, children, descendants, text } from "../util/xml";
 import { OoxmlPackage, relId, root } from "./package";
 
 /*
