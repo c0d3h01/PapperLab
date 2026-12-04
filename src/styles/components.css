@@ -1,0 +1,424 @@
+/* ==========================================================================
+   Component primitives shared by Astro markup and Svelte components.
+   Naming: .block, .block__part, .block--variant; state via aria-* or .is-*.
+   Only semantic (tier 2) and component (tier 3) tokens appear below.
+   ========================================================================== */
+
+@layer components {
+  /* ---- Label: the mono, letter-spaced eyebrow used across the site ------- */
+  .label {
+    font: var(--label-font);
+    letter-spacing: var(--tracking-label);
+    text-transform: uppercase;
+    color: var(--color-text-muted);
+  }
+  .label--accent {
+    color: var(--color-accent-text);
+  }
+
+  /* ---- Button ------------------------------------------------------------ */
+  .btn {
+    --_bg: var(--color-surface);
+    --_fg: var(--color-text);
+    --_border: var(--color-border-strong);
+    --_shadow: none;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: var(--space-2);
+    min-height: var(--button-height);
+    padding: 0 var(--button-padding-x);
+    border: var(--border-thin) solid var(--_border);
+    border-radius: var(--radius-none);
+    background: var(--_bg);
+    color: var(--_fg);
+    font: var(--button-font);
+    letter-spacing: var(--tracking-normal);
+    text-decoration: none;
+    white-space: nowrap;
+    box-shadow: var(--_shadow);
+    transition:
+      transform var(--duration-fast) var(--ease-out),
+      box-shadow var(--duration-fast) var(--ease-out),
+      background var(--duration-fast),
+      color var(--duration-fast);
+    -webkit-tap-highlight-color: transparent;
+  }
+  .btn:hover:not(:disabled, [aria-disabled="true"]) {
+    --_bg: var(--color-sunken);
+  }
+  .btn:active:not(:disabled, [aria-disabled="true"]) {
+    transform: translate(var(--button-press-offset), var(--button-press-offset));
+    box-shadow: none;
+  }
+  .btn:disabled,
+  .btn[aria-disabled="true"] {
+    opacity: 0.5;
+    box-shadow: none;
+  }
+  .btn--primary {
+    --_bg: var(--color-accent);
+    --_fg: var(--color-on-accent);
+    --_border: var(--color-border-strong);
+    --_shadow: var(--button-shadow);
+  }
+  .btn--primary:hover:not(:disabled, [aria-disabled="true"]) {
+    --_bg: var(--color-accent-strong);
+  }
+  .btn--ink {
+    --_bg: var(--color-inverse);
+    --_fg: var(--color-on-inverse);
+    --_shadow: var(--shadow-ghost-sm);
+  }
+  .btn--ink:hover:not(:disabled, [aria-disabled="true"]) {
+    --_bg: var(--color-text-soft);
+  }
+  .btn--ghost {
+    --_bg: transparent;
+    --_border: var(--color-border);
+  }
+  .btn--quiet {
+    --_bg: transparent;
+    --_border: transparent;
+  }
+  .btn--danger {
+    --_bg: var(--color-danger);
+    --_fg: var(--color-on-accent);
+    --_shadow: var(--button-shadow);
+  }
+  .btn--danger:hover:not(:disabled, [aria-disabled="true"]) {
+    --_bg: color-mix(in srgb, var(--color-danger) 85%, var(--color-text));
+  }
+  .btn--sm {
+    --button-height: var(--size-control-sm);
+    --button-padding-x: var(--space-3);
+    font-size: var(--text-xs);
+  }
+  .btn--lg {
+    --button-height: var(--size-control-lg);
+    --button-padding-x: var(--space-6);
+    font-size: var(--text-md);
+  }
+  .btn--block {
+    width: 100%;
+  }
+  .btn--icon {
+    min-width: var(--size-hit);
+    min-height: var(--size-hit);
+    padding: 0;
+  }
+  .btn[aria-busy="true"] {
+    cursor: progress;
+  }
+  .btn[aria-busy="true"]::before {
+    content: "";
+    width: 0.9em;
+    height: 0.9em;
+    border: var(--border-thick) solid currentColor;
+    border-right-color: transparent;
+    border-radius: var(--radius-round);
+    animation: pl-spin 0.7s linear infinite;
+  }
+
+  /* ---- Tag / status badge ----------------------------------------------- */
+  .tag {
+    display: inline-flex;
+    align-items: center;
+    gap: var(--space-1-5);
+    min-height: 1.5rem;
+    padding: 0 var(--space-2);
+    border: var(--border-thin) solid var(--color-divider);
+    background: var(--color-surface);
+    color: var(--color-text-muted);
+    font: var(--label-font);
+    letter-spacing: var(--tracking-label);
+    text-transform: uppercase;
+    white-space: nowrap;
+  }
+  .tag--accent { color: var(--color-accent-text); border-color: currentColor; }
+  .tag--success { color: var(--color-success); border-color: currentColor; background: var(--color-success-tint); }
+  .tag--danger { color: var(--color-danger); border-color: currentColor; background: var(--color-danger-tint); }
+  .tag--warning { color: var(--color-warning); border-color: currentColor; background: var(--color-warning-tint); }
+  .tag__dot {
+    width: 0.5rem;
+    height: 0.5rem;
+    border-radius: var(--radius-round);
+    background: currentColor;
+  }
+
+  /* ---- Card --------------------------------------------------------------- */
+  .card {
+    position: relative;
+    background: var(--card-bg);
+    border: var(--border-thin) solid var(--card-border);
+    box-shadow: var(--card-shadow);
+    padding: var(--card-padding);
+  }
+  .card--flat {
+    box-shadow: none;
+    border-color: var(--color-divider);
+  }
+  /* Registration marks: four corner ticks, the PaperLab signature frame. */
+  .card--registered::before,
+  .card--registered::after {
+    content: "";
+    position: absolute;
+    inset: var(--space-2);
+    pointer-events: none;
+    background:
+      linear-gradient(var(--color-text), var(--color-text)) top left / 14px 1px,
+      linear-gradient(var(--color-text), var(--color-text)) top left / 1px 14px,
+      linear-gradient(var(--color-text), var(--color-text)) top right / 14px 1px,
+      linear-gradient(var(--color-text), var(--color-text)) top right / 1px 14px;
+    background-repeat: no-repeat;
+  }
+  .card--registered::after {
+    transform: scaleY(-1);
+  }
+
+  /* ---- Form fields -------------------------------------------------------- */
+  .field {
+    display: grid;
+    gap: var(--space-1-5);
+    min-width: 0;
+  }
+  .field__label {
+    font-size: var(--text-sm);
+    font-weight: var(--weight-semibold);
+    color: var(--color-text);
+  }
+  .field__required {
+    color: var(--color-danger);
+    margin-left: var(--space-0-5);
+  }
+  .field__help {
+    font-size: var(--text-xs);
+    color: var(--color-text-muted);
+    line-height: var(--leading-snug);
+  }
+  .field__error {
+    font-size: var(--text-xs);
+    color: var(--color-danger);
+    font-weight: var(--weight-medium);
+  }
+  .input,
+  .select,
+  .textarea {
+    width: 100%;
+    min-height: var(--field-height);
+    padding: var(--space-2) var(--space-3);
+    background: var(--field-bg);
+    border: var(--border-thin) solid var(--field-border);
+    border-radius: var(--field-radius);
+    color: var(--color-text);
+    font-size: var(--text-sm);
+    transition: border-color var(--duration-fast), box-shadow var(--duration-fast);
+  }
+  .textarea {
+    min-height: 6rem;
+    resize: vertical;
+    line-height: var(--leading-normal);
+  }
+  .input::placeholder,
+  .textarea::placeholder {
+    color: var(--color-text-subtle);
+  }
+  .input:focus-visible,
+  .select:focus-visible,
+  .textarea:focus-visible {
+    outline: none;
+    border-color: var(--field-border-focus);
+    box-shadow: 0 0 0 1px var(--field-border-focus);
+  }
+  .input[aria-invalid="true"],
+  .textarea[aria-invalid="true"] {
+    border-color: var(--color-danger);
+  }
+  .input-group {
+    display: flex;
+    align-items: stretch;
+  }
+  .input-group .input {
+    border-right: 0;
+  }
+  .input-group__suffix {
+    display: grid;
+    place-items: center;
+    padding: 0 var(--space-3);
+    border: var(--border-thin) solid var(--field-border);
+    background: var(--color-sunken);
+    color: var(--color-text-muted);
+    font: var(--label-font);
+  }
+
+  /* Switch: a real checkbox with role="switch". */
+  .switch {
+    display: flex;
+    align-items: flex-start;
+    gap: var(--space-3);
+    cursor: pointer;
+  }
+  .switch__input {
+    appearance: none;
+    flex: none;
+    position: relative;
+    width: 2.5rem;
+    height: 1.375rem;
+    margin: 0;
+    border: var(--border-thin) solid var(--color-border-strong);
+    background: var(--color-sunken);
+    cursor: pointer;
+    transition: background var(--duration-fast);
+  }
+  .switch__input::after {
+    content: "";
+    position: absolute;
+    top: 2px;
+    left: 2px;
+    width: 1rem;
+    height: 1rem;
+    background: var(--color-text);
+    transition: transform var(--duration-fast) var(--ease-out), background var(--duration-fast);
+  }
+  .switch__input:checked {
+    background: var(--color-accent);
+  }
+  .switch__input:checked::after {
+    transform: translateX(1.125rem);
+    background: var(--color-on-accent);
+  }
+  .switch__text {
+    display: grid;
+    gap: var(--space-0-5);
+  }
+
+  /* Segmented control: radio inputs styled as a button row. */
+  .segmented {
+    display: inline-flex;
+    flex-wrap: wrap;
+    border: var(--border-thin) solid var(--color-border-strong);
+    background: var(--color-surface);
+  }
+  .segmented__option {
+    position: relative;
+  }
+  .segmented__option input {
+    position: absolute;
+    opacity: 0;
+    inset: 0;
+    margin: 0;
+    cursor: pointer;
+  }
+  .segmented__option span {
+    display: grid;
+    place-items: center;
+    min-height: var(--size-control-md);
+    padding: 0 var(--space-4);
+    font-size: var(--text-sm);
+    font-weight: var(--weight-medium);
+    border-right: var(--border-thin) solid var(--color-divider);
+  }
+  .segmented__option:last-child span {
+    border-right: 0;
+  }
+  .segmented__option input:checked + span {
+    background: var(--color-inverse);
+    color: var(--color-on-inverse);
+  }
+  .segmented__option input:focus-visible + span {
+    outline: var(--border-thick) solid var(--color-focus);
+    outline-offset: -4px;
+  }
+
+  input[type="range"] {
+    width: 100%;
+    accent-color: var(--color-accent);
+  }
+  input[type="checkbox"]:not(.switch__input),
+  input[type="radio"] {
+    accent-color: var(--color-accent);
+    width: 1rem;
+    height: 1rem;
+  }
+
+  /* ---- Notice: inline feedback ----------------------------------------- */
+  .notice {
+    display: flex;
+    gap: var(--space-3);
+    align-items: flex-start;
+    padding: var(--space-3) var(--space-4);
+    border-left: var(--border-thick) solid var(--color-accent);
+    background: var(--color-accent-tint);
+    color: var(--color-text);
+    font-size: var(--text-sm);
+  }
+  .notice--success { border-color: var(--color-success); background: var(--color-success-tint); }
+  .notice--danger { border-color: var(--color-danger); background: var(--color-danger-tint); }
+  .notice--warning { border-color: var(--color-warning); background: var(--color-warning-tint); }
+
+  /* ---- Progress ----------------------------------------------------------- */
+  .progress {
+    position: relative;
+    height: 0.5rem;
+    background: var(--color-sunken);
+    border: var(--border-thin) solid var(--color-border-strong);
+    overflow: hidden;
+  }
+  .progress__bar {
+    height: 100%;
+    background: var(--color-accent);
+    transition: width var(--duration-base) var(--ease-out);
+  }
+  .progress--indeterminate .progress__bar {
+    width: 35%;
+    animation: pl-indeterminate 1.1s var(--ease-in-out) infinite;
+  }
+
+  .kbd {
+    display: inline-block;
+    padding: 0 var(--space-1-5);
+    border: var(--border-thin) solid var(--color-border);
+    border-bottom-width: var(--border-thick);
+    font: var(--label-font);
+    color: var(--color-text-muted);
+  }
+
+  /* ---- Prose: long-form reading ------------------------------------------- */
+  .prose {
+    max-width: 68ch;
+    line-height: var(--leading-relaxed);
+  }
+  .prose > * + * {
+    margin-top: var(--space-4);
+  }
+  .prose h2 {
+    font-size: var(--text-xl);
+    margin-top: var(--space-10);
+  }
+  .prose h3 {
+    font-size: var(--text-lg);
+    margin-top: var(--space-8);
+  }
+  .prose ul,
+  .prose ol {
+    padding-left: var(--space-5);
+  }
+  .prose li + li {
+    margin-top: var(--space-1);
+  }
+}
+
+@keyframes pl-spin {
+  to {
+    transform: rotate(1turn);
+  }
+}
+
+@keyframes pl-indeterminate {
+  from {
+    transform: translateX(-100%);
+  }
+  to {
+    transform: translateX(300%);
+  }
+}

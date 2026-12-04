@@ -1,0 +1,51 @@
+{
+  "name": "paperlab",
+  "version": "2.0.0",
+  "private": true,
+  "type": "module",
+  "description": "PaperLab: a private PDF workshop that runs in your browser, hosted on Cloudflare.",
+  "license": "Apache-2.0",
+  "engines": {
+    "node": ">=22"
+  },
+  "scripts": {
+    "vendor": "node scripts/vendor.mjs",
+    "dev": "npm run vendor && astro dev",
+    "build": "npm run vendor && astro build",
+    "preview": "npm run build && wrangler dev",
+    "deploy": "npm run build && wrangler deploy",
+    "check": "npm run check:types && npm run check:tokens",
+    "check:types": "astro sync && svelte-check --tsconfig ./tsconfig.json --fail-on-warnings && tsc -p worker/tsconfig.json --noEmit",
+    "check:tokens": "node scripts/lint-tokens.mjs",
+    "test": "vitest run",
+    "test:e2e": "node tests/e2e/run.mjs",
+    "cf-typegen": "wrangler types worker/worker-configuration.d.ts"
+  },
+  "devDependencies": {
+    "@astrojs/svelte": "^9.1.6",
+    "@expo-google-fonts/noto-sans": "^0.4.2",
+    "@expo-google-fonts/noto-sans-arabic": "^0.4.3",
+    "@expo-google-fonts/noto-sans-devanagari": "^0.4.2",
+    "@expo-google-fonts/noto-sans-jp": "^0.4.4",
+    "@expo-google-fonts/noto-sans-kr": "^0.4.4",
+    "@expo-google-fonts/noto-sans-sc": "^0.4.4",
+    "@types/node": "^22.20.7",
+    "astro": "^7.4.14",
+    "playwright": "^1.63.0",
+    "svelte": "^5.60.2",
+    "svelte-check": "^4.7.9",
+    "typescript": "~5.9.3",
+    "vitest": "^5.1.2",
+    "wrangler": "^4.171.0"
+  },
+  "dependencies": {
+    "@cantoo/fontkit": "^2.0.12",
+    "@cantoo/pdf-lib": "^2.11.1",
+    "@neslinesli93/qpdf-wasm": "^0.3.1",
+    "fflate": "^0.8.3",
+    "hono": "^4.13.23",
+    "pdfjs-dist": "^6.5.438",
+    "tesseract.js": "^7.0.0",
+    "utif": "^3.1.0"
+  }
+}
