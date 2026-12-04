@@ -347,13 +347,11 @@ export class Flow {
     for (let r = 0; r < t.rows.length; r++) {
       const row = t.rows[r]!;
       const { h } = await measure(row);
-      const startPage = this.pages.length;
       if (this.y - h < this.bottom) {
         await this.newPage();
         // Repeat header rows on each new page of the table.
         if (r >= headerRows) for (let k = 0; k < headerRows; k++) await drawRow(t.rows[k]!);
       }
-      void startPage;
       await drawRow(row);
     }
     this.y -= t.spaceAfter ?? 10;
