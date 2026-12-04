@@ -1,0 +1,54 @@
+---
+import "~/styles/global.css";
+import Footer from "~/components/Footer.astro";
+import Header from "~/components/Header.astro";
+import Toaster from "~/components/Toaster.svelte";
+
+interface Props {
+  title: string;
+  description: string;
+  /** Structured data for search engines. */
+  jsonLd?: Record<string, unknown>;
+  bare?: boolean;
+}
+const { title, description, jsonLd, bare = false } = Astro.props;
+const fullTitle = title === "PaperLab" ? "PaperLab · Every PDF task, on your own device" : `${title} · PaperLab`;
+const canonical = new URL(Astro.url.pathname, Astro.site).toString();
+---
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>{fullTitle}</title>
+    <meta name="description" content={description} />
+    <link rel="canonical" href={canonical} />
+    <link rel="icon" href="/favicon.svg" type="image/svg+xml" />
+    <link rel="manifest" href="/manifest.webmanifest" />
+    <meta name="theme-color" content="#eef0ee" media="(prefers-color-scheme: light)" />
+    <meta name="theme-color" content="#101316" media="(prefers-color-scheme: dark)" />
+    <meta property="og:type" content="website" />
+    <meta property="og:title" content={fullTitle} />
+    <meta property="og:description" content={description} />
+    <meta property="og:url" content={canonical} />
+    <meta name="twitter:card" content="summary" />
+    {jsonLd && <script type="application/ld+json" set:html={JSON.stringify(jsonLd)} />}
+    <script is:inline>
+      // Apply the saved or system theme before first paint.
+      try {
+        const saved = localStorage.getItem("paperlab-theme");
+        const dark = saved ? saved === "dark" : matchMedia("(prefers-color-scheme: dark)").matches;
+        document.documentElement.dataset.theme = dark ? "dark" : "light";
+      } catch {}
+    </script>
+  </head>
+  <body>
+    <a class="skip-link" href="#main">Skip to content</a>
+    <Header />
+    <main id="main" tabindex="-1">
+      <slot />
+    </main>
+    {!bare && <Footer />}
+    <Toaster client:idle />
+  </body>
+</html>

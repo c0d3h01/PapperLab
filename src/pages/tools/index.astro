@@ -1,0 +1,23 @@
+---
+import ToolCard from "~/components/ToolCard.astro";
+import ToolFilter from "~/components/ToolFilter.svelte";
+import { GROUPS, TOOLS, toolsByGroup } from "~/catalog/tools";
+import Base from "~/layouts/Base.astro";
+---
+<Base title="All PDF tools" description={`All ${TOOLS.length} PaperLab tools: organise, optimise, convert, edit, secure, fill forms and ask questions — in your browser.`}>
+  <section class="shell tool-hero">
+    <span class="label">The toolbox</span>
+    <h1 class="page-title">{TOOLS.length} tools, one quiet bench.</h1>
+    <p class="lede" style="max-width: 44rem">Every tool runs on this device. Tools marked AI send extracted text to Workers AI; Cloud tools capture web pages with Browser Run.</p>
+    <div style="margin-top: var(--space-6)"><ToolFilter client:load /></div>
+  </section>
+  <div class="shell">
+    {GROUPS.map((g) => (
+      <section data-group={g.id} data-section>
+        <div class="group-heading"><span class="label">{g.label}</span><h2>{g.name}</h2><span class="muted">{g.blurb}</span></div>
+        <div class="tool-grid">{toolsByGroup(g.id).map((t) => <ToolCard tool={t} />)}</div>
+      </section>
+    ))}
+    <p id="no-results" class="notice" hidden>No tool matches that search.</p>
+  </div>
+</Base>
