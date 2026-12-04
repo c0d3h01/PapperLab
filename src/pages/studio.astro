@@ -1,0 +1,14 @@
+---
+import Studio from "~/components/studio/Studio.svelte";
+import Base from "~/layouts/Base.astro";
+---
+<Base title="Studio" description="Edit, sign, organise, redact and crop PDFs visually. Pages render in your browser; nothing is uploaded.">
+  <section class="shell tool-hero">
+    <span class="label">The Studio</span>
+    <h1 class="page-title">Work on the page itself.</h1>
+    <p class="lede" style="max-width: 44rem">Type, draw, sign, rearrange, black out and trim — with your document open right here. Export when you are done; nothing leaves this device.</p>
+  </section>
+  <div class="shell" style="padding-bottom: var(--space-16)">
+    <Studio client:load />
+  </div>
+</Base>

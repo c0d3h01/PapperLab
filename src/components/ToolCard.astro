@@ -1,0 +1,16 @@
+---
+import type { Tool } from "~/catalog/types";
+import { toolHref } from "~/catalog/tools";
+import Icon from "./Icon.astro";
+interface Props {
+  tool: Tool;
+}
+const { tool } = Astro.props;
+const runtime = tool.runtime === "ai" ? "AI" : tool.runtime === "cloud" ? "Cloud" : null;
+---
+<a class="tool-card" href={toolHref(tool.id)} data-group={tool.group} data-tool={tool.id} data-keywords={[tool.name, tool.short, ...tool.keywords].join(" ").toLowerCase()}>
+  <span class="tool-card__icon"><Icon name={tool.icon} size={22} /></span>
+  <span class="tool-card__name">{tool.name}</span>
+  <span class="tool-card__tagline">{tool.tagline}</span>
+  {runtime && <span class="tag tool-card__runtime" title={tool.runtime === "ai" ? "Sends extracted text to Workers AI" : "Uses Cloudflare Browser Run for web pages"}>{runtime}</span>}
+</a>

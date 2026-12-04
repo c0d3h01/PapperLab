@@ -1,0 +1,81 @@
+---
+import Icon from "~/components/Icon.astro";
+import QuickDrop from "~/components/QuickDrop.svelte";
+import ToolCard from "~/components/ToolCard.astro";
+import { POPULAR_TOOLS, TOOLS } from "~/catalog/tools";
+import Base from "~/layouts/Base.astro";
+
+const jsonLd = {
+  "@context": "https://schema.org",
+  "@type": "WebApplication",
+  name: "PaperLab",
+  applicationCategory: "UtilitiesApplication",
+  operatingSystem: "Any (web browser)",
+  description: "Free PDF tools that run in your browser: merge, split, compress, convert, edit, sign, redact, OCR and more.",
+  offers: { "@type": "Offer", price: "0", priceCurrency: "USD" },
+};
+---
+<Base title="PaperLab" description={`${TOOLS.length} PDF tools that run entirely in your browser. Merge, split, compress, convert, sign, redact, OCR — your files never leave your device.`} jsonLd={jsonLd}>
+  <section class="hero">
+    <div class="shell hero__grid">
+      <div class="stack" style="--stack-gap: var(--space-6)">
+        <span class="label label--accent">Independent PDF workshop · {TOOLS.length} tools</span>
+        <h1 class="hero__title">Every PDF task, <em>on your own device.</em></h1>
+        <p class="lede">Merge, convert, compress, sign, redact, OCR and question your documents. The work happens in this browser tab, so your files are never uploaded anywhere.</p>
+        <div class="hero__actions">
+          <a class="btn btn--primary btn--lg" href="/tools/">Browse all tools <Icon name="arrow" /></a>
+          <a class="btn btn--lg" href="/studio/"><Icon name="studio" /> Open the Studio</a>
+        </div>
+        <dl class="facts">
+          <div><dt>Tools</dt><dd>{TOOLS.length}</dd></div>
+          <div><dt>Uploads</dt><dd>None</dd></div>
+          <div><dt>Accounts</dt><dd>None</dd></div>
+          <div><dt>Watermarks</dt><dd>None</dd></div>
+        </dl>
+      </div>
+      <div class="card card--registered">
+        <span class="label">Start here</span>
+        <h2 style="font-size: var(--text-2xl); margin: var(--space-2) 0 var(--space-5)">Drop a file. We will suggest the right tool.</h2>
+        <QuickDrop client:visible />
+      </div>
+    </div>
+  </section>
+
+  <section class="section">
+    <div class="shell">
+      <div class="section-head">
+        <span class="label">Most used</span>
+        <h2 class="section-title">The everyday bench.</h2>
+      </div>
+      <div class="tool-grid">{POPULAR_TOOLS.map((t) => <ToolCard tool={t} />)}</div>
+    </div>
+  </section>
+
+  <section class="section">
+    <div class="shell how-grid">
+      <div class="section-head">
+        <span class="label">How it works</span>
+        <h2 class="section-title">The browser is the workshop.</h2>
+        <p class="lede">PaperLab ships the engines — pdf.js, pdf-lib, qpdf, Tesseract — to your browser as WebAssembly and JavaScript. Opening a tool downloads code, not your document.</p>
+      </div>
+      <ol class="steps list-plain">
+        <li class="card"><span class="label">01</span><h3>Choose a file</h3><p class="muted">From your computer or Google Drive. It is read into this tab's memory.</p></li>
+        <li class="card"><span class="label">02</span><h3>Run the tool</h3><p class="muted">Heavy work runs in a background thread so the page stays responsive.</p></li>
+        <li class="card"><span class="label">03</span><h3>Download</h3><p class="muted">Results are created locally. Close the tab and everything is gone.</p></li>
+      </ol>
+      <p class="muted" style="margin-top: var(--space-6)">AI tools send extracted text — never the file — to Cloudflare Workers AI. Web capture renders public URLs with Cloudflare Browser Run. Both are labelled wherever they appear.</p>
+    </div>
+  </section>
+</Base>
+
+<style>
+  .steps {
+    display: grid;
+    gap: var(--space-4);
+    grid-template-columns: repeat(auto-fit, minmax(14rem, 1fr));
+  }
+  .steps h3 {
+    font-size: var(--text-lg);
+    margin: var(--space-2) 0;
+  }
+</style>

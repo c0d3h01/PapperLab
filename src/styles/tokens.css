@@ -104,6 +104,13 @@
   --color-highlight: var(--pl-yellow);
   --color-on-highlight: var(--pl-ink-900);
 
+  /* Document canvas (Studio, previews). Pages stay white in both themes,
+     like paper under a lamp; the desk around them follows the theme. */
+  --color-document: #ffffff;
+  --color-desk: var(--color-sunken);
+  --color-redaction: #000000;
+  --shadow-page: var(--shadow-ghost-md);
+
   /* Tool-group inks. `fill` marks and icons, `text` is safe for copy,
      `tint` is a quiet background. */
   --group-organize-fill: var(--pl-blue);
