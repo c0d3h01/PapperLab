@@ -36,7 +36,7 @@ export async function load(bytes: Uint8Array, password?: string) {
 
 /** Text of each page, via pdf.js. */
 export async function pageTexts(bytes: Uint8Array, password?: string): Promise<string[]> {
-  const task = pdfjs.getDocument({ data: new Uint8Array(bytes), password, verbosity: 0, isEvalSupported: false });
+  const task = pdfjs.getDocument({ data: new Uint8Array(bytes), password, verbosity: 0 });
   const doc = await task.promise;
   const out: string[] = [];
   for (let i = 1; i <= doc.numPages; i++) {

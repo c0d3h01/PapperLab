@@ -73,7 +73,8 @@ function numberOf(o: PDFObject | undefined): number {
 
 /** Decoded image: either untouched encoded bytes or raw RGBA pixels. */
 export type DecodedImage =
-  | { kind: "jpg" | "jp2"; bytes: Uint8Array; width: number; height: number; components: number }
+  | { kind: "jpg"; bytes: Uint8Array; width: number; height: number; components: number }
+  | { kind: "jp2"; bytes: Uint8Array; width: number; height: number; components: number }
   | { kind: "rgba"; data: Uint8Array; width: number; height: number; hasAlpha: boolean };
 
 const SUPPORTED = new Set(["FlateDecode", "LZWDecode", "ASCII85Decode", "ASCIIHexDecode", "RunLengthDecode", "Fl", "LZW", "A85", "AHx", "RL"]);

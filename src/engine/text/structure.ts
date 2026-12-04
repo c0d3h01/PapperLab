@@ -132,7 +132,7 @@ export function structure(pages: PageText[], { pageBreaks = true } = {}): Struct
           flushList();
           list = { kind: "list", ordered: isOrdered, items: [] };
         }
-        list.items.push(l.text.slice((bullet ?? ordered)![0].length));
+        list.items.push(l.text.slice((bullet || (ordered as RegExpExecArray))[0].length));
         para = null;
         continue;
       }
