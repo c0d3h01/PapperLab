@@ -1,12 +1,63 @@
 ---
+import Icon from "./Icon.astro";
+import Logo from "./Logo.astro";
+import StatusChip from "./StatusChip.svelte";
+import { GROUPS } from "~/catalog/tools";
+import { LEGAL_PAGES, SITE } from "~/lib/site";
+
 const year = new Date().getFullYear();
+const product = [
+  { href: "/tools/", label: "All tools" },
+  { href: "/studio/", label: "Studio" },
+  { href: "/tools/ask-pdf/", label: "Ask a PDF" },
+  { href: "/tools/merge/", label: "Merge PDF" },
+  { href: "/tools/compress/", label: "Compress PDF" },
+  { href: "/tools/pdf-to-word/", label: "PDF to Word" },
+];
+const project = [
+  { href: "/about/", label: "About" },
+  { href: "/changelog/", label: "Changelog" },
+  { href: "/sponsor/", label: "Sponsor" },
+  { href: SITE.repo, label: "Source code" },
+  { href: SITE.newIssue, label: "Report an issue" },
+  { href: SITE.contributing, label: "Contribute" },
+  { href: "/design-system/", label: "Design system" },
+];
+const external = (href: string) => href.startsWith("http");
 ---
 <footer class="site-footer">
-  <p>PaperLab is free and open source (MIT). Files are processed in your browser and never uploaded.</p>
-  <ul class="list-plain site-footer__links">
-    <li><a href="/tools/">All tools</a></li>
-    <li><a href="/privacy/">Privacy</a></li>
-    <li><a href="/design-system/">Design system</a></li>
-    <li><span>© {year}</span></li>
-  </ul>
+  <div class="site-footer__inner">
+    <div class="site-footer__top">
+      <div class="site-footer__about">
+        <a class="brand" href="/" aria-label="PaperLab home"><Logo /><span>PaperLab</span></a>
+        <p>Free, open-source PDF tools that run in your browser. Your files are processed on your device and never uploaded.</p>
+        <StatusChip client:idle />
+      </div>
+      <div class="site-footer__cols">
+        <nav aria-labelledby="f-product">
+          <h2 id="f-product">Product</h2>
+          <ul class="list-plain">{product.map((l) => <li><a href={l.href}>{l.label}</a></li>)}</ul>
+        </nav>
+        <nav aria-labelledby="f-jobs">
+          <h2 id="f-jobs">Tools by job</h2>
+          <ul class="list-plain">{GROUPS.map((g) => <li><a href={`/tools/#${g.id}`}>{g.name}</a></li>)}</ul>
+        </nav>
+        <nav aria-labelledby="f-project">
+          <h2 id="f-project">Project</h2>
+          <ul class="list-plain">{project.map((l) => <li><a href={l.href} rel={external(l.href) ? "noopener" : undefined}>{l.label}</a></li>)}</ul>
+        </nav>
+        <nav aria-labelledby="f-legal">
+          <h2 id="f-legal">Legal</h2>
+          <ul class="list-plain">{LEGAL_PAGES.map((l) => <li><a href={l.href}>{l.label}</a></li>)}</ul>
+        </nav>
+      </div>
+    </div>
+    <div class="site-footer__bottom">
+      <p>© {year} {SITE.copyrightHolder}. Code licensed under <a href={SITE.licenseUrl} rel="noopener">{SITE.license}</a>.</p>
+      <div class="site-footer__social">
+        <a class="btn btn--quiet btn--icon btn--sm" href={SITE.repo} rel="noopener" aria-label="PaperLab on GitHub"><Icon name="github" size={18} /></a>
+        <a class="btn btn--quiet btn--icon btn--sm" href={SITE.sponsor} rel="noopener" aria-label="Sponsor on GitHub"><Icon name="heart" size={18} /></a>
+      </div>
+    </div>
+  </div>
 </footer>

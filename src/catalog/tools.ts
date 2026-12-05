@@ -1164,7 +1164,7 @@ export const TOOLS: Tool[] = [
   }),
   tool({
     id: "ask-pdf",
-    name: "Chat with PDF",
+    name: "Ask a PDF",
     short: "Ask PDF",
     group: "ai",
     icon: "chat",

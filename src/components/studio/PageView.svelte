@@ -21,7 +21,11 @@
   let task: RenderTask | null = null;
 
   $effect(() => {
-    const io = new IntersectionObserver(([e]) => (visible = Boolean(e?.isIntersecting)), { rootMargin: "600px 0px" });
+    // Where the desk scrolls on its own (tablet and desktop), observe against
+    // it so the pages just below its edge are rendered before they appear.
+    const desk = host.closest<HTMLElement>("[data-scroll-root]");
+    const root = desk && desk.clientHeight <= window.innerHeight ? desk : null;
+    const io = new IntersectionObserver(([e]) => (visible = Boolean(e?.isIntersecting)), { root, rootMargin: "800px 0px" });
     io.observe(host);
     return () => io.disconnect();
   });

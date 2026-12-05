@@ -19,7 +19,8 @@
   .btn {
     --_bg: var(--color-surface);
     --_fg: var(--color-text);
-    --_border: var(--color-divider);
+    --_border: var(--color-border-subtle);
+    --_shadow: var(--shadow-xs);
     display: inline-flex;
     align-items: center;
     justify-content: center;
@@ -29,6 +30,7 @@
     border: var(--border-thin) solid var(--_border);
     border-radius: var(--button-radius);
     background: var(--_bg);
+    box-shadow: var(--_shadow);
     color: var(--_fg);
     font: var(--button-font);
     letter-spacing: var(--tracking-normal);
@@ -47,13 +49,14 @@
     --_border: var(--color-border);
   }
   .btn:active:not(:disabled, [aria-disabled="true"]) {
-    transform: scale(0.97);
+    transform: translateY(1px);
   }
   .btn:disabled,
   .btn[aria-disabled="true"] {
     --_bg: var(--color-sunken);
     --_fg: var(--color-text-subtle);
     --_border: var(--color-divider);
+    --_shadow: none;
   }
   .btn--primary {
     --_bg: var(--color-accent);
@@ -70,8 +73,8 @@
     --_border: var(--color-brass);
   }
   .btn--brass:hover:not(:disabled, [aria-disabled="true"]) {
-    --_bg: var(--color-highlight);
-    --_border: var(--color-highlight);
+    --_bg: var(--color-accent-strong);
+    --_border: var(--color-accent-strong);
   }
   .btn--ink {
     --_bg: var(--color-inverse);
@@ -84,11 +87,13 @@
   }
   .btn--ghost {
     --_bg: transparent;
-    --_border: var(--color-divider);
+    --_border: var(--color-border-subtle);
+    --_shadow: none;
   }
   .btn--quiet {
     --_bg: transparent;
     --_border: transparent;
+    --_shadow: none;
   }
   .btn--quiet:hover:not(:disabled, [aria-disabled="true"]) {
     --_border: transparent;
@@ -114,7 +119,6 @@
   .btn--lg {
     --button-height: var(--size-control-lg);
     --button-padding-x: var(--space-6);
-    --button-radius: var(--radius-md);
     font-size: var(--text-md);
   }
   .btn--block {
@@ -148,9 +152,9 @@
     display: inline-flex;
     align-items: center;
     gap: var(--space-1-5);
-    min-height: 1.5rem;
-    padding: 0 var(--space-2-5);
-    border-radius: var(--radius-pill);
+    min-height: 1.375rem;
+    padding: 0 var(--space-2);
+    border-radius: var(--radius-sm);
     background: var(--color-sunken-strong);
     color: var(--color-text-soft);
     font-size: var(--text-2xs);
@@ -162,6 +166,8 @@
   .tag--success { color: var(--color-success); background: var(--color-success-tint); }
   .tag--danger { color: var(--color-danger); background: var(--color-danger-tint); }
   .tag--warning { color: var(--color-warning); background: var(--color-warning-tint); }
+  .tag--ai { color: var(--group-ai-text); background: color-mix(in srgb, var(--group-ai-fill) 12%, var(--color-surface)); }
+  .tag--web { color: var(--group-convert-text); background: color-mix(in srgb, var(--group-convert-fill) 11%, var(--color-surface)); }
   .tag__dot {
     width: 0.4375rem;
     height: 0.4375rem;
@@ -169,7 +175,7 @@
     background: currentColor;
   }
 
-  /* ---- Sheet: a piece of paper. The signature PaperLab surface. ---------- */
+  /* ---- Sheet / card: a white working surface on the grey canvas -------- */
   .sheet,
   .card {
     position: relative;
@@ -177,28 +183,6 @@
     border-radius: var(--sheet-radius);
     box-shadow: var(--sheet-shadow);
     padding: var(--sheet-padding);
-  }
-  /* Folded top-right corner. Painted rather than clipped, so the sheet keeps
-     its shadow; set --_desk when the sheet sits on something other than the
-     page background. */
-  .sheet--folded::after {
-    content: "";
-    position: absolute;
-    top: 0;
-    right: 0;
-    width: var(--fold);
-    height: var(--fold);
-    background: linear-gradient(
-      225deg,
-      var(--_desk, var(--color-page)) 50%,
-      color-mix(in srgb, var(--color-text) 22%, var(--color-sunken-strong)) 50%,
-      var(--color-sunken-strong) 58%
-    );
-    border-bottom-left-radius: var(--radius-sm);
-    pointer-events: none;
-  }
-  .sheet--stack {
-    box-shadow: var(--shadow-stack);
   }
   .card--flat {
     box-shadow: none;
@@ -213,7 +197,7 @@
   }
   .field__label {
     font-size: var(--text-sm);
-    font-weight: var(--weight-semibold);
+    font-weight: var(--weight-medium);
     color: var(--color-text);
   }
   .field__required {
@@ -239,6 +223,7 @@
     background: var(--field-bg);
     border: var(--border-thin) solid var(--field-border);
     border-radius: var(--field-radius);
+    box-shadow: var(--shadow-xs);
     color: var(--color-text);
     font-size: var(--text-md);
     transition: border-color var(--duration-fast), box-shadow var(--duration-fast);
@@ -366,7 +351,7 @@
     padding: 0 var(--space-4);
     border-radius: var(--radius-sm);
     font-size: var(--text-sm);
-    font-weight: var(--weight-semibold);
+    font-weight: var(--weight-medium);
     color: var(--color-text-soft);
     transition: background var(--duration-fast), color var(--duration-fast);
   }
@@ -400,17 +385,18 @@
     gap: var(--space-3);
     align-items: flex-start;
     padding: var(--space-3) var(--space-4);
-    border-radius: var(--radius-sm);
-    background: var(--color-accent-tint);
+    border-radius: var(--radius-md);
+    border: var(--border-thin) solid var(--color-divider);
+    background: var(--color-sunken);
     color: var(--color-text);
     font-size: var(--text-sm);
   }
   .notice[hidden] {
     display: none;
   }
-  .notice--success { background: var(--color-success-tint); }
-  .notice--danger { background: var(--color-danger-tint); box-shadow: inset 3px 0 0 var(--color-danger); }
-  .notice--warning { background: var(--color-warning-tint); }
+  .notice--success { background: var(--color-success-tint); border-color: color-mix(in srgb, var(--color-success) 30%, transparent); }
+  .notice--danger { background: var(--color-danger-tint); border-color: color-mix(in srgb, var(--color-danger) 35%, transparent); }
+  .notice--warning { background: var(--color-warning-tint); border-color: color-mix(in srgb, var(--color-warning) 30%, transparent); }
 
   /* ---- Progress ----------------------------------------------------------- */
   .progress {
@@ -456,12 +442,36 @@
     margin-top: var(--space-4);
   }
   .prose h2 {
-    font-size: var(--text-2xl);
+    font-size: var(--text-xl);
     margin-top: var(--space-10);
+    scroll-margin-top: calc(var(--topbar-h) + var(--space-4));
   }
   .prose h3 {
-    font-size: var(--text-lg);
-    margin-top: var(--space-8);
+    font-size: var(--text-md);
+    margin-top: var(--space-6);
+  }
+  .prose a {
+    color: var(--color-link);
+    text-underline-offset: 0.18em;
+  }
+  .prose code {
+    padding: 0 var(--space-1);
+    border-radius: var(--radius-sm);
+    background: var(--color-sunken-strong);
+  }
+  .prose table {
+    width: 100%;
+    font-size: var(--text-sm);
+  }
+  .prose th,
+  .prose td {
+    padding: var(--space-2) var(--space-3);
+    border-bottom: var(--border-thin) solid var(--color-divider);
+    text-align: left;
+    vertical-align: top;
+  }
+  .prose th {
+    font-weight: var(--weight-semibold);
   }
   .prose ul,
   .prose ol {

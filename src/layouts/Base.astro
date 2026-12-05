@@ -2,10 +2,8 @@
 import "~/styles/global.css";
 import CommandPalette, { type PaletteTool } from "~/components/CommandPalette.svelte";
 import Footer from "~/components/Footer.astro";
-import Sidebar from "~/components/Sidebar.astro";
-import TabBar from "~/components/TabBar.astro";
+import Header from "~/components/Header.astro";
 import Toaster from "~/components/Toaster.svelte";
-import TopBar from "~/components/TopBar.astro";
 import { GROUP_MAP, TOOLS } from "~/catalog/tools";
 
 interface Props {
@@ -13,12 +11,13 @@ interface Props {
   description: string;
   /** Structured data for search engines. */
   jsonLd?: Record<string, unknown> | Record<string, unknown>[];
-  /** Full-height workspace (Studio): no footer, tighter padding. */
+  /** Full-height workspace (Studio): tighter padding. */
   workspace?: boolean;
 }
 const { title, description, jsonLd, workspace = false } = Astro.props;
 const fullTitle = title === "PaperLab" ? "PaperLab · PDF tools that run on your device" : `${title} · PaperLab`;
 const canonical = new URL(Astro.url.pathname, Astro.site).toString();
+const ogImage = new URL("/og.png", Astro.site).toString();
 const paletteTools: PaletteTool[] = TOOLS.map((t) => ({
   id: t.id,
   name: t.name,
@@ -39,17 +38,22 @@ const paletteTools: PaletteTool[] = TOOLS.map((t) => ({
     <meta name="description" content={description} />
     <link rel="canonical" href={canonical} />
     <link rel="icon" href="/favicon.svg" type="image/svg+xml" />
+    <link rel="apple-touch-icon" href="/apple-touch-icon.png" />
     <link rel="manifest" href="/manifest.webmanifest" />
-    <link rel="preload" href="/fonts/hanken-grotesk-latin-wght-normal.woff2" as="font" type="font/woff2" crossorigin />
-    <link rel="preload" href="/fonts/gloock-latin-400-normal.woff2" as="font" type="font/woff2" crossorigin />
-    <meta name="theme-color" content="#e8ece8" media="(prefers-color-scheme: light)" />
-    <meta name="theme-color" content="#0f1714" media="(prefers-color-scheme: dark)" />
+    <link rel="preload" href="/fonts/inter-latin-opsz-normal.woff2" as="font" type="font/woff2" crossorigin />
+    <meta name="theme-color" content="#ffffff" media="(prefers-color-scheme: light)" />
+    <meta name="theme-color" content="#0c1012" media="(prefers-color-scheme: dark)" />
     <meta name="apple-mobile-web-app-capable" content="yes" />
     <meta property="og:type" content="website" />
     <meta property="og:title" content={fullTitle} />
     <meta property="og:description" content={description} />
     <meta property="og:url" content={canonical} />
-    <meta name="twitter:card" content="summary" />
+    <meta property="og:site_name" content="PaperLab" />
+    <meta property="og:image" content={ogImage} />
+    <meta property="og:image:width" content="1200" />
+    <meta property="og:image:height" content="630" />
+    <meta property="og:image:alt" content="PaperLab: PDF tools that never upload your files, with a screenshot of the Studio editor." />
+    <meta name="twitter:card" content="summary_large_image" />
     {jsonLd && <script type="application/ld+json" set:html={JSON.stringify(jsonLd)} />}
     <script is:inline>
       // Apply the saved or system theme before first paint.
@@ -62,17 +66,11 @@ const paletteTools: PaletteTool[] = TOOLS.map((t) => ({
   </head>
   <body>
     <a class="skip-link" href="#main">Skip to content</a>
-    <div class:list={["app", workspace && "app--workspace"]}>
-      <Sidebar />
-      <div class="app__main">
-        <TopBar />
-        <main id="main" tabindex="-1">
-          <slot />
-        </main>
-        {!workspace && <Footer />}
-      </div>
-    </div>
-    <TabBar />
+    <Header />
+    <main id="main" tabindex="-1" class:list={[workspace && "main--workspace"]}>
+      <slot />
+    </main>
+    <Footer />
     <CommandPalette client:idle tools={paletteTools} />
     <Toaster client:idle />
   </body>

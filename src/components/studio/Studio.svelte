@@ -247,6 +247,9 @@
 
   function pickTool(t: DrawTool) {
     selected = null;
+    // On phones and tablets the options panel covers the page: get it out of
+    // the way whenever the next thing to do is to touch the page.
+    showInspector = false;
     if (t === "image") {
       imageInput.click();
       return;
@@ -269,7 +272,8 @@
       const img = await imageDataUrl(f);
       placing = { src: img.src, aspect: img.height / img.width, kind: "image" };
       tool = "image";
-      toast("Click a page to place the image.", "neutral", 3000);
+      showInspector = false;
+      toast("Tap or click a page to place the image.", "neutral", 3000);
     } catch {
       toast("That image could not be read.", "danger");
     }
@@ -280,7 +284,8 @@
     showPad = false;
     placing = { ...sig, kind: "signature" };
     tool = "signature";
-    toast("Click where the signature should go.", "neutral", 3000);
+    showInspector = false;
+    toast("Tap or click where the signature should go.", "neutral", 3000);
   }
 
   function onkey(e: KeyboardEvent) {
@@ -405,7 +410,7 @@
         </div>
       </div>
 
-      <div class="work">
+      <div class="work" class:work--solo={tools.length === 0}>
         <div class="dock" class:dock--solo={tools.length === 0} role="toolbar" aria-label="Studio tools">
           {#each tools as t}
             <button class="dock__tool" class:is-active={tool === t} type="button" aria-pressed={tool === t} title={TOOL_LABEL[t]} aria-label={TOOL_LABEL[t]} onclick={() => pickTool(t)}>
@@ -421,11 +426,11 @@
         </div>
 
         {#if mode === "organize"}
-          <div class="desk desk--grid">
+          <div data-scroll-root class="desk desk--grid">
             <Organizer {pdf} {pages} bind:order onbegin={begin} />
           </div>
         {:else}
-          <div class="desk" bind:clientWidth={deskWidth}>
+          <div data-scroll-root class="desk" bind:clientWidth={deskWidth}>
             {#each pages as info, i}
               <div class="desk__page">
                 <PageView {pdf} index={i} width={info.width * scale} aspect={info.height / info.width}>
@@ -697,6 +702,14 @@
     .work {
       grid-template-columns: auto minmax(0, 1fr) 19rem;
     }
+    /* With no drawing tools (Organize) the dock would only hold the Options
+       button, which the permanent inspector replaces at this width. */
+    .work--solo {
+      grid-template-columns: minmax(0, 1fr) 19rem;
+    }
+    .work--solo .dock {
+      display: none;
+    }
   }
 
   /* ---- Dock: tools. Left column on larger screens, a bottom strip on phones. */
@@ -814,11 +827,17 @@
       padding: var(--space-6);
     }
   }
+  /* Phones: the desk grows with its pages and the page itself scrolls.
+     It still pans sideways when zoomed in, so it stays a scroll container,
+     and vertical overscroll must chain to the page or a swipe that starts
+     on a document goes nowhere. */
   @media (max-width: 39.99rem) {
     .desk {
       min-height: 60vh;
       overflow-x: auto;
-      overflow-y: visible;
+      overflow-y: hidden;
+      overscroll-behavior-x: contain;
+      overscroll-behavior-y: auto;
     }
   }
   .desk--grid {
@@ -884,6 +903,11 @@
       max-height: none;
       border-radius: var(--radius-lg);
       transform: translateX(110%);
+    }
+    /* Repeated here: the closed transform above has the same specificity
+       and comes later, so without this the panel never slides in. */
+    .inspector--open {
+      transform: none;
     }
   }
   .scrim {

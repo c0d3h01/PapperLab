@@ -1,0 +1,104 @@
+---
+// Where the work happens, drawn with theme tokens so it follows dark mode.
+---
+<figure class="diagram">
+  <svg viewBox="0 0 640 380" role="img" aria-labelledby="diagram-title diagram-desc">
+    <title id="diagram-title">Where PaperLab processes your files</title>
+    <desc id="diagram-desc">Your file goes from your disk into the browser tab, where the PDF engine processes it and returns the result to your disk. Only the optional AI tools send extracted text, never the file, to Cloudflare Workers AI.</desc>
+    <defs>
+      <marker id="arrow" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
+        <path d="M0 0L10 5L0 10z" class="d-arrowhead" />
+      </marker>
+    </defs>
+
+    <rect x="8" y="8" width="420" height="364" rx="18" class="d-device" />
+    <text x="32" y="42" class="d-label">Your device</text>
+
+    <rect x="32" y="64" width="372" height="216" rx="12" class="d-tab" />
+    <text x="52" y="94" class="d-small">Browser tab</text>
+    <rect x="52" y="110" width="160" height="70" rx="8" class="d-box" />
+    <text x="132" y="140" class="d-text" text-anchor="middle">Your PDF</text>
+    <text x="132" y="160" class="d-small" text-anchor="middle">in memory</text>
+    <rect x="224" y="110" width="160" height="150" rx="8" class="d-engine" />
+    <text x="304" y="140" class="d-text d-text--accent" text-anchor="middle">PDF engine</text>
+    <text x="304" y="166" class="d-small" text-anchor="middle">pdf.js, pdf-lib</text>
+    <text x="304" y="186" class="d-small" text-anchor="middle">qpdf, Tesseract</text>
+    <text x="304" y="214" class="d-small" text-anchor="middle">background thread</text>
+    <rect x="52" y="190" width="160" height="70" rx="8" class="d-box" />
+    <text x="132" y="220" class="d-text" text-anchor="middle">Result</text>
+    <text x="132" y="240" class="d-small" text-anchor="middle">created here</text>
+    <path d="M212 145H222" class="d-line" marker-end="url(#arrow)" />
+    <path d="M224 225H214" class="d-line" marker-end="url(#arrow)" />
+
+    <rect x="32" y="300" width="372" height="52" rx="10" class="d-box" />
+    <text x="52" y="331" class="d-text">Disk: choose a file, save the download</text>
+
+    <path d="M428 190H500" class="d-line d-line--dashed" marker-end="url(#arrow)" />
+    <text x="464" y="178" class="d-small" text-anchor="middle">text only</text>
+    <rect x="502" y="120" width="130" height="140" rx="12" class="d-cloud" />
+    <text x="567" y="160" class="d-text" text-anchor="middle">Workers AI</text>
+    <text x="567" y="182" class="d-small" text-anchor="middle">optional,</text>
+    <text x="567" y="200" class="d-small" text-anchor="middle">AI tools only</text>
+    <text x="567" y="232" class="d-small" text-anchor="middle">never the file</text>
+  </svg>
+</figure>
+
+<style>
+  .diagram {
+    margin: 0;
+  }
+  .diagram svg {
+    width: 100%;
+    height: auto;
+    font-family: var(--font-body);
+  }
+  .d-device {
+    fill: var(--color-sunken);
+    stroke: var(--color-border-subtle);
+  }
+  .d-tab {
+    fill: var(--color-surface);
+    stroke: var(--color-border-subtle);
+  }
+  .d-box {
+    fill: var(--color-surface);
+    stroke: var(--color-divider);
+  }
+  .d-engine {
+    fill: var(--color-accent-tint);
+    stroke: var(--color-accent);
+  }
+  .d-cloud {
+    fill: var(--color-surface);
+    stroke: var(--color-border);
+    stroke-dasharray: 5 4;
+  }
+  .d-label {
+    fill: var(--color-text);
+    font-size: 17px; /* token-exempt: SVG user units scale with the drawing */
+    font-weight: 600;
+  }
+  .d-text {
+    fill: var(--color-text);
+    font-size: 15px; /* token-exempt */
+    font-weight: 600;
+  }
+  .d-text--accent {
+    fill: var(--color-accent-text);
+  }
+  .d-small {
+    fill: var(--color-text-muted);
+    font-size: 13px; /* token-exempt */
+  }
+  .d-line {
+    stroke: var(--color-text-muted);
+    stroke-width: 1.5;
+    fill: none;
+  }
+  .d-line--dashed {
+    stroke-dasharray: 5 4;
+  }
+  .d-arrowhead {
+    fill: var(--color-text-muted);
+  }
+</style>

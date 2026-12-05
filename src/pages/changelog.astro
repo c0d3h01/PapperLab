@@ -1,0 +1,10 @@
+---
+import { Content } from "../../CHANGELOG.md";
+import Icon from "~/components/Icon.astro";
+import Doc from "~/layouts/Doc.astro";
+import { SITE } from "~/lib/site";
+---
+<Doc title="Changelog" description="Every notable change to PaperLab, newest first." eyebrow="Project" lede="Every notable change to PaperLab, newest first. The full history is in the repository.">
+  <p slot="head"><a class="btn btn--sm" href={`${SITE.repo}/commits/main`} rel="noopener"><Icon name="github" size={16} /> Commit history</a></p>
+  <Content />
+</Doc>

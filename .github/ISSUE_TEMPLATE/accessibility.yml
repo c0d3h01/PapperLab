@@ -1,0 +1,27 @@
+name: Accessibility problem
+description: Something on PaperLab is hard or impossible to use with your device or assistive technology.
+labels: ["accessibility"]
+body:
+  - type: markdown
+    attributes:
+      value: Thank you. Accessibility reports get priority. Please don't include personal information.
+  - type: input
+    id: page
+    attributes:
+      label: Page or tool
+    validations:
+      required: true
+  - type: textarea
+    id: barrier
+    attributes:
+      label: What happened
+      description: What were you trying to do, and what got in the way?
+    validations:
+      required: true
+  - type: input
+    id: setup
+    attributes:
+      label: Device, browser and assistive technology
+      placeholder: e.g. Windows 11, Firefox, NVDA 2026.2; or iPhone, Safari, VoiceOver
+    validations:
+      required: true

@@ -14,7 +14,7 @@ PaperLab is independent and not affiliated with any other PDF product.
 | Edit | edit (Studio), sign (Studio), watermark, page numbers, metadata |
 | Security | protect (AES-256), unlock, redact (Studio + search), compare |
 | Forms | fill form, export form data |
-| AI | summarise, translate, chat with PDF |
+| AI | summarise, translate, ask a PDF |
 
 The **Studio** (`/studio/`) is a visual editor that has five modes: edit, sign, organise, redact and crop. It includes undo/redo, keyboard nudging and a signature pad (draw, type or upload).
 
@@ -46,17 +46,30 @@ OCR downloads Tesseract language data from jsDelivr the first time a language is
 
 ## Interface
 
-The interface is designed as an app, called **Blotter** internally: white paper sheets on a green desk blotter, with brass marking whatever is selected. Display type is [Gloock](https://github.com/duartp/gloock) and interface type is [Hanken Grotesk](https://github.com/marcologous/hanken-grotesk). Both are self-hosted. There is a light theme and a dark theme.
+The interface is called **Ledger** internally. It's a quiet, product-style design: [Inter](https://github.com/rsms/inter) for all text (self-hosted, variable), neutral greys, one green brand colour (`#0b7a56`), and a blue focus ring that is never used for anything else. There is a light theme and a dark theme, and both meet WCAG 2.2 AA contrast.
 
-One shell adapts to three widths:
+One header serves every width:
 
-| Width | Navigation | Panels |
+| Width | Navigation | Studio panels |
 | --- | --- | --- |
-| Phone (under 40rem) | Top bar plus a floating tab bar: Home, Tools, Studio, Ask, Search | Studio options and dialogs slide up from the bottom; run buttons stick above the tab bar |
-| Tablet (40–64rem) | Icon rail | Studio options slide in from the right |
-| Desktop (64rem and up) | Floating sidebar with every tool group | Studio options are a column from 72rem |
+| Phone (under 40rem) | Logo, search, theme and a menu button that opens every tool group | The tool dock floats at the bottom; options slide up as a sheet |
+| Tablet (40–64rem) | The same menu button | The dock is a left column; options slide in from the right |
+| Desktop (64rem and up) | Tools mega menu, Studio, Ask a PDF, About, GitHub and Sponsor links | Options are a permanent column from 72rem |
 
-Search opens from any page with `/`, `Ctrl+K` or `⌘K`, or from the search button.
+Search opens from any page with `/`, `Ctrl+K` or `⌘K`, or from the search button. Every page ends with a full footer: product, tools by job, project and legal links.
+
+### Product pages
+
+| Page | Source |
+| --- | --- |
+| Home, with product screenshots, an architecture diagram and an FAQ | `src/pages/index.astro` |
+| About, Sponsor, Changelog | `src/pages/about.astro`, `sponsor.astro`, `changelog.astro` (renders `CHANGELOG.md`) |
+| Privacy, Terms, Cookies, Acceptable use, Copyright, Security, Accessibility | Markdown in `src/pages/*.md`, using `src/layouts/Legal.astro` |
+| Open-source licences | `src/pages/licenses.astro` (renders `THIRD_PARTY_NOTICES.md`) |
+
+Links and the legal "last updated" date live in `src/lib/site.ts`. The screenshots in `src/assets/screens/` are real captures of the app, served as responsive AVIF and WebP. The chat screenshot uses a stubbed AI reply, because the static preview has no Worker. `public/og.png` is the social sharing card.
+
+The legal pages are a starting point written for this project. Have them reviewed by a lawyer before relying on them.
 
 ## Design system
 
@@ -86,7 +99,7 @@ npm run dev          # copies engine assets to public/vendor, starts Astro
 npm run check        # astro sync, svelte-check, Worker types, token lint
 npm test             # unit tests: engine tools run in Node against real PDFs
 npm run build        # static site in dist/
-npm run test:e2e     # every tool in Chromium against the built site
+npm run test:e2e     # every tool in Chromium, then interface checks on phone, tablet and desktop
 ```
 
 `npm run vendor` copies the following from `node_modules` into `public/vendor/`, so the site serves them from its own origin:
@@ -158,7 +171,11 @@ Tokens use the Google Identity Services token model. They are kept in memory for
 
 ## Contributing
 
-Bug reports, tests and focused pull requests are welcome. Run `npm run check && npm test` before opening a PR, and `npm run test:e2e` if you touched a tool or the UI. Contributions are licensed under Apache-2.0. Report security problems privately through GitHub's Security tab.
+Bug reports, tests and focused pull requests are welcome. Read [CONTRIBUTING.md](CONTRIBUTING.md) and the [code of conduct](CODE_OF_CONDUCT.md). Report security problems privately, as described in [SECURITY.md](SECURITY.md). Notable changes are listed in [CHANGELOG.md](CHANGELOG.md).
+
+## Sponsor
+
+PaperLab has no ads, tracking or paid tier. If it's useful to you, please consider [sponsoring it on GitHub](https://github.com/sponsors/c0d3h01). Sponsorships pay for Workers AI, hosting and maintenance.
 
 ## License
 

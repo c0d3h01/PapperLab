@@ -1,0 +1,182 @@
+// Interface checks: every control can be reached and clicked on phone,
+// tablet and desktop, and nothing traps touch scrolling or covers controls.
+//
+//   npm run build && node tests/e2e/ui.mjs
+//   BASE_URL=https://staging.example node tests/e2e/ui.mjs
+import { spawn } from "node:child_process";
+import { dirname, join } from "node:path";
+import { fileURLToPath } from "node:url";
+import { chromium, devices } from "playwright";
+
+const root = dirname(dirname(dirname(fileURLToPath(import.meta.url))));
+const pdf = join(root, "testdata", "sample.pdf");
+const DEVICES = {
+  phone: { ...devices["iPhone 13"] },
+  tablet: { viewport: { width: 820, height: 1180 }, hasTouch: true },
+  desktop: { viewport: { width: 1440, height: 900 } },
+};
+const PAGES = ["/", "/tools/", "/tools/merge/", "/tools/organize/", "/studio/", "/about/", "/privacy/", "/terms/", "/security/", "/licenses/", "/changelog/", "/sponsor/"];
+
+async function serve() {
+  if (process.env.BASE_URL) return { base: process.env.BASE_URL.replace(/\/$/, ""), stop: () => {} };
+  const port = 4331;
+  const base = `http://localhost:${port}`;
+  const child = spawn("npx", ["astro", "preview", "--port", String(port)], { cwd: root, stdio: "ignore", detached: true });
+  const stop = () => {
+    try {
+      process.kill(-child.pid);
+    } catch {}
+  };
+  for (let i = 0; i < 60; i++) {
+    try {
+      if ((await fetch(base)).ok) return { base, stop };
+    } catch {}
+    await new Promise((r) => setTimeout(r, 500));
+  }
+  stop();
+  throw new Error("astro preview did not start");
+}
+
+/** Interactive elements whose centre is covered by something else once scrolled into view. */
+function blockedControls() {
+  return (async () => {
+    const sel = "a[href], button:not([disabled]), input:not([type=hidden]):not([type=file]):not([disabled]), select, textarea, summary";
+    const blocked = [];
+    for (const e of document.querySelectorAll(sel)) {
+      const cs = getComputedStyle(e);
+      const r0 = e.getBoundingClientRect();
+      if (!r0.width || !r0.height || cs.visibility === "hidden" || cs.opacity === "0" || e.closest("dialog:not([open]), [hidden], .skip-link, .visually-hidden")) continue;
+      e.scrollIntoView({ block: "center", inline: "center", behavior: "instant" });
+      await new Promise((r) => requestAnimationFrame(() => requestAnimationFrame(r)));
+      // A link that wraps has a bounding box whose centre can fall between its
+      // lines; aim at the middle of its first line box instead.
+      const r = e.getClientRects()[0] ?? e.getBoundingClientRect();
+      const x = r.left + r.width / 2;
+      const y = r.top + r.height / 2;
+      if (x < 0 || y < 0 || x > innerWidth || y > innerHeight) continue; // inside a horizontal scroller
+      const hit = document.elementFromPoint(x, y);
+      const ok = hit && (hit === e || e.contains(hit) || hit.closest("label")?.contains(e) || e.closest("label")?.contains(hit));
+      if (!ok || cs.pointerEvents === "none") blocked.push(`${e.tagName.toLowerCase()} "${(e.getAttribute("aria-label") || e.textContent || "").trim().slice(0, 40)}" covered by ${hit ? `${hit.tagName.toLowerCase()}.${String(hit.className).split(" ")[0]}` : "nothing"}`);
+    }
+    return blocked;
+  })();
+}
+
+async function touchSwipe(page, cdp, x, y, distance = 250) {
+  const before = await page.evaluate(() => scrollY);
+  await cdp.send("Input.dispatchTouchEvent", { type: "touchStart", touchPoints: [{ x, y }] });
+  for (let i = 1; i <= 10; i++) {
+    await cdp.send("Input.dispatchTouchEvent", { type: "touchMove", touchPoints: [{ x, y: y - (i * distance) / 10 }] });
+    await page.waitForTimeout(16);
+  }
+  await cdp.send("Input.dispatchTouchEvent", { type: "touchEnd", touchPoints: [] });
+  await page.waitForTimeout(600);
+  return (await page.evaluate(() => scrollY)) - before;
+}
+
+async function main() {
+  const { base, stop } = await serve();
+  const browser = await chromium.launch();
+  const failures = [];
+  const check = (name, ok, detail = "") => {
+    console.log(`${ok ? "✓" : "✗"} ${name}${detail ? `  ${detail}` : ""}`);
+    if (!ok) failures.push(name);
+  };
+  try {
+    for (const [device, options] of Object.entries(DEVICES)) {
+      const context = await browser.newContext(options);
+      const page = await context.newPage();
+      const errors = [];
+      page.on("pageerror", (e) => errors.push(e.message));
+
+      for (const path of PAGES) {
+        const res = await page.goto(base + path, { waitUntil: "networkidle" });
+        if (!res?.ok()) {
+          check(`${device} ${path} loads`, false, `HTTP ${res?.status()}`);
+          continue;
+        }
+        const blocked = await page.evaluate(blockedControls);
+        check(`${device} ${path} every control is clickable`, blocked.length === 0, blocked.slice(0, 3).join("; "));
+      }
+
+      // The search palette closes cleanly and leaves the page usable.
+      await page.goto(`${base}/tools/`, { waitUntil: "networkidle" });
+      await page.locator("[data-palette]:visible").first().click();
+      await page.waitForSelector("dialog.palette[open]");
+      await page.keyboard.press("Escape");
+      const paletteClosed = await page.evaluate(() => !document.querySelector("dialog.palette")?.open);
+      const stillUsable = (await page.evaluate(blockedControls)).length === 0;
+      check(`${device} palette closes and the page stays usable`, paletteClosed && stillUsable);
+
+      // A loaded Studio: controls stay clickable while a toast is showing.
+      await page.goto(`${base}/tools/sign/`, { waitUntil: "networkidle" });
+      await page.locator(".dropzone input[type=file]").first().setInputFiles(pdf);
+      await page.waitForSelector(".frame");
+      // Below 72rem the options live in a panel behind the dock's Options button.
+      const optionsButton = page.locator(".dock__options");
+      if (await optionsButton.isVisible()) {
+        await optionsButton.click();
+        await page.waitForTimeout(400);
+        const onScreen = await page.evaluate(() => {
+          const r = document.querySelector(".inspector").getBoundingClientRect();
+          return r.left >= 0 && r.right <= innerWidth + 1 && r.top < innerHeight;
+        });
+        check(`${device} Studio options panel opens on screen`, onScreen);
+      }
+      await page.getByRole("button", { name: "Create your signature" }).click();
+      await page.locator("dialog .segmented__option", { hasText: "Type" }).click();
+      await page.locator("#sig-name").fill("Ada Lovelace");
+      await page.getByRole("button", { name: "Use this signature" }).click();
+      await page.waitForSelector(".toast");
+      await page.waitForFunction(() => !document.querySelector(".inspector--open"));
+      await page.waitForTimeout(400); // the options panel slides away
+      await page.evaluate(() => document.querySelector(".frame")?.scrollIntoView({ block: "start", behavior: "instant" }));
+      const dockBlocked = await page.evaluate(() =>
+        [...document.querySelectorAll(".dock button, .bar button")]
+          .filter((b) => {
+            const r = b.getBoundingClientRect();
+            return r.width > 0 && r.top >= 0 && r.bottom <= innerHeight;
+          })
+          .filter((b) => {
+            const r = b.getBoundingClientRect();
+            const hit = document.elementFromPoint(r.left + r.width / 2, r.top + r.height / 2);
+            // A toast may sit over a control while it shows; nothing else may.
+            return !(hit && (b.contains(hit) || hit.closest(".toast")));
+          })
+          .map((b) => {
+            const r = b.getBoundingClientRect();
+            const hit = document.elementFromPoint(r.left + r.width / 2, r.top + r.height / 2);
+            return `${b.getAttribute("aria-label") || b.textContent.trim()} (under ${hit ? `${hit.tagName.toLowerCase()}.${String(hit.className).split(" ")[0]}` : "nothing"})`;
+          }),
+      );
+      check(`${device} Studio controls stay clickable after placing a signature`, dockBlocked.length === 0, dockBlocked.join(", "));
+
+      // Touch: a swipe that starts on a document page scrolls the page.
+      if (options.hasTouch || options.isMobile) {
+        await page.goto(`${base}/tools/edit/`, { waitUntil: "networkidle" });
+        await page.locator(".dropzone input[type=file]").first().setInputFiles(pdf);
+        await page.waitForSelector(".frame canvas");
+        const cdp = await context.newCDPSession(page);
+        const desk = await page.locator(".desk").boundingBox();
+        const vh = page.viewportSize().height;
+        const y = Math.round(Math.min(desk.y + 120, vh - 220));
+        const moved = await touchSwipe(page, cdp, Math.round(desk.x + desk.width / 2), y);
+        const deskScrolled = await page.evaluate(() => document.querySelector(".desk")?.scrollTop ?? 0);
+        check(`${device} swiping on a Studio page scrolls`, moved > 50 || deskScrolled > 50, `page moved ${moved}px, desk ${deskScrolled}px`);
+      }
+
+      check(`${device} no page errors`, errors.length === 0, errors[0]?.slice(0, 160));
+      await context.close();
+    }
+  } finally {
+    await browser.close();
+    stop();
+  }
+  console.log(failures.length ? `\n${failures.length} UI check(s) failed` : "\nAll UI checks passed");
+  process.exit(failures.length ? 1 : 0);
+}
+
+main().catch((e) => {
+  console.error(e);
+  process.exit(1);
+});
