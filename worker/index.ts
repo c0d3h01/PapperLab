@@ -1,4 +1,5 @@
 import { Hono } from "hono";
+import { version } from "../package.json";
 import { LIMITS, chatMessages, chatStream, summarize, translate } from "./ai";
 import { type AppEnv, GuardError, fail, num, oneOf, originGuard, publicURL, rateLimit, readJSON, str } from "./guard";
 
@@ -21,6 +22,7 @@ app.get("/health", (c) =>
   c.json({
     ok: true,
     service: "paperlab",
+    version,
     features: {
       ai: Boolean(c.env.AI),
       urlCapture: Boolean(c.env.BROWSER),
