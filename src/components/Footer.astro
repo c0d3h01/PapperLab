@@ -3,7 +3,7 @@ import Icon from "./Icon.astro";
 import Logo from "./Logo.astro";
 import StatusChip from "./StatusChip.svelte";
 import { GROUPS } from "~/catalog/tools";
-import { LEGAL_PAGES, SITE } from "~/lib/site";
+import { BUILD, LEGAL_PAGES, SITE } from "~/lib/site";
 
 const year = new Date().getFullYear();
 const product = [
@@ -20,7 +20,6 @@ const project = [
   { href: "/sponsor/", label: "Sponsor" },
   { href: SITE.repo, label: "Source code" },
   { href: SITE.newIssue, label: "Report an issue" },
-  { href: SITE.contributing, label: "Contribute" },
 ];
 const external = (href: string) => href.startsWith("http");
 ---
@@ -53,6 +52,10 @@ const external = (href: string) => href.startsWith("http");
     </div>
     <div class="site-footer__bottom">
       <p>© {year} {SITE.copyrightHolder}. Code licensed under <a href={SITE.licenseUrl} rel="noopener">{SITE.license}</a>.</p>
+      <p class="site-footer__version">
+        <a href={SITE.releases} rel="noopener">Version {BUILD.version}</a>
+        {BUILD.commit && <> (<a href={BUILD.commitUrl} rel="noopener" aria-label={`Build commit ${BUILD.commit}`}><code>{BUILD.commit}</code></a>)</>}
+      </p>
       <div class="site-footer__social">
         <a class="btn btn--quiet btn--icon btn--sm" href={SITE.repo} rel="noopener" aria-label="PaperLab on GitHub"><Icon name="github" size={18} /></a>
         <a class="btn btn--quiet btn--icon btn--sm" href={SITE.sponsor} rel="noopener" aria-label="Sponsor on GitHub"><Icon name="heart" size={18} /></a>

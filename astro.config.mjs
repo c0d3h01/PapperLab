@@ -1,5 +1,17 @@
+import { execSync } from "node:child_process";
 import svelte from "@astrojs/svelte";
 import { defineConfig } from "astro/config";
+
+// The commit this build was made from: Workers Builds provides it, and local
+// builds ask git. Shown in the footer next to the package.json version.
+function buildCommit() {
+  if (process.env.WORKERS_CI_COMMIT_SHA) return process.env.WORKERS_CI_COMMIT_SHA;
+  try {
+    return execSync("git rev-parse HEAD", { encoding: "utf8", stdio: ["ignore", "pipe", "ignore"] }).trim();
+  } catch {
+    return "";
+  }
+}
 
 // PaperLab is a fully static site. Every page is prerendered and served as a
 // Cloudflare Workers static asset; the only server code is worker/index.ts,
@@ -44,6 +56,9 @@ export default defineConfig({
     },
   },
   vite: {
+    define: {
+      __BUILD_COMMIT__: JSON.stringify(buildCommit()),
+    },
     worker: {
       format: "es",
     },

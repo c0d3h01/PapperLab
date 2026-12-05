@@ -1,5 +1,9 @@
 name: Release
 
+# `npm version <patch|minor|major>` on main bumps package.json, tags vX.Y.Z
+# and pushes; this turns the tag into a GitHub Release whose notes are the
+# commit subjects since the previous tag.
+
 on:
   push:
     tags: ["v*.*.*"]
@@ -13,14 +17,34 @@ jobs:
     timeout-minutes: 5
     steps:
       - uses: actions/checkout@v4
-      - name: Check the tag matches package.json
+        with:
+          fetch-depth: 0
+      - name: Check the tag matches package.json and is on main
         run: |
           want="v$(node -p 'require("./package.json").version')"
           if [ "$GITHUB_REF_NAME" != "$want" ]; then
             echo "::error::Tag $GITHUB_REF_NAME does not match package.json ($want)"
             exit 1
           fi
-      - name: Create the release with generated notes
+          if ! git merge-base --is-ancestor "$GITHUB_SHA" origin/main; then
+            echo "::error::Tag $GITHUB_REF_NAME points at a commit that is not on main"
+            exit 1
+          fi
+      - name: Write notes from commits since the previous tag
+        run: |
+          prev=$(git describe --tags --abbrev=0 --match 'v*.*.*' "$GITHUB_REF_NAME^" 2>/dev/null || true)
+          range="${prev:+$prev..}$GITHUB_REF_NAME"
+          {
+            echo "## Changes"
+            echo
+            git log --no-merges --pretty='- %s (%h)' "$range" | grep -v '^- chore(release):' || true
+            if [ -n "$prev" ]; then
+              echo
+              echo "**Full diff:** https://github.com/$GITHUB_REPOSITORY/compare/$prev...$GITHUB_REF_NAME"
+            fi
+          } > notes.md
+          cat notes.md
+      - name: Create the release
         env:
           GH_TOKEN: ${{ github.token }}
-        run: gh release create "$GITHUB_REF_NAME" --verify-tag --generate-notes --title "$GITHUB_REF_NAME"
+        run: gh release create "$GITHUB_REF_NAME" --verify-tag --title "$GITHUB_REF_NAME" --notes-file notes.md
