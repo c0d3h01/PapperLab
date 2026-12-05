@@ -5,7 +5,7 @@ server. The only server code is a Cloudflare Worker that handles the optional
 AI features (it receives extracted text) and web page capture (it receives a
 public URL). The full write-up, including what is in and out of scope and our
 safe harbour for good-faith research, is on the site at
-[/security/](https://paperlab.dev/security/) and in
+[/security/](https://pappers.harshalsawant.com/security/) and in
 [`src/pages/security.md`](src/pages/security.md).
 
 ## Reporting a vulnerability

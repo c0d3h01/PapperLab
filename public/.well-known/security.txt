@@ -2,5 +2,6 @@
 Contact: https://github.com/c0d3h01/PapperLab/security/advisories/new
 Expires: 2027-12-05T00:00:00.000Z
 Preferred-Languages: en
-Policy: https://github.com/c0d3h01/PapperLab/blob/main/SECURITY.md
+Policy: https://pappers.harshalsawant.com/security/
+Canonical: https://pappers.harshalsawant.com/.well-known/security.txt
 Acknowledgments: https://github.com/c0d3h01/PapperLab/security/advisories

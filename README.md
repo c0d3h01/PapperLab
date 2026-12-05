@@ -115,6 +115,15 @@ npm run test:e2e     # every tool in Chromium, then interface checks on phone, t
 
 ## Deploy to Cloudflare
 
+Production runs at **https://pappers.harshalsawant.com**, a custom domain on the `papperlab` Worker. Deploys are automatic through [Workers Builds](https://developers.cloudflare.com/workers/ci-cd/builds/):
+
+| Trigger | Branches | Build command | Deploy command |
+| --- | --- | --- | --- |
+| Production | `main` | `npm run build` | `npx wrangler deploy` |
+| Previews | every branch except `main` | `npm run build` | `npx wrangler preview` |
+
+Merging a pull request into `main` deploys it. To deploy by hand instead:
+
 ```sh
 npx wrangler login
 npm run deploy       # build + wrangler deploy
@@ -122,6 +131,7 @@ npm run deploy       # build + wrangler deploy
 
 `wrangler.jsonc` declares:
 
+- the custom domain (`routes`), with `workers_dev` off and Preview URLs on
 - the static assets from `dist/`, with `_headers` and `_redirects` in `public/`
 - the Workers AI binding (`AI`)
 - the Browser Run binding (`BROWSER`)
@@ -139,7 +149,7 @@ npm run deploy       # build + wrangler deploy
 
 ### Branch previews
 
-Workers Builds deploys each pushed branch as a [Worker Preview](https://developers.cloudflare.com/workers/previews/). Its build command is `npm run build` and its deploy command is `npx wrangler preview`. The `previews` block in `wrangler.jsonc` repeats the bindings, because Previews do not inherit them. It gives the rate limiters their own namespaces, so Preview traffic does not use up the production limits. Workers AI and Browser Run are shared with production. Preview URLs are public unless you put Cloudflare Access in front of them.
+Workers Builds deploys each pushed branch other than `main` as a [Worker Preview](https://developers.cloudflare.com/workers/previews/). The `previews` block in `wrangler.jsonc` repeats the bindings, because Previews do not inherit them. It gives the rate limiters their own namespaces, so Preview traffic does not use up the production limits. Workers AI and Browser Run are shared with production. Preview URLs are public unless you put Cloudflare Access in front of them.
 
 To create a Preview by hand, run `npm run build && npx wrangler preview`. It is named after the current git branch.
 
