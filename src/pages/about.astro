@@ -1,0 +1,179 @@
+---
+import Icon from "~/components/Icon.astro";
+import PrivacyDiagram from "~/components/PrivacyDiagram.astro";
+import Base from "~/layouts/Base.astro";
+import { TOOLS } from "~/catalog/tools";
+import { SITE } from "~/lib/site";
+
+const deviceCount = TOOLS.filter((t) => t.runtime === "device").length;
+const principles = [
+  { icon: "lock", title: "Private by design", body: "Files are processed in your browser tab. There's no upload step to secure, because there's no upload." },
+  { icon: "code", title: "Open source", body: "Every line is public under the Apache 2.0 licence. Anyone can check what runs on their device." },
+  { icon: "check", title: "Free, with no catches", body: "No account, no watermark, no file-size paywall and no trial. Sponsors fund the running costs." },
+  { icon: "eye", title: "Accessible", body: "Built towards WCAG 2.2 AA: every control works with a keyboard, on a phone as well as a desktop." },
+];
+const stack = [
+  ["PDF engine", "PDF.js, pdf-lib, qpdf compiled to WebAssembly, Tesseract OCR"],
+  ["Interface", "Astro and Svelte, with the Inter typeface"],
+  ["Hosting", "Cloudflare: static assets, plus one Worker for AI and web capture"],
+  ["AI", "Cloudflare Workers AI, running an open-weight model"],
+];
+---
+<Base title="About PaperLab" description="Why PaperLab exists, how it works, and who builds it.">
+  <header class="page page-head">
+    <p class="eyebrow">About</p>
+    <h1 class="page-title">Software that comes to your document</h1>
+    <p class="lede">Most online PDF tools ask you to upload a contract, a medical letter or a tax return to someone else's server. PaperLab works the other way round: it sends the software to your browser, and your document never leaves your device.</p>
+  </header>
+
+  <section class="page section about-principles" aria-labelledby="principles-title">
+    <h2 class="visually-hidden" id="principles-title">What we stand for</h2>
+    <ul class="list-plain about-grid">
+      {principles.map((p) => (
+        <li>
+          <span class="about-grid__icon"><Icon name={p.icon} /></span>
+          <h3>{p.title}</h3>
+          <p>{p.body}</p>
+        </li>
+      ))}
+    </ul>
+  </section>
+
+  <section class="page section about-split" aria-labelledby="how-title">
+    <div class="about-split__copy">
+      <h2 class="section-title" id="how-title">How it works</h2>
+      <p>When you open a tool, your browser downloads PaperLab's PDF engine, the same way it downloads any web page. When you choose a file, it's read into the tab's memory and processed there. The result is handed back to you as a download.</p>
+      <p>{deviceCount} of the {TOOLS.length} tools work this way from start to finish. The rest are clearly labelled. AI tools send the document's extracted text, never the file, to Cloudflare Workers AI. Web capture sends a public web address so Cloudflare can render that page.</p>
+      <p><a href="/privacy/">Read the privacy policy</a> or <a href="/security/">how we approach security</a>.</p>
+    </div>
+    <PrivacyDiagram />
+  </section>
+
+  <section class="page section about-split" aria-labelledby="built-title">
+    <div class="about-split__copy">
+      <h2 class="section-title" id="built-title">Who builds it</h2>
+      <p>PaperLab was started by <a href="https://github.com/c0d3h01" rel="noopener">Harshal Sawant</a> and is developed in the open with help from contributors. It isn't owned by a company, and it doesn't sell data, show ads or track you.</p>
+      <p>Anyone can take part: report a bug, suggest a tool, improve the docs or send a pull request.</p>
+      <div class="about-actions">
+        <a class="btn" href={SITE.repo} rel="noopener"><Icon name="github" size={18} /> Source code</a>
+        <a class="btn" href={SITE.contributing} rel="noopener"><Icon name="code" size={18} /> Contribute</a>
+        <a class="btn btn--sponsor" href="/sponsor/"><Icon name="heart" size={16} /> Sponsor</a>
+      </div>
+    </div>
+    <dl class="about-stack">
+      {stack.map(([k, v]) => (
+        <div>
+          <dt>{k}</dt>
+          <dd>{v}</dd>
+        </div>
+      ))}
+    </dl>
+  </section>
+
+  <section class="page section" aria-labelledby="contact-title">
+    <div class="about-contact">
+      <h2 class="section-title" id="contact-title">Get in touch</h2>
+      <ul class="list-plain">
+        <li><strong>Bugs and feature requests:</strong> <a href={SITE.newIssue} rel="noopener">open an issue</a>.</li>
+        <li><strong>Questions and ideas:</strong> <a href={SITE.discussions} rel="noopener">start a discussion</a>.</li>
+        <li><strong>Security, privacy or anything sensitive:</strong> send a <a href={SITE.securityReport} rel="noopener">private report</a>. Only the maintainers can read it.</li>
+      </ul>
+    </div>
+  </section>
+</Base>
+
+<style>
+  .about-grid {
+    display: grid;
+    gap: var(--space-6);
+  }
+  @media (min-width: 40rem) {
+    .about-grid {
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+    }
+  }
+  @media (min-width: 64rem) {
+    .about-grid {
+      grid-template-columns: repeat(4, minmax(0, 1fr));
+    }
+  }
+  .about-grid li {
+    display: grid;
+    align-content: start;
+    gap: var(--space-2);
+  }
+  .about-grid__icon {
+    display: inline-grid;
+    place-items: center;
+    width: var(--space-10);
+    height: var(--space-10);
+    margin-bottom: var(--space-2);
+    border-radius: var(--radius-md);
+    background: var(--color-accent-tint);
+    color: var(--color-accent-text);
+  }
+  .about-grid h3 {
+    font-size: var(--text-lg);
+  }
+  .about-grid p {
+    color: var(--color-text-soft);
+  }
+  .about-split {
+    display: grid;
+    gap: var(--space-8);
+    align-items: center;
+  }
+  @media (min-width: 64rem) {
+    .about-split {
+      grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+      gap: var(--space-16);
+    }
+  }
+  .about-split__copy {
+    display: grid;
+    gap: var(--space-4);
+    max-width: 40rem;
+  }
+  .about-split__copy p {
+    color: var(--color-text-soft);
+  }
+  .about-split__copy a:not(.btn) {
+    color: var(--color-link);
+  }
+  .about-actions {
+    display: flex;
+    flex-wrap: wrap;
+    gap: var(--space-3);
+  }
+  .about-stack {
+    display: grid;
+    border: var(--border-thin) solid var(--color-border-subtle);
+    border-radius: var(--radius-lg);
+    background: var(--color-surface);
+  }
+  .about-stack div {
+    display: grid;
+    gap: var(--space-1);
+    padding: var(--space-4) var(--space-5);
+  }
+  .about-stack div + div {
+    border-top: var(--border-thin) solid var(--color-divider);
+  }
+  .about-stack dt {
+    font-size: var(--text-sm);
+    font-weight: var(--weight-semibold);
+    color: var(--color-text-muted);
+  }
+  .about-contact {
+    display: grid;
+    gap: var(--space-4);
+    max-width: 48rem;
+  }
+  .about-contact ul {
+    display: grid;
+    gap: var(--space-3);
+  }
+  .about-contact a {
+    color: var(--color-link);
+  }
+</style>

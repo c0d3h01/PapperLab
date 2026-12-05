@@ -1,0 +1,154 @@
+---
+import Icon from "~/components/Icon.astro";
+import Base from "~/layouts/Base.astro";
+import { SITE } from "~/lib/site";
+
+const costs = [
+  { icon: "chat", title: "AI answers", body: "Summaries, translations and chat run on Cloudflare Workers AI, which is billed per request once a free allowance runs out." },
+  { icon: "layers", title: "Hosting and the domain", body: "The website, the Worker and web page capture run on Cloudflare. The domain is renewed every year." },
+  { icon: "code", title: "Maintenance", body: "Keeping 41 tools working as browsers and PDF libraries change, fixing reported bugs, and reviewing contributions." },
+  { icon: "shield", title: "Security and accessibility", body: "Time to investigate reports, update dependencies quickly, and test with assistive technology." },
+];
+const help = [
+  { icon: "star", title: "Star the repository", body: "It helps other people find PaperLab.", href: SITE.repo, label: "Star on GitHub" },
+  { icon: "warning", title: "Report a problem", body: "A clear bug report with steps to reproduce is a real contribution.", href: SITE.newIssue, label: "Open an issue" },
+  { icon: "code", title: "Send a fix", body: "Tests, docs, translations and focused pull requests are welcome.", href: SITE.contributing, label: "Read the guide" },
+];
+const faqs = [
+  { q: "Do sponsors get extra features?", a: "No. Every tool is free for everyone, with no account and no limits added for non-sponsors. Sponsorship pays for keeping it that way." },
+  { q: "How are payments handled?", a: "Through GitHub Sponsors. GitHub processes the payment and sends receipts. PaperLab never sees your card details." },
+  { q: "Can my company sponsor?", a: "Yes. Sponsor from your organisation's GitHub account. GitHub can invoice organisations and handles tax forms." },
+  { q: "Is it tax deductible?", a: "No. PaperLab isn't a registered charity, so sponsorship isn't a tax-deductible donation." },
+  { q: "Can I stop at any time?", a: "Yes. Cancel or change a monthly sponsorship from your GitHub settings whenever you like." },
+];
+---
+<Base title="Sponsor PaperLab" description="Sponsor PaperLab on GitHub to keep private, open-source PDF tools free for everyone.">
+  <header class="page page-head sponsor-head">
+    <p class="eyebrow">Sponsor</p>
+    <h1 class="page-title">Keep PaperLab free and private</h1>
+    <p class="lede">PaperLab has no ads, no tracking and no paid tier. It's funded by people and companies who find it useful. If it saves you time, please consider sponsoring it.</p>
+    <div class="sponsor-head__actions">
+      <a class="btn btn--lg btn--sponsor" href={SITE.sponsor} rel="noopener"><Icon name="heart" /> Sponsor on GitHub</a>
+      <a class="btn btn--lg" href={SITE.repo} rel="noopener"><Icon name="github" /> View the source</a>
+    </div>
+    <p class="muted sponsor-head__note">Monthly or one-time, any amount. Payments are handled by GitHub Sponsors.</p>
+  </header>
+
+  <section class="page section sponsor-section" aria-labelledby="costs-title">
+    <div class="section-head">
+      <h2 class="section-title" id="costs-title">Where the money goes</h2>
+      <p class="muted">Running your files in the browser keeps costs low, but not at zero.</p>
+    </div>
+    <ul class="list-plain sponsor-grid">
+      {costs.map((c) => (
+        <li class="sponsor-card">
+          <span class="sponsor-card__icon"><Icon name={c.icon} /></span>
+          <h3>{c.title}</h3>
+          <p>{c.body}</p>
+        </li>
+      ))}
+    </ul>
+  </section>
+
+  <section class="page section" aria-labelledby="help-title">
+    <div class="section-head">
+      <h2 class="section-title" id="help-title">Other ways to help</h2>
+      <p class="muted">Not everyone can give money, and that's fine.</p>
+    </div>
+    <ul class="list-plain sponsor-grid sponsor-grid--three">
+      {help.map((h) => (
+        <li class="sponsor-card">
+          <span class="sponsor-card__icon"><Icon name={h.icon} /></span>
+          <h3>{h.title}</h3>
+          <p>{h.body}</p>
+          <a class="sponsor-card__link" href={h.href} rel="noopener">{h.label}</a>
+        </li>
+      ))}
+    </ul>
+  </section>
+
+  <section class="page section" aria-labelledby="sponsor-faq-title">
+    <div class="section-head">
+      <h2 class="section-title" id="sponsor-faq-title">Questions about sponsoring</h2>
+    </div>
+    <dl class="sponsor-faq">
+      {faqs.map((f) => (
+        <div>
+          <dt>{f.q}</dt>
+          <dd>{f.a}</dd>
+        </div>
+      ))}
+    </dl>
+  </section>
+</Base>
+
+<style>
+  .sponsor-head__actions {
+    display: flex;
+    flex-wrap: wrap;
+    gap: var(--space-3);
+    margin-top: var(--space-3);
+  }
+  .sponsor-head__note {
+    font-size: var(--text-sm);
+  }
+  .sponsor-grid {
+    display: grid;
+    gap: var(--space-4);
+  }
+  @media (min-width: 40rem) {
+    .sponsor-grid {
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+    }
+  }
+  @media (min-width: 64rem) {
+    .sponsor-grid {
+      grid-template-columns: repeat(4, minmax(0, 1fr));
+    }
+    .sponsor-grid--three {
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+    }
+  }
+  .sponsor-card {
+    display: grid;
+    align-content: start;
+    gap: var(--space-2);
+    padding: var(--space-6);
+    border: var(--border-thin) solid var(--color-border-subtle);
+    border-radius: var(--radius-lg);
+    background: var(--color-surface);
+  }
+  .sponsor-card__icon {
+    display: inline-grid;
+    place-items: center;
+    width: var(--space-10);
+    height: var(--space-10);
+    margin-bottom: var(--space-2);
+    border-radius: var(--radius-md);
+    background: var(--color-accent-tint);
+    color: var(--color-accent-text);
+  }
+  .sponsor-card h3 {
+    font-size: var(--text-lg);
+  }
+  .sponsor-card p {
+    color: var(--color-text-soft);
+  }
+  .sponsor-card__link {
+    margin-top: var(--space-2);
+    color: var(--color-link);
+    font-weight: var(--weight-medium);
+  }
+  .sponsor-faq {
+    display: grid;
+    gap: var(--space-6);
+    max-width: 48rem;
+  }
+  .sponsor-faq dt {
+    font-weight: var(--weight-semibold);
+  }
+  .sponsor-faq dd {
+    margin-top: var(--space-1);
+    color: var(--color-text-soft);
+  }
+</style>

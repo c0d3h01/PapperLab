@@ -1,0 +1,36 @@
+---
+import { Content } from "../../THIRD_PARTY_NOTICES.md";
+import Legal from "~/layouts/Legal.astro";
+import { SITE } from "~/lib/site";
+
+const frontmatter = {
+  title: "Open-source licences",
+  description: "PaperLab's own licence, and the licences of the open-source software and fonts it includes.",
+  summary: "PaperLab is open source under the Apache License 2.0, and it's built on other open-source projects. This page lists them and their licences.",
+};
+---
+<Legal frontmatter={frontmatter}>
+  <h2>PaperLab's licence</h2>
+  <p>PaperLab's source code is licensed under the <a href={SITE.licenseUrl} rel="noopener">Apache License, Version 2.0</a>. In short, you may use, copy, change and distribute it, including commercially, as long as you:</p>
+  <ul>
+    <li>include a copy of the licence and keep the copyright and attribution notices;</li>
+    <li>state that you changed any files you changed;</li>
+    <li>don't use the PaperLab name or logo to suggest your version is endorsed by the project.</li>
+  </ul>
+  <p>The licence includes a patent grant from contributors, and it comes with no warranty. This summary is for convenience only. The <a href={SITE.licenseUrl} rel="noopener">licence text</a> is what applies.</p>
+  <p>The PaperLab name and logo identify this project. You're welcome to use them to refer to PaperLab, but please give a modified or hosted copy a different name, so people can tell it apart from the original.</p>
+  <h2>Software and fonts PaperLab includes</h2>
+  <div class="notices">
+    <Content />
+  </div>
+</Legal>
+
+<style>
+  /* The notices file carries its own title; this page already has one. */
+  .notices :global(h1) {
+    display: none;
+  }
+  .notices :global(h2) {
+    font-size: var(--text-xl);
+  }
+</style>

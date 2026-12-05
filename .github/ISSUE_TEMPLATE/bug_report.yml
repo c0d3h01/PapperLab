@@ -1,0 +1,55 @@
+name: Bug report
+description: Something doesn't work as expected.
+labels: ["bug"]
+body:
+  - type: markdown
+    attributes:
+      value: |
+        Thanks for reporting a problem. **Don't attach a PDF that contains personal or confidential information.** If you can, make a test file that shows the problem.
+  - type: input
+    id: tool
+    attributes:
+      label: Tool or page
+      description: Which tool or page were you using?
+      placeholder: e.g. Merge PDFs, Studio, Ask a PDF
+    validations:
+      required: true
+  - type: textarea
+    id: what-happened
+    attributes:
+      label: What happened
+      description: What did you do, what did you expect, and what happened instead?
+      placeholder: |
+        1. Opened a 40-page PDF in Compress
+        2. Chose "Strong"
+        3. Expected a smaller file, got an error saying …
+    validations:
+      required: true
+  - type: dropdown
+    id: device
+    attributes:
+      label: Device
+      options:
+        - Desktop or laptop
+        - Tablet
+        - Phone
+    validations:
+      required: true
+  - type: input
+    id: browser
+    attributes:
+      label: Browser and operating system
+      placeholder: e.g. Safari 19 on iOS 20, Chrome 145 on Windows 11
+    validations:
+      required: true
+  - type: textarea
+    id: file
+    attributes:
+      label: About the file
+      description: Page count, size, and where it came from (scanner, Word, a website…). Attach it only if it contains nothing private.
+  - type: textarea
+    id: console
+    attributes:
+      label: Error messages
+      description: Any error shown on screen, or in the browser console.
+      render: text

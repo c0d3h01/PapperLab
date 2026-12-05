@@ -1,9 +1,10 @@
 /* ==========================================================================
-   PaperLab design tokens — "Blotter"
+   PaperLab design tokens — "Ledger"
    --------------------------------------------------------------------------
-   The interface is a desk: a green leather blotter (the app chrome), white
-   sheets of paper (documents and work surfaces) and a little brass for the
-   things that are active right now.
+   A quiet, precise product interface: white working surfaces on a cool grey
+   canvas, one brand green for actions and selection, Inter throughout, and
+   a dark graphite toolbar for the Studio. Decoration is spent only on the
+   documents themselves.
 
    Three tiers. Components may only use tiers 2 and 3.
 
@@ -22,141 +23,143 @@
 :root {
   /* ---------- 1. Primitives ---------------------------------------------- */
 
-  /* Desk and paper (light) */
-  --pl-paper: #ffffff;
-  --pl-desk-0: #f2f5f2;
-  --pl-desk-1: #e8ece8;
-  --pl-desk-2: #dde3de;
-  --pl-desk-3: #d0d8d2;
-  --pl-rule-1: #d3dbd5;
-  --pl-rule-2: #77847e;
+  /* Neutrals (light): a cool grey with the faintest green cast */
+  --pl-white: #ffffff;
+  --pl-grey-25: #f9fafa;
+  --pl-grey-50: #f4f6f5;
+  --pl-grey-100: #eceff0;
+  --pl-grey-150: #e3e7e8;
+  --pl-grey-200: #d9dfe0;
+  --pl-grey-400: #8a9598;
+  --pl-grey-500: #6b7679;
+  --pl-grey-600: #535e61;
+  --pl-grey-700: #3a4447;
+  --pl-grey-800: #232b2e;
+  --pl-grey-900: #131a1c;
 
-  /* Night desk (dark) */
-  --pl-night-0: #0f1714;
-  --pl-night-1: #17221e;
-  --pl-night-2: #1d2a26;
-  --pl-night-3: #26352f;
-  --pl-night-rule-1: #2b3934;
-  --pl-night-rule-2: #6f817a;
+  /* Neutrals (dark) */
+  --pl-night-0: #0c1012;
+  --pl-night-1: #13181a;
+  --pl-night-2: #1a2023;
+  --pl-night-3: #222a2d;
+  --pl-night-rule-1: #2a3337;
+  --pl-night-rule-2: #6b787d;
+  --pl-night-text-1: #e8eced;
+  --pl-night-text-2: #c4cccf;
+  --pl-night-text-3: #a1abaf;
+  --pl-night-text-4: #929da1;
 
-  /* Ink */
-  --pl-ink-900: #15221e;
-  --pl-ink-700: #2c3a35;
-  --pl-ink-600: #4a5853;
-  --pl-ink-500: #55635e;
-  --pl-ink-100: #e7efeb;
-  --pl-ink-200: #c9d6d0;
-  --pl-ink-300: #a2b3ac;
-  --pl-ink-400: #93a59d;
+  /* Brand: signal green */
+  --pl-green-50: #ebf6f1;
+  --pl-green-100: #d3ecdf;
+  --pl-green-500: #12936a;
+  --pl-green-600: #0b7a56;
+  --pl-green-700: #086345;
+  --pl-green-800: #064d36;
+  --pl-green-night: #3fcf98;
+  --pl-green-night-strong: #6fe0b4;
 
-  /* Blotter green */
-  --pl-blotter-900: #0c2a23;
-  --pl-blotter-800: #123f35;
-  --pl-blotter-700: #1a5245;
-  --pl-blotter-600: #1d5c4d;
-  --pl-blotter-text: #1b5a4a;
-  --pl-blotter-mist: #a8c4b9;
-  --pl-blotter-paper: #eaf2ee;
-  --pl-mint: #6fcfb0;
-  --pl-mint-strong: #8adcc1;
-  --pl-mint-text: #7fd6b9;
-
-  /* Brass */
-  --pl-brass: #c4952f;
-  --pl-brass-light: #e0b45a;
-  --pl-brass-deep: #8f660c;
-  --pl-brass-text: #765610;
-  --pl-brass-night: #e3b75a;
+  /* Graphite: the Studio toolbar and toasts */
+  --pl-graphite: #161d20;
+  --pl-graphite-raised: #263034;
+  --pl-graphite-text: #eef2f3;
+  --pl-graphite-muted: #a7b2b6;
 
   /* Signals */
-  --pl-stamp-red: #b02e26;
-  --pl-stamp-red-night: #ff7c6d;
-  --pl-leaf: #1d6a42;
-  --pl-leaf-night: #62d49c;
+  --pl-red: #b42318;
+  --pl-red-night: #ff8a7a;
+  --pl-amber: #f5b83d;
+  --pl-amber-text: #8a5300;
+  --pl-amber-night: #f7c35f;
+  --pl-blue: #1f5fd1;
+  --pl-blue-night: #8fb2ff;
 
-  /* Folder tabs: one per tool group (fill / text / night) */
-  --pl-tab-green: #2f7a66;
-  --pl-tab-green-text: #23604f;
-  --pl-tab-brass-text: #6f5110;
-  --pl-tab-blue: #3d63c9;
-  --pl-tab-blue-text: #2f4ea3;
-  --pl-tab-blue-night: #93acff;
-  --pl-tab-rust: #c8643a;
-  --pl-tab-rust-text: #963f1e;
+  /* Tool groups (fill / text / night) */
+  --pl-tab-green: #12936a;
+  --pl-tab-green-text: #086345;
+  --pl-tab-amber: #d68f0f;
+  --pl-tab-amber-text: #7a4d00;
+  --pl-tab-blue: #2f6ae0;
+  --pl-tab-blue-text: #1d4fb4;
+  --pl-tab-blue-night: #93b4ff;
+  --pl-tab-rust: #d4602f;
+  --pl-tab-rust-text: #9a3a12;
   --pl-tab-rust-night: #ffa27a;
-  --pl-tab-slate: #4b5563;
-  --pl-tab-slate-text: #3b4350;
-  --pl-tab-slate-night: #c3ccd6;
-  --pl-tab-violet: #8a5cc0;
-  --pl-tab-violet-text: #6a42a0;
-  --pl-tab-violet-night: #c9aaff;
-  --pl-tab-teal: #1f8aa6;
-  --pl-tab-teal-text: #166a80;
-  --pl-tab-teal-night: #6fd0e8;
+  --pl-tab-slate: #55636a;
+  --pl-tab-slate-text: #3c474c;
+  --pl-tab-slate-night: #c3ccd1;
+  --pl-tab-violet: #7c4fd0;
+  --pl-tab-violet-text: #5f37ab;
+  --pl-tab-violet-night: #c6a9ff;
+  --pl-tab-teal: #0f8aa3;
+  --pl-tab-teal-text: #0b6679;
+  --pl-tab-teal-night: #6fd2e8;
 
   /* ---------- 2. Semantic: colour (light theme) -------------------------- */
 
-  --color-page: var(--pl-desk-1);
-  --color-surface: var(--pl-paper);
-  --color-sunken: var(--pl-desk-0);
-  --color-sunken-strong: var(--pl-desk-2);
-  --color-inverse: var(--pl-ink-900);
-  --color-on-inverse: var(--pl-paper);
+  --color-page: var(--pl-grey-50);
+  --color-surface: var(--pl-white);
+  --color-sunken: var(--pl-grey-25);
+  --color-sunken-strong: var(--pl-grey-100);
+  --color-inverse: var(--pl-graphite);
+  --color-on-inverse: var(--pl-graphite-text);
 
-  --color-text: var(--pl-ink-900);
-  --color-text-soft: var(--pl-ink-700);
-  --color-text-muted: var(--pl-ink-600);
-  --color-text-subtle: var(--pl-ink-500);
+  --color-text: var(--pl-grey-900);
+  --color-text-soft: var(--pl-grey-700);
+  --color-text-muted: var(--pl-grey-600);
+  --color-text-subtle: var(--pl-grey-600);
 
-  --color-divider: var(--pl-rule-1);
-  --color-border: var(--pl-rule-2);
-  --color-border-strong: var(--pl-ink-900);
+  --color-divider: var(--pl-grey-150);
+  --color-border: var(--pl-grey-500);
+  --color-border-subtle: var(--pl-grey-200);
+  --color-border-strong: var(--pl-grey-900);
 
-  /* The blotter: sidebar, tab bar and other app chrome. */
-  --color-chrome: var(--pl-blotter-800);
-  --color-chrome-raised: var(--pl-blotter-700);
-  --color-on-chrome: var(--pl-blotter-paper);
-  --color-on-chrome-muted: var(--pl-blotter-mist);
+  /* Graphite chrome: the Studio dock and other dark toolbars. */
+  --color-chrome: var(--pl-graphite);
+  --color-chrome-raised: var(--pl-graphite-raised);
+  --color-on-chrome: var(--pl-graphite-text);
+  --color-on-chrome-muted: var(--pl-graphite-muted);
 
-  /* Primary actions are blotter green; brass marks what is active. */
-  --color-accent: var(--pl-blotter-600);
-  --color-accent-strong: var(--pl-blotter-800);
-  --color-accent-text: var(--pl-blotter-text);
+  /* One brand colour carries actions, links and selection. The "brass"
+     names are kept for selection so components read the same. */
+  --color-accent: var(--pl-green-600);
+  --color-accent-strong: var(--pl-green-700);
+  --color-accent-text: var(--pl-green-700);
   --color-on-accent: #ffffff;
-  --color-accent-tint: color-mix(in srgb, var(--pl-blotter-600) 9%, var(--color-surface));
-  --color-brass: var(--pl-brass);
-  --color-brass-text: var(--pl-brass-text);
-  --color-on-brass: var(--pl-ink-900);
-  --color-brass-tint: color-mix(in srgb, var(--pl-brass) 16%, var(--color-surface));
-  --color-focus: var(--pl-brass-deep);
-  --color-selection: color-mix(in srgb, var(--pl-brass) 38%, transparent);
+  --color-accent-tint: var(--pl-green-50);
+  --color-brass: var(--pl-green-600);
+  --color-brass-text: var(--pl-green-700);
+  --color-on-brass: #ffffff;
+  --color-brass-tint: var(--pl-green-50);
+  --color-focus: var(--pl-blue);
+  --color-selection: color-mix(in srgb, var(--pl-green-500) 26%, transparent);
+  --color-link: var(--pl-green-700);
 
-  --color-success: var(--pl-leaf);
-  --color-success-tint: color-mix(in srgb, var(--pl-leaf) 10%, var(--color-surface));
-  --color-danger: var(--pl-stamp-red);
-  --color-danger-tint: color-mix(in srgb, var(--pl-stamp-red) 9%, var(--color-surface));
-  --color-warning: var(--pl-brass-text);
-  --color-warning-tint: color-mix(in srgb, var(--pl-brass) 18%, var(--color-surface));
-  --color-highlight: var(--pl-brass-light);
+  --color-success: var(--pl-green-700);
+  --color-success-tint: var(--pl-green-50);
+  --color-danger: var(--pl-red);
+  --color-danger-tint: color-mix(in srgb, var(--pl-red) 7%, var(--color-surface));
+  --color-warning: var(--pl-amber-text);
+  --color-warning-tint: color-mix(in srgb, var(--pl-amber) 16%, var(--color-surface));
+  --color-highlight: var(--pl-amber);
   /* Bright status dots for use on --color-inverse (toasts). */
-  --color-dot-success: var(--pl-leaf-night);
-  --color-dot-danger: var(--pl-stamp-red-night);
-  --color-on-highlight: var(--pl-ink-900);
+  --color-dot-success: var(--pl-green-night);
+  --color-dot-danger: var(--pl-red-night);
+  --color-on-highlight: var(--pl-grey-900);
 
-  /* Document canvas (Studio, previews). Pages stay white in both themes,
-     like paper under a lamp; the desk around them follows the theme. */
+  /* Document canvas (Studio, previews). Pages stay white in both themes;
+     the desk around them follows the theme. */
   --color-document: #ffffff;
-  --color-desk: var(--pl-desk-2);
+  --color-desk: var(--pl-grey-100);
   --color-redaction: #000000;
   /* Selection outline and handles drawn on the (always white) page. */
-  --color-page-select: var(--pl-brass-deep);
+  --color-page-select: var(--pl-blue);
 
-  /* Tool-group folder tabs. `fill` marks and icons, `text` is safe for
-     copy on the page. */
+  /* Tool groups. `fill` marks and icons, `text` is safe for copy. */
   --group-organize-fill: var(--pl-tab-green);
   --group-organize-text: var(--pl-tab-green-text);
-  --group-optimize-fill: var(--pl-brass);
-  --group-optimize-text: var(--pl-tab-brass-text);
+  --group-optimize-fill: var(--pl-tab-amber);
+  --group-optimize-text: var(--pl-tab-amber-text);
   --group-convert-fill: var(--pl-tab-blue);
   --group-convert-text: var(--pl-tab-blue-text);
   --group-edit-fill: var(--pl-tab-rust);
@@ -170,8 +173,10 @@
 
   /* ---------- 2. Semantic: typography ------------------------------------ */
 
-  --font-display: "Gloock", "Iowan Old Style", "Palatino Linotype", Georgia, serif;
-  --font-body: "Hanken Grotesk", system-ui, -apple-system, "Segoe UI", sans-serif;
+  /* Inter with optical sizing: tight display cuts at large sizes, open text
+     cuts at small ones, from a single variable file. */
+  --font-display: "Inter", system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+  --font-body: "Inter", system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
   --font-mono: ui-monospace, "SFMono-Regular", "Cascadia Code", Menlo, monospace;
 
   /* Fixed UI scale (rem, so it follows the user's browser font size).
@@ -181,20 +186,20 @@
   --text-sm: 0.875rem;   /* 14  dense UI, field help   */
   --text-md: 1rem;       /* 16  body                   */
   --text-lg: 1.125rem;   /* 18  lead, tile titles      */
-  --text-xl: 1.375rem;   /* 22  panel titles           */
-  --text-2xl: 1.75rem;   /* 28  section titles         */
-  /* Fluid display scale (Gloock) */
-  --text-3xl: clamp(1.875rem, 1.5rem + 1.6vw, 2.5rem);   /* 30 → 40  */
-  --text-4xl: clamp(2.25rem, 1.6rem + 2.8vw, 3.5rem);    /* 36 → 56  */
-  --text-5xl: clamp(2.75rem, 1.7rem + 4.6vw, 5.25rem);   /* 44 → 84  */
+  --text-xl: 1.25rem;    /* 20  panel titles           */
+  --text-2xl: 1.5rem;    /* 24  section titles         */
+  /* Fluid display scale */
+  --text-3xl: clamp(1.75rem, 1.45rem + 1.3vw, 2.25rem);  /* 28 → 36  */
+  --text-4xl: clamp(2rem, 1.5rem + 2.2vw, 3rem);         /* 32 → 48  */
+  --text-5xl: clamp(2.375rem, 1.6rem + 3.4vw, 4rem);     /* 38 → 64  */
 
-  --leading-tight: 1.02;
-  --leading-snug: 1.2;
-  --leading-normal: 1.5;
-  --leading-relaxed: 1.62;
+  --leading-tight: 1.08;
+  --leading-snug: 1.25;
+  --leading-normal: 1.55;
+  --leading-relaxed: 1.65;
 
-  --tracking-display: -0.01em;
-  --tracking-tight: -0.01em;
+  --tracking-display: -0.025em;
+  --tracking-tight: -0.015em;
   --tracking-normal: 0;
   --tracking-wide: 0.01em;
 
@@ -237,41 +242,38 @@
   --shell: 76rem;             /* content max width inside the workspace */
   --shell-narrow: 46rem;
   --gutter: clamp(1rem, 0.4rem + 2.4vw, 2.5rem);
-  --sidebar-w: 16.5rem;
-  --rail-w: 5.5rem;
   --topbar-h: 4rem;
-  --tabbar-h: 4.25rem;
+  --tabbar-h: 0rem;            /* no bottom bar: sticky bars sit on the screen edge */
   --header-h: var(--topbar-h); /* sticky offset for in-page bars */
-  --dock-gap: var(--space-3);  /* space between the blotter and the screen edge */
 
-  /* Shape follows hierarchy: paper is cut square, controls are soft,
-     the blotter is a rounded pad, badges are pills. */
+  /* Shape follows hierarchy: documents are square-cut, controls and cards
+     are softly rounded, badges are pills. */
   --radius-none: 0;
-  --radius-paper: 3px;
-  --radius-sm: 8px;
-  --radius-md: 12px;
-  --radius-lg: 18px;
-  --radius-xl: 26px;
+  --radius-paper: 2px;
+  --radius-sm: 6px;
+  --radius-md: 8px;
+  --radius-lg: 12px;
+  --radius-xl: 16px;
   --radius-pill: 999px;
   --radius-round: 50%;
 
   --border-thin: 1px;
   --border-thick: 2px;
 
-  /* Elevation: only paper casts a real shadow. */
+  /* Elevation: hairline-first. Surfaces separate by border; shadows are
+     reserved for things that float (menus, dialogs, the dragged page). */
+  --shadow-xs: 0 1px 2px color-mix(in srgb, var(--pl-grey-900) 6%, transparent);
   --shadow-sheet:
-    0 1px 0 color-mix(in srgb, var(--pl-ink-900) 6%, transparent),
-    0 1px 2px color-mix(in srgb, var(--pl-ink-900) 8%, transparent),
-    0 14px 28px -18px color-mix(in srgb, var(--pl-ink-900) 32%, transparent);
-  --shadow-stack:
-    0 1px 2px color-mix(in srgb, var(--pl-ink-900) 8%, transparent),
-    6px 6px 0 -1px var(--pl-paper),
-    6px 6px 0 0 var(--pl-rule-1),
-    12px 12px 0 -1px var(--pl-paper),
-    12px 12px 0 0 var(--pl-rule-1),
-    0 30px 50px -30px color-mix(in srgb, var(--pl-ink-900) 45%, transparent);
-  --shadow-page: var(--shadow-sheet);
-  --shadow-float: 0 22px 48px -20px color-mix(in srgb, var(--pl-blotter-900) 55%, transparent);
+    0 1px 2px color-mix(in srgb, var(--pl-grey-900) 6%, transparent),
+    0 0 0 1px color-mix(in srgb, var(--pl-grey-900) 7%, transparent);
+  --shadow-stack: var(--shadow-sheet);
+  --shadow-page:
+    0 1px 3px color-mix(in srgb, var(--pl-grey-900) 12%, transparent),
+    0 6px 16px -8px color-mix(in srgb, var(--pl-grey-900) 18%, transparent);
+  --shadow-float:
+    0 0 0 1px color-mix(in srgb, var(--pl-grey-900) 8%, transparent),
+    0 16px 40px -12px color-mix(in srgb, var(--pl-grey-900) 28%, transparent);
+  --shadow-hover: 0 8px 24px -12px color-mix(in srgb, var(--pl-grey-900) 22%, transparent);
 
   /* Named layers instead of ad-hoc z-index numbers. */
   --layer-base: 0;
@@ -295,13 +297,14 @@
 
   /* Breakpoints (documentation only: CSS cannot read custom properties in
      media queries). Use exactly these widths:
-       sm 40rem / 640px   phone → tablet: tab bar becomes the rail
-       lg 64rem / 1024px  tablet → desktop: rail becomes the sidebar */
+       sm 40rem / 640px   phone → tablet
+       lg 64rem / 1024px  tablet → desktop: the header shows its full navigation
+       xl 72rem / 1152px  side columns (tool details, Studio options) */
 
   /* ---------- 3. Component tokens ---------------------------------------- */
 
   --button-height: var(--size-control-md);
-  --button-padding-x: var(--space-5);
+  --button-padding-x: var(--space-4);
   --button-radius: var(--radius-sm);
   --button-font: var(--weight-semibold) var(--text-sm) / 1 var(--font-body);
 
@@ -312,10 +315,9 @@
   --field-radius: var(--radius-sm);
 
   --sheet-bg: var(--color-surface);
-  --sheet-radius: var(--radius-paper);
+  --sheet-radius: var(--radius-lg);
   --sheet-shadow: var(--shadow-sheet);
   --sheet-padding: clamp(var(--space-5), 3vw, var(--space-8));
-  --fold: 1.75rem; /* folded corner size */
 
   /* Older names, kept so the card/panel primitives read naturally. */
   --card-bg: var(--sheet-bg);
@@ -323,7 +325,7 @@
   --card-shadow: var(--sheet-shadow);
   --card-padding: var(--sheet-padding);
 
-  --label-font: var(--weight-semibold) var(--text-xs) / 1.3 var(--font-body);
+  --label-font: var(--weight-medium) var(--text-sm) / 1.3 var(--font-body);
 
   color-scheme: light;
 }
@@ -335,42 +337,49 @@
   --color-surface: var(--pl-night-1);
   --color-sunken: var(--pl-night-2);
   --color-sunken-strong: var(--pl-night-3);
-  --color-inverse: var(--pl-ink-100);
+  --color-inverse: var(--pl-night-text-1);
   --color-on-inverse: var(--pl-night-0);
 
-  --color-text: var(--pl-ink-100);
-  --color-text-soft: var(--pl-ink-200);
-  --color-text-muted: var(--pl-ink-300);
-  --color-text-subtle: var(--pl-ink-400);
+  --color-text: var(--pl-night-text-1);
+  --color-text-soft: var(--pl-night-text-2);
+  --color-text-muted: var(--pl-night-text-3);
+  --color-text-subtle: var(--pl-night-text-4);
 
   --color-divider: var(--pl-night-rule-1);
   --color-border: var(--pl-night-rule-2);
-  --color-border-strong: var(--pl-ink-200);
+  --color-border-subtle: var(--pl-night-rule-1);
+  --color-border-strong: var(--pl-night-text-2);
 
-  --color-chrome: var(--pl-blotter-900);
-  --color-chrome-raised: var(--pl-blotter-800);
-  --color-on-chrome: var(--pl-ink-100);
-  --color-on-chrome-muted: var(--pl-blotter-mist);
+  --color-chrome: var(--pl-night-2);
+  --color-chrome-raised: var(--pl-night-3);
+  --color-on-chrome: var(--pl-night-text-1);
+  --color-on-chrome-muted: var(--pl-night-text-3);
 
-  --color-accent: var(--pl-mint);
-  --color-accent-strong: var(--pl-mint-strong);
-  --color-accent-text: var(--pl-mint-text);
+  --color-accent: var(--pl-green-night);
+  --color-accent-strong: var(--pl-green-night-strong);
+  --color-accent-text: var(--pl-green-night);
   --color-on-accent: var(--pl-night-0);
-  --color-brass: var(--pl-brass-night);
-  --color-brass-text: var(--pl-brass-night);
+  --color-accent-tint: color-mix(in srgb, var(--pl-green-night) 12%, var(--pl-night-1));
+  --color-brass: var(--pl-green-night);
+  --color-brass-text: var(--pl-green-night);
   --color-on-brass: var(--pl-night-0);
-  --color-focus: var(--pl-brass-night);
+  --color-brass-tint: color-mix(in srgb, var(--pl-green-night) 12%, var(--pl-night-1));
+  --color-focus: var(--pl-blue-night);
+  --color-link: var(--pl-green-night);
 
-  --color-success: var(--pl-leaf-night);
-  --color-danger: var(--pl-stamp-red-night);
-  --color-warning: var(--pl-brass-night);
+  --color-success: var(--pl-green-night);
+  --color-success-tint: color-mix(in srgb, var(--pl-green-night) 12%, var(--pl-night-1));
+  --color-danger: var(--pl-red-night);
+  --color-danger-tint: color-mix(in srgb, var(--pl-red-night) 10%, var(--pl-night-1));
+  --color-warning: var(--pl-amber-night);
+  --color-warning-tint: color-mix(in srgb, var(--pl-amber-night) 10%, var(--pl-night-1));
 
   --color-desk: var(--pl-night-2);
 
-  --group-organize-fill: var(--pl-mint);
-  --group-organize-text: var(--pl-mint);
-  --group-optimize-fill: var(--pl-brass-night);
-  --group-optimize-text: var(--pl-brass-night);
+  --group-organize-fill: var(--pl-green-night);
+  --group-organize-text: var(--pl-green-night);
+  --group-optimize-fill: var(--pl-amber-night);
+  --group-optimize-text: var(--pl-amber-night);
   --group-convert-fill: var(--pl-tab-blue-night);
   --group-convert-text: var(--pl-tab-blue-night);
   --group-edit-fill: var(--pl-tab-rust-night);
@@ -382,17 +391,12 @@
   --group-ai-fill: var(--pl-tab-teal-night);
   --group-ai-text: var(--pl-tab-teal-night);
 
-  --shadow-sheet:
-    0 0 0 1px var(--pl-night-rule-1),
-    0 16px 30px -18px rgb(0 0 0 / 0.8);
-  --shadow-stack:
-    0 0 0 1px var(--pl-night-rule-1),
-    6px 6px 0 -1px var(--pl-night-1),
-    6px 6px 0 0 var(--pl-night-rule-1),
-    12px 12px 0 -1px var(--pl-night-1),
-    12px 12px 0 0 var(--pl-night-rule-1),
-    0 30px 50px -30px rgb(0 0 0 / 0.9);
-  --shadow-float: 0 24px 60px -28px rgb(0 0 0 / 0.85);
+  --shadow-xs: 0 0 0 1px var(--pl-night-rule-1);
+  --shadow-sheet: 0 0 0 1px var(--pl-night-rule-1);
+  --shadow-stack: var(--shadow-sheet);
+  --shadow-page: 0 0 0 1px var(--pl-night-rule-1), 0 10px 24px -12px rgb(0 0 0 / 0.7);
+  --shadow-float: 0 0 0 1px var(--pl-night-rule-1), 0 24px 60px -24px rgb(0 0 0 / 0.85);
+  --shadow-hover: 0 10px 28px -14px rgb(0 0 0 / 0.8);
 
   color-scheme: dark;
 }

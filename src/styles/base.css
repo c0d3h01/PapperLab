@@ -10,6 +10,8 @@
     -webkit-text-size-adjust: 100%;
     text-size-adjust: 100%;
     scroll-behavior: smooth;
+    /* Anything scrolled to the top lands below the sticky top bar. */
+    scroll-padding-top: calc(var(--topbar-h) + var(--space-3));
   }
   @media (prefers-reduced-motion: reduce) {
     html {
@@ -58,7 +60,8 @@
     font-size: var(--text-md);
     line-height: var(--leading-normal);
     font-optical-sizing: auto;
-    font-feature-settings: "ss01", "cv11";
+    /* Inter: a tailed lowercase l, so l, I and 1 never look alike. */
+    font-feature-settings: "cv05";
     -webkit-font-smoothing: antialiased;
     text-rendering: optimizeLegibility;
     overflow-x: clip;
@@ -75,18 +78,20 @@
     border-radius: var(--radius-sm);
   }
 
-  /* Gloock ships one weight; never let the browser fake a bold. */
   h1, h2 {
     font-family: var(--font-display);
-    font-weight: var(--weight-regular);
-    font-synthesis: none;
+    font-weight: var(--weight-semibold);
     letter-spacing: var(--tracking-tight);
     line-height: var(--leading-snug);
     text-wrap: balance;
   }
+  h1 {
+    font-weight: var(--weight-bold);
+    letter-spacing: var(--tracking-display);
+  }
   h3, h4 {
     font-family: var(--font-body);
-    font-weight: var(--weight-bold);
+    font-weight: var(--weight-semibold);
     letter-spacing: var(--tracking-normal);
     line-height: var(--leading-snug);
     text-wrap: balance;
@@ -97,7 +102,7 @@
   }
 
   a:not([class]) {
-    color: var(--color-accent-text);
+    color: var(--color-link);
     text-decoration-thickness: 1px;
     text-underline-offset: 0.18em;
   }

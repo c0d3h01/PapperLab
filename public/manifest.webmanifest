@@ -1,18 +1,16 @@
 {
-  "name": "PaperLab · PDF tools on your device",
+  "name": "PaperLab: PDF tools on your device",
   "short_name": "PaperLab",
   "description": "PDF tools that run in your browser: merge, split, compress, convert, edit, sign, redact, OCR and ask documents questions.",
   "start_url": "/",
   "scope": "/",
   "display": "standalone",
-  "background_color": "#e8ece8",
-  "theme_color": "#123f35",
+  "background_color": "#f4f6f5",
+  "theme_color": "#0b7a56",
   "icons": [
-    {
-      "src": "/favicon.svg",
-      "sizes": "any",
-      "type": "image/svg+xml",
-      "purpose": "any"
-    }
+    { "src": "/favicon.svg", "sizes": "any", "type": "image/svg+xml", "purpose": "any" },
+    { "src": "/icon-192.png", "sizes": "192x192", "type": "image/png", "purpose": "any" },
+    { "src": "/icon-512.png", "sizes": "512x512", "type": "image/png", "purpose": "any" },
+    { "src": "/icon-maskable-512.png", "sizes": "512x512", "type": "image/png", "purpose": "maskable" }
   ]
 }

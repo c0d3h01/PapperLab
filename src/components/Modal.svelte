@@ -5,15 +5,16 @@
   // Native <dialog>: focus trapping, Escape and inertness come from the browser.
   let { open = $bindable(false), title, children, actions }: { open: boolean; title: string; children: Snippet; actions?: Snippet } = $props();
   let dialog: HTMLDialogElement;
+  const titleId = `modal-${Math.random().toString(36).slice(2, 9)}`;
   $effect(() => {
     if (open && !dialog.open) dialog.showModal();
     else if (!open && dialog.open) dialog.close();
   });
 </script>
 
-<dialog bind:this={dialog} class="modal" aria-labelledby="modal-title" onclose={() => (open = false)}>
+<dialog bind:this={dialog} class="modal" aria-labelledby={titleId} onclose={() => (open = false)}>
   <header class="modal__head">
-    <h2 id="modal-title">{title}</h2>
+    <h2 id={titleId}>{title}</h2>
     <button class="btn btn--quiet btn--icon" type="button" aria-label="Close" onclick={() => (open = false)}><Icon name="close" /></button>
   </header>
   <div class="modal__body">{@render children()}</div>

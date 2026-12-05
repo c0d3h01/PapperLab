@@ -12,5 +12,5 @@ const runtime = tool.runtime === "ai" ? "AI" : tool.runtime === "cloud" ? "Web" 
   <span class="tool-card__icon"><Icon name={tool.icon} size={20} /></span>
   <span class="tool-card__name">{tool.name}</span>
   <span class="tool-card__tagline">{tool.tagline}</span>
-  {runtime && <span class:list={["tag tool-card__runtime", tool.runtime === "ai" ? "tag--brass" : "tag--accent"]} title={tool.runtime === "ai" ? "Sends extracted text to Workers AI" : "Uses Cloudflare Browser Run for web pages"}>{runtime}</span>}
+  {runtime && <span class:list={["tag tool-card__runtime", tool.runtime === "ai" ? "tag--ai" : "tag--web"]} title={tool.runtime === "ai" ? "Sends extracted text to Workers AI" : "Uses Cloudflare Browser Run for web pages"}>{runtime}</span>}
 </a>

@@ -12,8 +12,7 @@ Served from `public/fonts/`; the full license is in `public/fonts/OFL.txt`.
 
 | Font | Copyright |
 | --- | --- |
-| Gloock | Copyright 2022 The Gloock Project Authors (https://github.com/duartp/gloock) |
-| Hanken Grotesk | Copyright 2021 The Hanken Grotesk Project Authors (https://github.com/marcologous/hanken-grotesk) |
+| Inter | Copyright 2016 The Inter Project Authors (https://github.com/rsms/inter) |
 
 ## Document fonts (SIL Open Font License 1.1)
 

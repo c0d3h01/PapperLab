@@ -22,17 +22,23 @@
     gap: var(--space-2);
     width: max-content;
     max-width: min(26rem, calc(100vw - 2 * var(--space-4)));
+    /* The stack itself never takes clicks; only the toasts do. */
+    pointer-events: none;
   }
+  /* Phones: toasts drop in under the top bar, clear of the tab bar, the
+     Studio dock and the sticky run buttons at the bottom of the screen. */
   @media (max-width: 39.99rem) {
     .toaster {
+      top: calc(var(--topbar-h) + var(--space-2) + env(safe-area-inset-top));
+      bottom: auto;
       left: var(--space-3);
       right: var(--space-3);
-      bottom: calc(var(--tabbar-h) + var(--space-5) + env(safe-area-inset-bottom));
       width: auto;
       max-width: none;
     }
   }
   .toast {
+    pointer-events: auto;
     display: flex;
     align-items: center;
     gap: var(--space-3);

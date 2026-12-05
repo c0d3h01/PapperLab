@@ -1,10 +1,7 @@
-PaperLab bundles the following fonts under the SIL Open Font License 1.1:
+PaperLab bundles the following font under the SIL Open Font License 1.1:
 
-Gloock
-Copyright 2022 The Gloock Project Authors (https://github.com/duartp/gloock)
-
-Hanken Grotesk
-Copyright 2021 The Hanken Grotesk Project Authors (https://github.com/marcologous/hanken-grotesk)
+Inter
+Copyright 2016 The Inter Project Authors (https://github.com/rsms/inter)
 
 ---------------------------------------------------------------------------
 

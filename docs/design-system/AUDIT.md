@@ -123,3 +123,25 @@ The visual identity moved from "print shop" to **Blotter**: documents are white 
 - **Shape.** Radius follows the object: paper is cut (3px), controls are soft (12px), floating chrome is round (26px), tags are pills. Hard print-offset shadows became soft sheet and float shadows.
 - **Signature details.** Sheets have a painted folded corner, which keeps their shadow intact. Tool cards carry a folder tab in their group's colour.
 - **Patterns.** A command palette on every page (`/`, `Ctrl+K`), panels that slide up from the bottom on phones, and run buttons that stay above the tab bar.
+
+## v2.2: freezes, and the Ledger redesign
+
+People reported parts of the interface freezing or refusing clicks. Each report was reproduced in Chromium with phone, tablet and desktop emulation, traced to its cause, and covered by a check in `tests/e2e/ui.mjs`:
+
+| Symptom | Root cause | Fix |
+| --- | --- | --- |
+| A swipe over a document on a phone did nothing | The Studio desk was its own vertical scroller inside the page, and `overscroll-behavior: contain` swallowed the gesture | On phones the desk scrolls sideways only; vertical swipes scroll the page |
+| Controls under a toast couldn't be clicked | The toast stack's full-width container caught pointer events | The container ignores pointers; only the toasts take them. On phones toasts sit at the top, clear of the dock |
+| The tablet options panel opened off screen | The open state lost to the closed `transform` in the tablet media query | The open rule is repeated inside the tablet block |
+| After picking a tool, the page seemed stuck | The options sheet stayed open over the document | Picking a tool, image or signature closes the sheet |
+| Pages stayed blank while scrolling the Studio on phones | Lazy rendering observed the viewport, but the pages scrolled inside the desk | The observer's root is the nearest `[data-scroll-root]` scroller |
+| The bar was hidden under the sticky header after jumping to it | No scroll padding for the header | `scroll-padding-top` on the root |
+| Dialogs announced the wrong title | Two dialogs shared an `aria-labelledby` id | Each dialog generates its own id |
+
+The visual identity moved from Blotter to **Ledger**, a quieter product style for people who use PaperLab at work:
+
+- **Type.** Inter for everything, with the tailed lowercase `l` (`cv05`) so l, I and 1 are easy to tell apart, and tabular figures where numbers line up. Display sizes were reduced, and headings use a tight tracking token.
+- **Colour.** Neutral grey page and white surfaces, graphite chrome, one green brand colour. Blue is reserved for focus and links. The dark theme is a near-black night palette with a mint accent. Contrast pairs for links, warnings, brand buttons and chrome were added to the token tests.
+- **Shape.** Radii follow hierarchy: 2px for paper, 6–8px for controls, 12px for cards, 16px for large panels. Shadows are an elevation scale (`xs`, `sheet`, `page`, `float`, `hover`). The folded corner and folder tabs were removed.
+- **Shell.** One header for every width, with a tools mega menu on desktop and a full menu on smaller screens. It replaces the sidebar, icon rail and tab bar. A full footer carries product, project and legal links.
+- **Product pages.** A home page with real screenshots and an architecture diagram, About, Sponsor and Changelog pages, and Markdown legal pages that share `Legal.astro`.

@@ -39,7 +39,7 @@ function contrast(a: string, b: string): number {
   return (Math.max(x, y) + 0.05) / (Math.min(x, y) + 0.05);
 }
 
-const TEXT = ["--color-text", "--color-text-soft", "--color-text-muted", "--color-text-subtle", "--color-accent-text", "--color-danger", "--color-success"];
+const TEXT = ["--color-text", "--color-text-soft", "--color-text-muted", "--color-text-subtle", "--color-accent-text", "--color-brass-text", "--color-link", "--color-danger", "--color-success", "--color-warning"];
 const SURFACES = ["--color-page", "--color-surface", "--color-sunken"];
 const GROUP_TEXT = ["organize", "optimize", "convert", "edit", "security", "forms", "ai"].map((g) => `--group-${g}-text`);
 
@@ -57,6 +57,15 @@ describe.each([
 
   it("accent buttons keep 4.5:1 label contrast", () => {
     expect(contrast(resolve(theme, "--color-on-accent"), resolve(theme, "--color-accent"))).toBeGreaterThanOrEqual(4.5);
+  });
+
+  it.each([
+    ["--color-on-brass", "--color-brass"],
+    ["--color-on-chrome", "--color-chrome"],
+    ["--color-on-chrome-muted", "--color-chrome"],
+    ["--color-on-inverse", "--color-inverse"],
+  ])("%s on %s is at least 4.5:1", (fg, bg) => {
+    expect(contrast(resolve(theme, fg), resolve(theme, bg))).toBeGreaterThanOrEqual(4.5);
   });
 
   it("control borders and focus rings reach 3:1", () => {
