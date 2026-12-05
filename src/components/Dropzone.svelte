@@ -1,6 +1,5 @@
 <script lang="ts">
   import Icon from "./Icon.svelte";
-  import { driveAvailable, pickFromDrive } from "~/lib/drive";
 
   let {
     accept = "",
@@ -9,26 +8,16 @@
     hint = "",
     compact = false,
     onfiles,
-  }: { accept?: string; multiple?: boolean; label?: string; hint?: string; compact?: boolean; onfiles: (files: File[], source: "device" | "drive") => void } = $props();
+  }: { accept?: string; multiple?: boolean; label?: string; hint?: string; compact?: boolean; onfiles: (files: File[]) => void } = $props();
 
   let over = $state(false);
   let input: HTMLInputElement;
-  let busy = $state(false);
 
   function drop(e: DragEvent) {
     e.preventDefault();
     over = false;
     const files = [...(e.dataTransfer?.files ?? [])];
-    if (files.length) onfiles(multiple ? files : files.slice(0, 1), "device");
-  }
-  async function drive() {
-    busy = true;
-    try {
-      const files = await pickFromDrive({ accept, multiple });
-      if (files.length) onfiles(files, "drive");
-    } finally {
-      busy = false;
-    }
+    if (files.length) onfiles(multiple ? files : files.slice(0, 1));
   }
 </script>
 
@@ -46,18 +35,12 @@
 >
   {#if compact}
     <button class="btn btn--ghost dropzone__add" type="button" onclick={() => input.click()}><Icon name="plus" size={18} /> {label}</button>
-    {#if driveAvailable()}
-      <button class="btn btn--ghost" type="button" onclick={drive} aria-busy={busy}><Icon name="drive" size={18} /> Drive</button>
-    {/if}
     <span class="dropzone__hint">or drop files here</span>
   {:else}
     <span class="dropzone__badge"><Icon name="upload" size={26} /></span>
     <p class="dropzone__title">Drop {multiple ? "files" : "a file"} here</p>
     <div class="dropzone__actions">
       <button class="btn btn--primary btn--lg" type="button" onclick={() => input.click()}>{label}</button>
-      {#if driveAvailable()}
-        <button class="btn btn--lg" type="button" onclick={drive} aria-busy={busy}><Icon name="drive" /> Google Drive</button>
-      {/if}
     </div>
     {#if hint}<p class="dropzone__hint"><Icon name="lock" size={14} /> {hint}</p>{/if}
   {/if}
@@ -70,7 +53,7 @@
     onchange={() => {
       const files = [...(input.files ?? [])];
       input.value = "";
-      if (files.length) onfiles(files, "device");
+      if (files.length) onfiles(files);
     }}
   />
 </div>

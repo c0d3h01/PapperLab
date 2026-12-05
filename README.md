@@ -12,12 +12,12 @@ Live at **https://pappers.harshalsawant.com**. Independent, and not affiliated w
 | Workers AI | summarise, translate, ask a PDF | Extracted text only (for chat, just the passages that match the question). Summarise and chat fall back to on-device methods. |
 | Browser Run | HTML to PDF from a URL, or in high-fidelity mode | The URL or the HTML |
 
-OCR fetches Tesseract language data from jsDelivr the first time a language is used. Optional Google Drive import and save talk to Google directly from the browser.
+OCR fetches Tesseract language data from jsDelivr the first time a language is used.
 
 ## Stack
 
 - **Astro 7** static site. Each tool has a prerendered page at `/tools/<id>/`.
-- **Svelte 5** islands for the tool runner, Studio, chat, search and Drive.
+- **Svelte 5** islands for the tool runner, Studio, chat and search.
 - **Engine** in `src/engine/`, all TypeScript:
   - pdf-lib (Cantoo fork) writes PDFs and handles encryption and PDF/A.
   - pdf.js renders pages.
@@ -76,7 +76,6 @@ Cloudflare Workers Builds deploys automatically:
 | `AI_MODEL` | `wrangler.jsonc` vars | Workers AI model |
 | `ALLOWED_ORIGINS` | `wrangler.jsonc` vars | Extra origins allowed to call `/api/*` (default: same origin only) |
 | `PUBLIC_SITE_URL` | build env | Canonical origin |
-| `PUBLIC_GOOGLE_CLIENT_ID`, `PUBLIC_GOOGLE_API_KEY`, `PUBLIC_GOOGLE_APP_ID` | build env | Optional Google Drive; leave empty to hide it |
 
 Security headers: Astro emits a hash-based CSP on every page, and `public/_headers` adds HSTS, `frame-ancestors`, `nosniff` and a permissions policy.
 

@@ -26,7 +26,6 @@ We aim to meet the [Web Content Accessibility Guidelines (WCAG) 2.2](https://www
 - **PDFs you create aren't tagged.** Files made by PaperLab don't include the tag structure that screen readers use to read PDFs. Text in them can still be selected and read aloud, except on pages rebuilt as images by redaction or flattening.
 - **Page previews.** The page thumbnails in the Organizer and Studio are images. They're labelled with the page number, not the page's content.
 - **Scanned documents.** A scanned PDF is a set of images until you run OCR on it. OCR results can contain errors, so check important text.
-- **Third-party screens.** The Google Drive picker and sign-in window are provided by Google, and their accessibility is outside our control.
 
 We're working on these. If one of them stops you from doing something, please tell us, as it helps us decide what to fix first.
 
