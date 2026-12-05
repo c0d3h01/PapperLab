@@ -242,7 +242,11 @@
   --shell: 76rem;             /* content max width inside the workspace */
   --shell-narrow: 46rem;
   --gutter: clamp(1rem, 0.4rem + 2.4vw, 2.5rem);
-  --topbar-h: 4rem;
+  /* The header floats: a gap above a rounded bar. --topbar-h is the whole
+     strip, which is what sticky bars and scroll offsets clear. */
+  --topbar-gap: 0.5rem;
+  --topbar-bar: 3.5rem;
+  --topbar-h: calc(var(--topbar-gap) + var(--topbar-bar));
   --tabbar-h: 0rem;            /* no bottom bar: sticky bars sit on the screen edge */
   --header-h: var(--topbar-h); /* sticky offset for in-page bars */
 

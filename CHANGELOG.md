@@ -7,6 +7,20 @@ names a state of the live site rather than a package you install.
 
 ## [Unreleased]
 
+### Changed
+
+- A floating, rounded header. The Tools menu opens on hover (or click, or
+  the keyboard) and shows tools by category with a short description of
+  each, plus quick links to the Studio, Ask a PDF and popular tools.
+- On phones and tablets, the menu is a floating panel with collapsible
+  tool categories.
+
+### Fixed
+
+- The phone and tablet menu collapsed to a thin strip and showed the page
+  behind it.
+- The desktop Tools menu left large empty gaps and ran off shorter screens.
+
 ## [2.2.0] - 2026-12-05
 
 ### Added

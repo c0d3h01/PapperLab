@@ -62,6 +62,102 @@ function blockedControls() {
   })();
 }
 
+/** Visible links and buttons inside `root` whose centre is covered (no scrolling). */
+function coveredIn(rootSelector) {
+  const root = document.querySelector(rootSelector);
+  if (!root) return ["root missing"];
+  const out = [];
+  for (const e of root.querySelectorAll("a[href], button, summary")) {
+    const cs = getComputedStyle(e);
+    const r = e.getBoundingClientRect();
+    if (!r.width || !r.height || cs.visibility === "hidden") continue;
+    if (e.tagName !== "SUMMARY" && e.closest("details:not([open])")) continue;
+    const x = r.left + r.width / 2;
+    const y = r.top + r.height / 2;
+    if (y > innerHeight || y < 0) continue; // below the fold of a scrolling panel
+    const hit = document.elementFromPoint(x, y);
+    if (!(hit && (hit === e || e.contains(hit)))) out.push(`"${e.textContent.trim().slice(0, 30)}" under ${hit ? `${hit.tagName.toLowerCase()}.${String(hit.className).split(" ")[0]}` : "nothing"}`);
+  }
+  return out;
+}
+
+/** The floating header: hover/click/keyboard panel on desktop, sheet below 64rem. */
+async function checkHeader(page, base, device, check) {
+  await page.goto(base + "/", { waitUntil: "networkidle" });
+  await page.evaluate(() => scrollTo({ top: 700, behavior: "instant" }));
+  await page.waitForTimeout(200);
+  // The strip around the floating bar must pass clicks through to the page.
+  const stripBlocks = await page.evaluate(() => {
+    const h = document.querySelector("[data-header]").getBoundingClientRect();
+    const bar = document.querySelector(".navbar").getBoundingClientRect();
+    const points = [[2, h.top + 2], [innerWidth - 2, h.top + 2], [innerWidth / 2, bar.top - 2]].filter(([, y]) => y >= 0);
+    return points.filter(([x, y]) => document.elementFromPoint(x, y)?.closest("[data-header]")).length;
+  });
+  check(`${device} header strip passes clicks through`, stripBlocks === 0, `${stripBlocks} point(s) blocked`);
+
+  const desktop = await page.locator("[data-tools-trigger]").isVisible();
+  if (desktop) {
+    for (const [w, h] of [[1440, 900], [1100, 800]]) {
+      await page.setViewportSize({ width: w, height: h });
+      await page.goto(base + "/", { waitUntil: "networkidle" });
+      await page.hover("[data-tools-trigger]");
+      const opened = await page.waitForSelector("#tools-panel[data-open]", { timeout: 1500 }).then(() => true, () => false);
+      check(`${device} ${w}x${h} tools panel opens on hover`, opened);
+      await page.waitForTimeout(250);
+      const fits = await page.evaluate(() => document.querySelector("#tools-panel").getBoundingClientRect().bottom <= innerHeight);
+      check(`${device} ${w}x${h} tools panel fits the screen`, fits);
+      const covered = [];
+      for (const tab of await page.locator("#tools-panel [role=tab]").all()) {
+        await tab.click();
+        covered.push(...(await page.evaluate(coveredIn, "#tools-panel")));
+      }
+      check(`${device} ${w}x${h} every tools panel link is clickable`, covered.length === 0, covered.slice(0, 3).join("; "));
+      // Hover-open followed by a click must not snap it shut.
+      await page.mouse.move(0, h - 5);
+      await page.waitForSelector("#tools-panel:not([data-open])", { timeout: 1500 });
+      await page.hover("[data-tools-trigger]");
+      await page.waitForSelector("#tools-panel[data-open]");
+      await page.click("[data-tools-trigger]");
+      check(`${device} ${w}x${h} click after hover keeps the panel open`, await page.locator("#tools-panel[data-open]").count() === 1);
+    }
+    await page.setViewportSize({ width: 1440, height: 900 });
+    await page.goto(base + "/", { waitUntil: "networkidle" });
+    await page.focus("[data-tools-trigger]");
+    await page.keyboard.press("ArrowDown");
+    const kbd = await page.evaluate(() => document.querySelector("#tools-panel").hasAttribute("data-open") && document.activeElement?.getAttribute("role") === "tab");
+    await page.keyboard.press("ArrowDown");
+    const moved = await page.evaluate(() => document.activeElement?.id === "mega-tab-optimize" && document.querySelector("#mega-panel-optimize").hasAttribute("data-active"));
+    await page.keyboard.press("Escape");
+    const escaped = await page.evaluate(() => !document.querySelector("#tools-panel").hasAttribute("data-open") && document.activeElement?.hasAttribute("data-tools-trigger"));
+    check(`${device} tools panel works from the keyboard`, kbd && moved && escaped, `open ${kbd}, arrows ${moved}, escape ${escaped}`);
+    await page.click("[data-tools-trigger]");
+    await page.mouse.click(20, 450); // empty gutter beside the hero
+    check(`${device} an outside click closes the tools panel`, await page.locator("#tools-panel[data-open]").count() === 0);
+  } else {
+    await page.evaluate(() => scrollTo({ top: 0, behavior: "instant" }));
+    await page.locator("[data-sheet-trigger]").click();
+    await page.waitForSelector("#mobile-menu[data-open]");
+    await page.waitForTimeout(350);
+    const box = await page.evaluate(() => {
+      const r = document.querySelector("#mobile-menu").getBoundingClientRect();
+      return { h: r.height, bottom: r.bottom, vh: innerHeight };
+    });
+    check(`${device} menu sheet opens full size on screen`, box.h > 300 && box.bottom <= box.vh, JSON.stringify(box));
+    await page.locator('#mobile-menu details[data-group="convert"] summary').click();
+    const covered = await page.evaluate(coveredIn, "#mobile-menu");
+    check(`${device} every visible menu sheet link is clickable`, covered.length === 0, covered.slice(0, 3).join("; "));
+    await page.keyboard.press("Escape");
+    const closed = await page.evaluate(() => !document.querySelector("#mobile-menu").hasAttribute("data-open") && document.documentElement.style.overflow === "");
+    check(`${device} Escape closes the menu sheet and unlocks scrolling`, closed);
+    await page.locator("[data-sheet-trigger]").click();
+    await page.waitForSelector("#mobile-menu[data-open]");
+    await page.waitForTimeout(350);
+    const vp = page.viewportSize();
+    await page.mouse.click(vp.width / 2, vp.height - 4);
+    check(`${device} tapping outside closes the menu sheet`, await page.locator("#mobile-menu[data-open]").count() === 0);
+  }
+}
+
 async function touchSwipe(page, cdp, x, y, distance = 250) {
   const before = await page.evaluate(() => scrollY);
   await cdp.send("Input.dispatchTouchEvent", { type: "touchStart", touchPoints: [{ x, y }] });
@@ -98,6 +194,8 @@ async function main() {
         const blocked = await page.evaluate(blockedControls);
         check(`${device} ${path} every control is clickable`, blocked.length === 0, blocked.slice(0, 3).join("; "));
       }
+
+      await checkHeader(page, base, device, check);
 
       // The search palette closes cleanly and leaves the page usable.
       await page.goto(`${base}/tools/`, { waitUntil: "networkidle" });

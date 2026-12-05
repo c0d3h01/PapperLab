@@ -2,11 +2,22 @@
 import Icon from "./Icon.astro";
 import Logo from "./Logo.astro";
 import ThemeToggle from "./ThemeToggle.svelte";
-import { GROUPS, TOOLS, toolHref, toolsByGroup } from "~/catalog/tools";
+import { GROUPS, POPULAR_TOOLS, TOOLS, toolHref, toolsByGroup } from "~/catalog/tools";
 import { SITE } from "~/lib/site";
 
-// One header for every width. From 64rem it shows the links and a tools
-// mega menu; below that the same links live behind the menu button.
+/*
+ * A floating, rounded header for every width.
+ *
+ * Structure matters here. The bar has a backdrop blur, and an element with
+ * backdrop-filter becomes the containing block for position: fixed
+ * descendants. So the phone sheet and its scrim are siblings of the bar,
+ * never children. The tools panel is position: absolute against the bar,
+ * which is what we want, and it sits inside the nav right after its button
+ * so the tab order runs button → panel → next link.
+ *
+ * The header wrapper is full width but passes clicks through
+ * (pointer-events: none); only the bar, panel and sheet take them.
+ */
 const path = Astro.url.pathname;
 const links = [
   { href: "/studio/", label: "Studio", icon: "studio" },
@@ -14,68 +25,152 @@ const links = [
   { href: "/about/", label: "About", icon: "book" },
 ];
 const current = (href: string) => (path.startsWith(href) ? "page" : undefined);
+const inTools = path.startsWith("/tools/") && !path.startsWith("/tools/ask-pdf/");
+const popular = POPULAR_TOOLS.slice(0, 5);
 ---
 <header class="header" data-header>
-  <div class="header__inner">
+  <div class="navbar">
     <a class="brand" href="/" aria-label="PaperLab home"><Logo /><span>PaperLab</span></a>
 
-    <nav class="header__nav" aria-label="Main">
-      <button class="header__link" type="button" aria-expanded="false" aria-controls="tools-menu" data-disclosure="tools-menu">
-        Tools <Icon name="chevronDown" size={16} />
-      </button>
-      {links.map((l) => <a class="header__link" href={l.href} aria-current={current(l.href)}>{l.label}</a>)}
+    <nav class="navbar__nav" aria-label="Main">
+      <div class="navmenu" data-navmenu>
+        <button
+          class="navbar__link"
+          type="button"
+          aria-expanded="false"
+          aria-controls="tools-panel"
+          aria-current={inTools ? "page" : undefined}
+          data-tools-trigger
+        >
+          Tools <Icon name="chevronDown" size={16} />
+        </button>
+
+        <div class="mega" id="tools-panel" data-tools-panel>
+          <div class="mega__body">
+            <div class="mega__rail" role="tablist" aria-orientation="vertical" aria-label="Tool categories">
+              {GROUPS.map((g, i) => (
+                <button
+                  class="rail-tab"
+                  type="button"
+                  role="tab"
+                  id={`mega-tab-${g.id}`}
+                  aria-controls={`mega-panel-${g.id}`}
+                  aria-selected={i === 0 ? "true" : "false"}
+                  tabindex={i === 0 ? 0 : -1}
+                  data-group={g.id}
+                >
+                  <span class="rail-tab__dot" aria-hidden="true"></span>
+                  <span class="rail-tab__text">
+                    <span class="rail-tab__name">{g.name}</span>
+                    <span class="rail-tab__label">{g.label}</span>
+                  </span>
+                  <span class="rail-tab__count" aria-label={`${toolsByGroup(g.id).length} tools`}>{toolsByGroup(g.id).length}</span>
+                </button>
+              ))}
+            </div>
+
+            <div class="mega__panels">
+              {GROUPS.map((g, i) => (
+                <section
+                  class="mega__panel"
+                  role="tabpanel"
+                  id={`mega-panel-${g.id}`}
+                  aria-labelledby={`mega-tab-${g.id}`}
+                  data-group={g.id}
+                  data-active={i === 0 ? "" : undefined}
+                >
+                  <div class="mega__panel-head">
+                    <p class="mega__blurb">{g.blurb}</p>
+                    <a class="mega__all" href={`/tools/#${g.id}`}>All {g.name.toLowerCase()} tools <Icon name="arrow" size={14} /></a>
+                  </div>
+                  <ul class="list-plain mega__tools">
+                    {toolsByGroup(g.id).map((t) => (
+                      <li>
+                        <a class="mega-tool" href={toolHref(t.id)}>
+                          <span class="mega-tool__icon"><Icon name={t.icon} size={18} /></span>
+                          <span class="mega-tool__name">{t.name}</span>
+                          <span class="mega-tool__desc">{t.tagline}</span>
+                        </a>
+                      </li>
+                    ))}
+                  </ul>
+                </section>
+              ))}
+            </div>
+
+            <aside class="mega__aside" aria-label="Start here">
+              <a class="feature" href="/studio/">
+                <span class="feature__icon"><Icon name="studio" size={20} /></span>
+                <span class="feature__title">Open the Studio</span>
+                <span class="feature__text">Edit, sign, annotate and arrange pages in one workspace.</span>
+              </a>
+              <a class="feature feature--quiet" href="/tools/ask-pdf/">
+                <span class="feature__icon"><Icon name="chat" size={20} /></span>
+                <span class="feature__title">Ask a PDF</span>
+                <span class="feature__text">Answers with page citations.</span>
+              </a>
+              <div class="mega__popular">
+                <h2 class="mega__heading">Popular</h2>
+                <ul class="list-plain">
+                  {popular.map((t) => (
+                    <li data-group={t.group}><a href={toolHref(t.id)}><Icon name={t.icon} size={16} />{t.name}</a></li>
+                  ))}
+                </ul>
+              </div>
+            </aside>
+          </div>
+
+          <div class="mega__foot">
+            <span class="mega__note"><Icon name="lock" size={16} /> Every tool runs in this browser tab. Files are never uploaded.</span>
+            <span class="mega__hint">Press <kbd class="kbd">/</kbd> to search</span>
+            <a class="btn btn--sm" href="/tools/">See all {TOOLS.length} tools</a>
+          </div>
+        </div>
+      </div>
+      {links.map((l) => <a class="navbar__link" href={l.href} aria-current={current(l.href)}>{l.label}</a>)}
     </nav>
 
-    <div class="header__actions">
+    <div class="navbar__actions">
       <button class="search-trigger" type="button" data-palette aria-haspopup="dialog" aria-label={`Search ${TOOLS.length} tools`}>
         <Icon name="search" size={18} />
         <span class="search-trigger__text" aria-hidden="true">Search tools</span>
         <kbd class="kbd search-trigger__kbd" aria-hidden="true">/</kbd>
       </button>
-      <a class="btn btn--quiet btn--sm header__wide" href={SITE.repo} rel="noopener"><Icon name="github" size={18} /> GitHub</a>
-      <a class="btn btn--sm btn--sponsor header__wide" href="/sponsor/"><Icon name="heart" size={16} /> Sponsor</a>
+      <a class="btn btn--quiet btn--icon btn--sm navbar__wide" href={SITE.repo} rel="noopener" aria-label="Source code on GitHub" title="Source code on GitHub"><Icon name="github" size={18} /></a>
+      <a class="btn btn--sm btn--sponsor navbar__wide" href="/sponsor/"><Icon name="heart" size={16} /> Sponsor</a>
       <ThemeToggle client:idle />
-      <button class="btn btn--quiet btn--icon btn--sm header__menu-button" type="button" aria-label="Menu" aria-expanded="false" aria-controls="mobile-menu" data-disclosure="mobile-menu">
-        <Icon name="menu" size={22} />
+      <button class="btn btn--quiet btn--icon btn--sm navbar__menu-button" type="button" aria-label="Menu" aria-expanded="false" aria-controls="mobile-menu" data-sheet-trigger>
+        <Icon name="menu" size={22} class="navbar__menu-open" />
+        <Icon name="close" size={20} class="navbar__menu-close" />
       </button>
     </div>
   </div>
 
-  <div class="mega" id="tools-menu" hidden>
-    <div class="mega__inner">
-      {GROUPS.map((g) => (
-        <div class="mega__group" data-group={g.id}>
-          <h2><span class="chip__dot" aria-hidden="true"></span>{g.name}</h2>
-          <ul class="list-plain">
-            {toolsByGroup(g.id).map((t) => <li><a href={toolHref(t.id)}><Icon name={t.icon} size={16} />{t.name}</a></li>)}
-          </ul>
-        </div>
-      ))}
-      <div class="mega__foot">
-        <a class="btn btn--sm" href="/tools/">See all {TOOLS.length} tools</a>
-        <span>Every tool runs in this browser tab. Files are never uploaded.</span>
-      </div>
-    </div>
-  </div>
-
-  <div class="mobile-menu" id="mobile-menu" hidden>
+  <div class="sheet-scrim" data-sheet-scrim></div>
+  <div class="sheet" id="mobile-menu" data-sheet>
     <nav aria-label="Main">
-      <ul class="list-plain mobile-menu__primary">
-        <li><a href="/tools/"><Icon name="tools" /> All {TOOLS.length} tools</a></li>
-        {links.map((l) => <li><a href={l.href} aria-current={current(l.href)}><Icon name={l.icon} /> {l.label}</a></li>)}
+      <ul class="list-plain sheet__primary">
+        <li><a href="/tools/" aria-current={inTools && path === "/tools/" ? "page" : undefined}><Icon name="tools" /><span>All {TOOLS.length} tools</span></a></li>
+        {links.map((l) => <li><a href={l.href} aria-current={current(l.href)}><Icon name={l.icon} /><span>{l.label}</span></a></li>)}
       </ul>
     </nav>
-    <div class="mobile-menu__groups">
+    <div class="sheet__groups">
       {GROUPS.map((g) => (
-        <div class="mega__group" data-group={g.id}>
-          <h2><span class="chip__dot" aria-hidden="true"></span>{g.name}</h2>
-          <ul class="list-plain">
-            {toolsByGroup(g.id).map((t) => <li><a href={toolHref(t.id)}><Icon name={t.icon} size={16} />{t.short}</a></li>)}
+        <details class="sheet-group" data-group={g.id}>
+          <summary>
+            <span class="rail-tab__dot" aria-hidden="true"></span>
+            <span class="sheet-group__name">{g.name}</span>
+            <span class="sheet-group__label">{g.label}</span>
+            <span class="rail-tab__count">{toolsByGroup(g.id).length}</span>
+            <Icon name="chevronDown" size={18} class="sheet-group__chevron" />
+          </summary>
+          <ul class="list-plain sheet-group__tools">
+            {toolsByGroup(g.id).map((t) => <li><a href={toolHref(t.id)}><Icon name={t.icon} size={18} />{t.name}</a></li>)}
           </ul>
-        </div>
+        </details>
       ))}
     </div>
-    <div class="mobile-menu__actions">
+    <div class="sheet__actions">
       <a class="btn btn--sponsor" href="/sponsor/"><Icon name="heart" size={16} /> Sponsor PaperLab</a>
       <a class="btn" href={SITE.repo} rel="noopener"><Icon name="github" size={18} /> Source code</a>
     </div>
@@ -83,38 +178,159 @@ const current = (href: string) => (path.startsWith(href) ? "page" : undefined);
 </header>
 
 <script>
-  // Disclosure menus: one open at a time; Escape, an outside click or
-  // following a link closes them, and focus returns to the toggle.
-  const toggles = [...document.querySelectorAll<HTMLButtonElement>("[data-disclosure]")];
-  const panel = (b: HTMLButtonElement) => document.getElementById(b.dataset.disclosure!)!;
-  function set(b: HTMLButtonElement, open: boolean) {
-    b.setAttribute("aria-expanded", String(open));
-    panel(b).hidden = !open;
-    if (b.dataset.disclosure === "mobile-menu") document.documentElement.style.overflow = open ? "hidden" : "";
+  const header = document.querySelector<HTMLElement>("[data-header]")!;
+
+  /* ---- Scrolled state: a firmer bar once the page moves ---------------- */
+  let ticking = false;
+  const onScroll = () => {
+    if (ticking) return;
+    ticking = true;
+    requestAnimationFrame(() => {
+      header.toggleAttribute("data-scrolled", window.scrollY > 8);
+      ticking = false;
+    });
+  };
+  window.addEventListener("scroll", onScroll, { passive: true });
+  onScroll();
+
+  /* ---- Tools panel ------------------------------------------------------ */
+  const menu = header.querySelector<HTMLElement>("[data-navmenu]")!;
+  const trigger = header.querySelector<HTMLButtonElement>("[data-tools-trigger]")!;
+  const panel = header.querySelector<HTMLElement>("[data-tools-panel]")!;
+  const tabs = [...panel.querySelectorAll<HTMLButtonElement>('[role="tab"]')];
+  const panels = [...panel.querySelectorAll<HTMLElement>('[role="tabpanel"]')];
+  const canHover = matchMedia("(hover: hover) and (pointer: fine)");
+  let openTimer = 0;
+  let closeTimer = 0;
+  let tabTimer = 0;
+  let hoverOpenedAt = 0;
+
+  const isOpen = () => trigger.getAttribute("aria-expanded") === "true";
+  function setOpen(open: boolean, focusTrigger = false) {
+    clearTimeout(openTimer);
+    clearTimeout(closeTimer);
+    if (open === isOpen()) return;
+    if (open) closeSheet();
+    trigger.setAttribute("aria-expanded", String(open));
+    panel.toggleAttribute("data-open", open);
+    if (!open && focusTrigger) trigger.focus();
   }
-  function closeAll(except?: HTMLButtonElement) {
-    for (const b of toggles) if (b !== except && b.getAttribute("aria-expanded") === "true") set(b, false);
+  function select(tab: HTMLButtonElement, focus = false) {
+    for (const t of tabs) {
+      const on = t === tab;
+      t.setAttribute("aria-selected", String(on));
+      t.tabIndex = on ? 0 : -1;
+    }
+    for (const p of panels) p.toggleAttribute("data-active", p.id === tab.getAttribute("aria-controls"));
+    if (focus) tab.focus();
   }
-  for (const b of toggles) {
-    b.addEventListener("click", () => {
-      const open = b.getAttribute("aria-expanded") !== "true";
-      closeAll(b);
-      set(b, open);
+
+  trigger.addEventListener("click", () => {
+    // A click right after hover opened the panel means "open", not "toggle".
+    if (isOpen() && performance.now() - hoverOpenedAt < 600) return;
+    setOpen(!isOpen());
+  });
+  trigger.addEventListener("keydown", (e) => {
+    if (e.key === "ArrowDown") {
+      e.preventDefault();
+      setOpen(true);
+      tabs.find((t) => t.tabIndex === 0)?.focus();
+    }
+  });
+
+  // Hover intent: open after a short pause, close after a longer grace
+  // period so a diagonal move to the panel never drops it.
+  menu.addEventListener("pointerenter", (e) => {
+    if (e.pointerType !== "mouse" || !canHover.matches) return;
+    clearTimeout(closeTimer);
+    if (!isOpen()) openTimer = window.setTimeout(() => {
+      setOpen(true);
+      hoverOpenedAt = performance.now();
+    }, 110);
+  });
+  menu.addEventListener("pointerleave", (e) => {
+    if (e.pointerType !== "mouse" || !canHover.matches) return;
+    clearTimeout(openTimer);
+    // Keep it open only for keyboard focus inside; a mouse click on a
+    // category doesn't count.
+    if (isOpen() && !menu.querySelector(":focus-visible")) closeTimer = window.setTimeout(() => setOpen(false), 260);
+  });
+
+  for (const tab of tabs) {
+    tab.addEventListener("click", () => select(tab));
+    tab.addEventListener("focus", () => select(tab));
+    // Switch category on hover only once the pointer settles, so moving
+    // diagonally from the rail to a tool doesn't flip the panel.
+    tab.addEventListener("pointerenter", (e) => {
+      if (e.pointerType !== "mouse") return;
+      clearTimeout(tabTimer);
+      tabTimer = window.setTimeout(() => select(tab), 90);
+    });
+    tab.addEventListener("pointerleave", () => clearTimeout(tabTimer));
+    tab.addEventListener("keydown", (e) => {
+      const i = tabs.indexOf(tab);
+      const next =
+        e.key === "ArrowDown" ? tabs[(i + 1) % tabs.length]
+        : e.key === "ArrowUp" ? tabs[(i - 1 + tabs.length) % tabs.length]
+        : e.key === "Home" ? tabs[0]
+        : e.key === "End" ? tabs[tabs.length - 1]
+        : e.key === "ArrowRight" ? null
+        : undefined;
+      if (next === undefined) return;
+      e.preventDefault();
+      if (next) select(next, true);
+      else panels.find((p) => p.hasAttribute("data-active"))?.querySelector<HTMLElement>("a")?.focus();
     });
   }
+
+  // Tabbing out of the button and panel closes it.
+  menu.addEventListener("focusout", (e) => {
+    const to = e.relatedTarget as Node | null;
+    if (isOpen() && to && !menu.contains(to)) setOpen(false);
+  });
+
+  /* ---- Phone and tablet sheet ------------------------------------------ */
+  const sheetTrigger = header.querySelector<HTMLButtonElement>("[data-sheet-trigger]")!;
+  const sheet = header.querySelector<HTMLElement>("[data-sheet]")!;
+  const scrim = header.querySelector<HTMLElement>("[data-sheet-scrim]")!;
+  const sheetOpen = () => sheetTrigger.getAttribute("aria-expanded") === "true";
+  function setSheet(open: boolean, focusTrigger = false) {
+    if (open === sheetOpen()) return;
+    if (open) setOpen(false);
+    sheetTrigger.setAttribute("aria-expanded", String(open));
+    sheetTrigger.setAttribute("aria-label", open ? "Close menu" : "Menu");
+    sheet.toggleAttribute("data-open", open);
+    scrim.toggleAttribute("data-open", open);
+    document.documentElement.style.overflow = open ? "hidden" : "";
+    if (!open && focusTrigger) sheetTrigger.focus();
+  }
+  function closeSheet() {
+    setSheet(false);
+  }
+  sheetTrigger.addEventListener("click", () => setSheet(!sheetOpen()));
+  scrim.addEventListener("click", () => setSheet(false, true));
+
+  /* ---- Shared closing rules -------------------------------------------- */
   document.addEventListener("keydown", (e) => {
     if (e.key !== "Escape") return;
-    const open = toggles.find((b) => b.getAttribute("aria-expanded") === "true");
-    if (open) {
-      set(open, false);
-      open.focus();
-    }
+    if (isOpen()) setOpen(false, true);
+    else if (sheetOpen()) setSheet(false, true);
   });
   document.addEventListener("click", (e) => {
     const t = e.target as HTMLElement;
-    if (t.closest("[data-disclosure]")) return;
-    if (t.closest(".mega a, .mobile-menu a") || !t.closest(".mega, .mobile-menu")) closeAll();
+    if (isOpen() && (!menu.contains(t) || t.closest(".mega a"))) setOpen(false);
+    if (sheetOpen() && t.closest(".sheet a")) setSheet(false);
   });
-  // A wider window hides the mobile menu; release the scroll lock with it.
-  matchMedia("(min-width: 64rem)").addEventListener("change", () => closeAll());
+  // Crossing the desktop breakpoint closes both so no scroll lock lingers.
+  matchMedia("(min-width: 64rem)").addEventListener("change", () => {
+    setOpen(false);
+    setSheet(false);
+  });
+  // The command palette takes over: close menus when it opens.
+  document.addEventListener("click", (e) => {
+    if ((e.target as HTMLElement).closest("[data-palette]")) {
+      setOpen(false);
+      setSheet(false);
+    }
+  });
 </script>
