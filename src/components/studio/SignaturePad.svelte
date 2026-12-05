@@ -196,6 +196,8 @@
 <style>
   .pad {
     position: relative;
+    border-radius: var(--radius-md);
+    overflow: hidden;
     border: var(--border-thin) solid var(--color-border);
     background: var(--color-document);
   }
@@ -243,7 +245,7 @@
     box-shadow: 0 0 0 1px var(--color-border);
   }
   .ink input:checked + .ink__swatch {
-    box-shadow: 0 0 0 var(--border-thick) var(--color-accent);
+    box-shadow: 0 0 0 var(--border-thick) var(--color-brass);
   }
   .ink input:focus-visible + .ink__swatch {
     outline: var(--border-thick) solid var(--color-focus);
@@ -257,6 +259,7 @@
     position: relative;
     display: block;
     padding: var(--space-3) var(--space-4);
+    border-radius: var(--radius-md);
     border: var(--border-thin) solid var(--color-border);
     background: var(--color-document);
     cursor: pointer;
@@ -269,8 +272,8 @@
     opacity: 0;
   }
   .face--on {
-    border-color: var(--color-accent);
-    box-shadow: inset 0 0 0 1px var(--color-accent);
+    border-color: var(--color-page-select);
+    box-shadow: inset 0 0 0 1px var(--color-page-select);
   }
   .face:has(input:focus-visible) {
     outline: var(--border-thick) solid var(--color-focus);

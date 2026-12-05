@@ -1,12 +1,12 @@
 {
-  "name": "PaperLab \u00b7 PDF workshop",
+  "name": "PaperLab · PDF tools on your device",
   "short_name": "PaperLab",
   "description": "PDF tools that run in your browser: merge, split, compress, convert, edit, sign, redact, OCR and ask documents questions.",
   "start_url": "/",
   "scope": "/",
   "display": "standalone",
-  "background_color": "#eceeeb",
-  "theme_color": "#eceeeb",
+  "background_color": "#e8ece8",
+  "theme_color": "#123f35",
   "icons": [
     {
       "src": "/favicon.svg",

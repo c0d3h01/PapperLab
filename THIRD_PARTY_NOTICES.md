@@ -12,9 +12,8 @@ Served from `public/fonts/`; the full license is in `public/fonts/OFL.txt`.
 
 | Font | Copyright |
 | --- | --- |
-| Bricolage Grotesque | Copyright 2022 The Bricolage Grotesque Project Authors (https://github.com/ateliertriay/bricolage) |
-| Instrument Sans | Copyright 2022 The Instrument Sans Project Authors (https://github.com/Instrument/instrument-sans) |
-| IBM Plex Mono | Copyright © 2017 IBM Corp. with Reserved Font Name "Plex" |
+| Gloock | Copyright 2022 The Gloock Project Authors (https://github.com/duartp/gloock) |
+| Hanken Grotesk | Copyright 2021 The Hanken Grotesk Project Authors (https://github.com/marcologous/hanken-grotesk) |
 
 ## Document fonts (SIL Open Font License 1.1)
 

@@ -41,24 +41,29 @@
   }
 </script>
 
-<section class="results stack" aria-labelledby="results-title" style="--stack-gap: var(--space-5)">
+<section class="results" aria-labelledby="results-title">
   <div class="results__head">
-    <span class="tag tag--success"><span class="tag__dot"></span>Done on this device</span>
-    <h2 id="results-title" class="panel__title">Your result</h2>
+    <span class="results__seal" aria-hidden="true"><Icon name="check" size={26} /></span>
+    <div>
+      <h2 id="results-title" class="results__title" tabindex="-1">{result.files.length === 1 ? "Your file is ready" : result.files.length > 1 ? `${result.files.length} files are ready` : "Done"}</h2>
+      <p class="muted">Made on this device. Nothing was uploaded.</p>
+    </div>
   </div>
 
   {#if result.files.length}
     <ul class="downloads list-plain">
       {#each result.files as f, i (f.name + i)}
         <li class="download">
-          <Icon name="file" />
-          <span class="download__name" title={f.name}>{f.name}</span>
-          <span class="download__size mono">{formatBytes(f.bytes.length)}</span>
+          <span class="download__icon"><Icon name="file" size={20} /></span>
+          <span class="download__text">
+            <span class="download__name" title={f.name}>{f.name}</span>
+            <span class="download__size">{formatBytes(f.bytes.length)}</span>
+          </span>
           <span class="download__actions">
             {#if driveAvailable()}
-              <button class="btn btn--sm" type="button" onclick={() => drive(f)} aria-busy={saving === f.name} disabled={saving !== null}><Icon name="drive" size={16} /> Drive</button>
+              <button class="btn btn--sm btn--ghost" type="button" onclick={() => drive(f)} aria-busy={saving === f.name} disabled={saving !== null}><Icon name="drive" size={16} /> Drive</button>
             {/if}
-            <button class={["btn btn--sm", i === 0 && "btn--primary"]} type="button" onclick={() => download(f)}><Icon name="download" size={16} /> Download</button>
+            <button class={["btn", i === 0 ? "btn--primary" : "btn--ghost", "btn--sm"]} type="button" onclick={() => download(f)}><Icon name="download" size={16} /> Download</button>
           </span>
         </li>
       {/each}
@@ -77,52 +82,84 @@
   {/if}
 
   {#if result.text}
-    <div class="results__text card card--flat"><RichText text={result.text} /></div>
+    <div class="results__text"><RichText text={result.text} /></div>
   {/if}
 
   {#if result.data !== undefined}
-    <button class="btn btn--sm" type="button" onclick={json}><Icon name="export" size={16} /> Download details (JSON)</button>
+    <button class="btn btn--sm btn--ghost results__json" type="button" onclick={json}><Icon name="export" size={16} /> Download details (JSON)</button>
   {/if}
 
-  <div class="results__foot">
-    <button class="btn" type="button" onclick={onreset}><Icon name="refresh" size={16} /> {resetLabel}</button>
-    {#if pdfs.length && next.length}
-      <div class="continue">
-        <span class="label">Continue with</span>
-        <div class="continue__list">
-          {#each next as t (t.id)}
-            <button class="btn btn--quiet btn--sm" type="button" onclick={() => continueWith(t.id)}><Icon name={t.icon} size={16} /> {t.short}</button>
-          {/each}
-        </div>
+  {#if pdfs.length && next.length}
+    <div class="continue">
+      <p class="label">Keep going with this file</p>
+      <div class="continue__list">
+        {#each next as t (t.id)}
+          <button class="chip" type="button" data-group={t.group} onclick={() => continueWith(t.id)}><Icon name={t.icon} size={16} /> {t.short}</button>
+        {/each}
       </div>
-    {/if}
-  </div>
+    </div>
+  {/if}
+
+  <button class="btn btn--ghost results__reset" type="button" onclick={onreset}><Icon name="refresh" size={16} /> {resetLabel}</button>
 </section>
 
 <style>
-  .results__head {
+  .results {
     display: grid;
-    gap: var(--space-2);
-    justify-items: start;
+    gap: var(--space-6);
+  }
+  .results__head {
+    display: flex;
+    align-items: center;
+    gap: var(--space-4);
+  }
+  .results__seal {
+    display: grid;
+    place-items: center;
+    flex: none;
+    width: 3.25rem;
+    height: 3.25rem;
+    border-radius: var(--radius-round);
+    background: var(--color-success-tint);
+    color: var(--color-success);
+    animation: seal-in var(--duration-slow) var(--ease-spring);
+  }
+  .results__title {
+    font-size: var(--text-2xl);
+  }
+  .results__title:focus {
+    outline: none;
   }
   .downloads {
     display: grid;
-    border: var(--border-thin) solid var(--color-divider);
+    gap: var(--space-2);
   }
   .download {
     display: flex;
     flex-wrap: wrap;
     align-items: center;
     gap: var(--space-3);
-    padding: var(--space-3);
+    padding: var(--space-2) var(--space-2) var(--space-2) var(--space-3);
+    border: var(--border-thin) solid var(--color-divider);
+    border-radius: var(--radius-md);
     background: var(--color-surface);
   }
-  .download + .download {
-    border-top: var(--border-thin) solid var(--color-divider);
+  .download__icon {
+    display: grid;
+    place-items: center;
+    flex: none;
+    width: 2.5rem;
+    height: 2.5rem;
+    border-radius: var(--radius-sm);
+    background: var(--color-accent-tint);
+    color: var(--color-accent-text);
+  }
+  .download__text {
+    display: grid;
+    flex: 1 1 10rem;
+    min-width: 0;
   }
   .download__name {
-    flex: 1 1 12rem;
-    min-width: 0;
     overflow: hidden;
     text-overflow: ellipsis;
     white-space: nowrap;
@@ -131,33 +168,45 @@
   .download__size {
     font-size: var(--text-xs);
     color: var(--color-text-muted);
+    font-variant-numeric: tabular-nums;
   }
   .download__actions {
     display: flex;
     gap: var(--space-2);
   }
+  @media (max-width: 30rem) {
+    .download__actions {
+      width: 100%;
+    }
+    .download__actions :global(.btn) {
+      flex: 1;
+    }
+  }
   .report {
     display: grid;
     margin: 0;
-    border-top: var(--border-thin) solid var(--color-divider);
+    padding: var(--space-1) var(--space-4);
+    border-radius: var(--radius-md);
+    background: var(--color-sunken);
   }
   .report__row {
     display: grid;
-    grid-template-columns: minmax(8rem, 1fr) 2fr;
+    grid-template-columns: minmax(7rem, 1fr) 2fr;
     gap: var(--space-4);
-    padding: var(--space-2) 0;
-    border-bottom: var(--border-thin) solid var(--color-divider);
+    padding: var(--space-2-5) 0;
+    font-size: var(--text-sm);
+  }
+  .report__row + .report__row {
+    border-top: var(--border-thin) solid var(--color-divider);
   }
   .report dt {
-    font: var(--label-font);
-    letter-spacing: var(--tracking-label);
-    text-transform: uppercase;
     color: var(--color-text-muted);
-    padding-top: 0.15em;
   }
   .report dd {
     margin: 0;
+    font-weight: var(--weight-semibold);
     overflow-wrap: anywhere;
+    font-variant-numeric: tabular-nums;
   }
   .report__row[data-tone="good"] dd {
     color: var(--color-success);
@@ -171,21 +220,35 @@
   .results__text {
     max-height: 28rem;
     overflow: auto;
+    padding: var(--space-4) var(--space-5);
+    border: var(--border-thin) solid var(--color-divider);
+    border-radius: var(--radius-md);
   }
-  .results__foot {
-    display: flex;
-    flex-wrap: wrap;
-    align-items: flex-start;
-    justify-content: space-between;
-    gap: var(--space-4);
+  .results__json,
+  .results__reset {
+    justify-self: start;
   }
   .continue {
     display: grid;
     gap: var(--space-2);
+    padding-top: var(--space-5);
+    border-top: var(--border-thin) solid var(--color-divider);
   }
   .continue__list {
     display: flex;
     flex-wrap: wrap;
-    gap: var(--space-1);
+    gap: var(--space-2);
+  }
+  .continue__list :global(.chip) {
+    cursor: pointer;
+  }
+  .continue__list :global(.chip .icon) {
+    color: var(--_ink);
+  }
+  @keyframes seal-in {
+    from {
+      transform: scale(0.4) rotate(-30deg);
+      opacity: 0;
+    }
   }
 </style>

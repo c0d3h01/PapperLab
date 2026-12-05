@@ -313,15 +313,15 @@
   }
   .selection {
     fill: none;
-    stroke: var(--color-selection);
+    stroke: var(--color-page-select);
     stroke-width: 1.5;
     stroke-dasharray: 4 3;
     vector-effect: non-scaling-stroke;
     pointer-events: none;
   }
   .handle {
-    fill: var(--color-surface);
-    stroke: var(--color-selection);
+    fill: var(--color-document);
+    stroke: var(--color-page-select);
     stroke-width: 2;
     vector-effect: non-scaling-stroke;
     cursor: nwse-resize;
@@ -350,7 +350,7 @@
   }
   .text-mark--editing {
     pointer-events: auto;
-    outline: var(--border-thin) dashed var(--color-selection);
+    outline: var(--border-thin) dashed var(--color-page-select);
     min-height: 1.2em;
   }
 </style>

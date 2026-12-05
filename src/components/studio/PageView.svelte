@@ -62,7 +62,7 @@
 
 <div class="page" bind:this={host} style:width="{width}px" style:height="{width * aspect}px" role="img" aria-label={label ?? `Page ${index + 1}`}>
   <canvas bind:this={canvas} class="page__canvas" class:page__canvas--ready={rendered > 0} style:transform={rotate ? `rotate(${rotate}deg)` : undefined}></canvas>
-  {#if !rendered}<span class="page__loading mono">{index + 1}</span>{/if}
+  {#if !rendered}<span class="page__loading tabular">{index + 1}</span>{/if}
   {@render children?.()}
 </div>
 

@@ -12,6 +12,16 @@
   }
 </script>
 
-<button class="btn btn--ghost btn--icon" type="button" onclick={toggle} aria-pressed={dark} aria-label="Dark theme">
+<button class="btn btn--quiet btn--icon theme-toggle" type="button" onclick={toggle} aria-pressed={dark} aria-label="Dark theme" title={dark ? "Switch to light theme" : "Switch to dark theme"}>
   <Icon name={dark ? "sun" : "moon"} />
 </button>
+
+<style>
+  .theme-toggle {
+    border-radius: var(--radius-pill);
+  }
+  .theme-toggle[aria-pressed="true"] {
+    --_bg: transparent;
+    --_border: transparent;
+  }
+</style>

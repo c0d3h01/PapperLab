@@ -44,15 +44,29 @@ OCR downloads Tesseract language data from jsDelivr the first time a language is
 - **Threads.** Tools that need only pdf-lib, qpdf or OffscreenCanvas run in a dedicated Web Worker (`src/engine/worker.ts`). Tools that need pdf.js rendering or Tesseract run on the main thread, and those libraries use their own workers. Every tool can be cancelled and reports progress.
 - **Worker API** (`worker/`, Hono on Cloudflare Workers). Its endpoints are `/api/health`, `/api/ai/summarize`, `/api/ai/chat` (streams SSE), `/api/ai/translate` and `/api/render/pdf`. It is protected by origin checks, body-size limits and Workers rate limiting. Static assets are matched first and never invoke the Worker.
 
+## Interface
+
+The interface is designed as an app, called **Blotter** internally: white paper sheets on a green desk blotter, with brass marking whatever is selected. Display type is [Gloock](https://github.com/duartp/gloock) and interface type is [Hanken Grotesk](https://github.com/marcologous/hanken-grotesk). Both are self-hosted. There is a light theme and a dark theme.
+
+One shell adapts to three widths:
+
+| Width | Navigation | Panels |
+| --- | --- | --- |
+| Phone (under 40rem) | Top bar plus a floating tab bar: Home, Tools, Studio, Ask, Search | Studio options and dialogs slide up from the bottom; run buttons stick above the tab bar |
+| Tablet (40–64rem) | Icon rail | Studio options slide in from the right |
+| Desktop (64rem and up) | Floating sidebar with every tool group | Studio options are a column from 72rem |
+
+Search opens from any page with `/`, `Ctrl+K` or `⌘K`, or from the search button.
+
 ## Design system
 
 Tokens are defined in three tiers in `src/styles/tokens.css`:
 
 1. primitives (`--pl-*`)
-2. semantic roles (`--color-*`, `--text-*`, `--space-*`), which the dark theme remaps
-3. component tokens (`--button-*`, `--field-*`, `--card-*`)
+2. semantic roles (`--color-*`, `--text-*`, `--space-*`), which the dark theme remaps. These include chrome (`--color-chrome*`) and brass (`--color-brass*`) roles for the app shell.
+3. component tokens (`--button-*`, `--field-*`, `--sheet-*`)
 
-Components live in `src/styles/components.css` and use cascade layers and BEM-lite classes. The live style guide at `/design-system/` is rendered from the token file itself. The v1 → v2 audit is in [`docs/design-system/AUDIT.md`](docs/design-system/AUDIT.md).
+Components live in `src/styles/components.css`, and the shell and page layouts in `src/styles/site.css`. Both use cascade layers and BEM-lite classes. The live style guide at `/design-system/` is rendered from the token file itself. The audit and the redesign notes are in [`docs/design-system/AUDIT.md`](docs/design-system/AUDIT.md).
 
 Two checks enforce the system:
 
