@@ -1,5 +1,5 @@
 /** App-wide toasts. Announced through a polite live region (role="status"). */
-export interface Toast {
+interface Toast {
   id: number;
   tone: "neutral" | "success" | "danger" | "warning";
   message: string;

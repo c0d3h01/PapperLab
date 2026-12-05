@@ -128,7 +128,7 @@ async function driveFetch(url: string, init: RequestInit = {}, retry = true): Pr
 }
 
 /** MIME types for the picker view, derived from an `accept` string. */
-export function pickerMimeTypes(accept: string): string {
+function pickerMimeTypes(accept: string): string {
   const map: Record<string, string> = {
     ".pdf": "application/pdf",
     ".docx": "application/vnd.openxmlformats-officedocument.wordprocessingml.document",

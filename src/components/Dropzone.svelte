@@ -107,6 +107,11 @@
     color: var(--color-brass-text);
     animation: dz-bob 0.9s var(--ease-in-out) infinite alternate;
   }
+  @media (prefers-reduced-motion: reduce) {
+    .dropzone--over .dropzone__badge {
+      animation: none;
+    }
+  }
   .dropzone__title {
     font-family: var(--font-display);
     font-size: var(--text-2xl);

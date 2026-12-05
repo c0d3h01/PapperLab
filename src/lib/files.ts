@@ -9,14 +9,14 @@ export interface Picked extends InputFile {
 }
 
 /** Per-file limit. Browsers can handle more, but memory on phones cannot. */
-export const MAX_FILE_BYTES = 512 * 1024 * 1024;
+const MAX_FILE_BYTES = 512 * 1024 * 1024;
 
 export async function readFile(f: File, source: Picked["source"] = "device"): Promise<Picked> {
   if (f.size > MAX_FILE_BYTES) throw new Error(`“${f.name}” is ${formatBytes(f.size)}; the limit is ${formatBytes(MAX_FILE_BYTES)}.`);
   return { id: crypto.randomUUID(), name: f.name, type: f.type || guessType(f.name), size: f.size, bytes: new Uint8Array(await f.arrayBuffer()), source };
 }
 
-export function guessType(name: string): string {
+function guessType(name: string): string {
   const ext = name.split(".").pop()?.toLowerCase() ?? "";
   return (
     {

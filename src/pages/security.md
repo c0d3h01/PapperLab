@@ -34,7 +34,7 @@ Please report security problems privately, through a GitHub security advisory:
 - Include what you found, the steps to reproduce it, and the impact you expect. A proof of concept helps.
 - Please don't open a public issue, pull request or discussion for an unfixed vulnerability.
 
-We aim to acknowledge a report within 3 working days and to share an assessment within 10 working days. We'll keep you updated until it's fixed, and with your permission we'll credit you in the advisory and the changelog. PaperLab is maintained by volunteers and does not offer paid bug bounties.
+We aim to acknowledge a report within 3 working days and to share an assessment within 10 working days. We'll keep you updated until it's fixed, and with your permission we'll credit you in the advisory and the release notes. PaperLab is maintained by volunteers and does not offer paid bug bounties.
 
 ### In scope
 

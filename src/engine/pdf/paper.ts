@@ -1,6 +1,6 @@
 export const MM = 72 / 25.4;
 
-export const PAPER_SIZES: Record<string, [number, number]> = {
+const PAPER_SIZES: Record<string, [number, number]> = {
   a3: [841.89, 1190.55],
   a4: [595.28, 841.89],
   a5: [419.53, 595.28],

@@ -38,7 +38,7 @@ const password: Field = {
 const pages = (help = "All pages unless you narrow the range.", extra: Partial<Field> = {}): Field =>
   ({ key: "pages", label: "Pages", type: "pages", placeholder: "All pages", help, width: "full", ...extra }) as Field;
 
-export const POSITIONS: Option<string>[] = [
+const POSITIONS: Option<string>[] = [
   { value: "tl", label: "Top left" },
   { value: "tc", label: "Top center" },
   { value: "tr", label: "Top right" },
@@ -56,7 +56,7 @@ const FONTS: Option<string>[] = [
   { value: "Courier", label: "Courier" },
 ];
 
-export const PAPER: Option<string>[] = [
+const PAPER: Option<string>[] = [
   { value: "A4P", label: "A4 portrait" },
   { value: "A4L", label: "A4 landscape" },
   { value: "LetterP", label: "Letter portrait" },
@@ -87,7 +87,7 @@ const DOC_PAPER: Option<string>[] = [
   { value: "a5", label: "A5" },
 ];
 
-export const LANGUAGES: Option<string>[] = [
+const LANGUAGES: Option<string>[] = [
   { value: "auto", label: "Detect automatically" },
   { value: "en", label: "English" },
   { value: "es", label: "Spanish" },
@@ -107,7 +107,7 @@ export const LANGUAGES: Option<string>[] = [
 ];
 
 /** Tesseract language codes, mirrored from LANGUAGES. */
-export const OCR_LANGUAGES: Option<string>[] = [
+const OCR_LANGUAGES: Option<string>[] = [
   { value: "eng", label: "English" },
   { value: "spa", label: "Spanish" },
   { value: "fra", label: "French" },
@@ -1206,27 +1206,6 @@ export function toolsForExtension(ext: string): Tool[] {
   if (e === "xlsx" || e === "csv") return [getTool("excel-to-pdf")];
   if (e === "html" || e === "htm") return [getTool("html-to-pdf")];
   return [];
-}
-
-export function searchTools(query: string): Tool[] {
-  const terms = query.trim().toLowerCase().split(/\s+/).filter(Boolean);
-  if (!terms.length) return TOOLS;
-  return TOOLS.map((t) => {
-    const name = t.name.toLowerCase();
-    const haystack = [t.id, t.name, t.short, t.tagline, t.description, ...t.keywords].join(" ").toLowerCase();
-    let score = 0;
-    for (const term of terms) {
-      if (!haystack.includes(term)) return null;
-      if (name.startsWith(term)) score += 5;
-      else if (name.includes(term)) score += 3;
-      else if (t.keywords.some((k) => k.includes(term))) score += 2;
-      else score += 1;
-    }
-    return { tool: t, score };
-  })
-    .filter((r): r is { tool: Tool; score: number } => r !== null)
-    .sort((a, b) => b.score - a.score || a.tool.name.localeCompare(b.tool.name))
-    .map((r) => r.tool);
 }
 
 export const toolHref = (id: string) => `/tools/${id}/`;

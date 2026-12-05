@@ -1,6 +1,6 @@
 import { ToolError } from "../errors";
 
-export type ImageKind = "jpeg" | "png" | "gif" | "webp" | "bmp" | "tiff" | "avif";
+type ImageKind = "jpeg" | "png" | "gif" | "webp" | "bmp" | "tiff" | "avif";
 
 export function sniffImage(b: Uint8Array): ImageKind | null {
   if (b[0] === 0xff && b[1] === 0xd8) return "jpeg";
@@ -14,7 +14,7 @@ export function sniffImage(b: Uint8Array): ImageKind | null {
   return null;
 }
 
-export interface JpegInfo {
+interface JpegInfo {
   width: number;
   height: number;
   components: number;
@@ -24,7 +24,7 @@ export interface JpegInfo {
 }
 
 /** Reads the frame header and EXIF orientation of a JPEG without decoding it. */
-export function jpegInfo(b: Uint8Array): JpegInfo | null {
+function jpegInfo(b: Uint8Array): JpegInfo | null {
   if (b[0] !== 0xff || b[1] !== 0xd8) return null;
   let orientation = 1;
   let i = 2;
@@ -72,7 +72,7 @@ function exifOrientation(t: Uint8Array): number | null {
   return null;
 }
 
-export function pngInfo(b: Uint8Array): { width: number; height: number; hasAlpha: boolean } | null {
+function pngInfo(b: Uint8Array): { width: number; height: number; hasAlpha: boolean } | null {
   if (sniffImage(b) !== "png") return null;
   const dv = new DataView(b.buffer, b.byteOffset, b.byteLength);
   const colorType = b[25]!;
@@ -137,7 +137,7 @@ export async function decodeBitmap(bytes: Uint8Array, kind = sniffImage(bytes), 
   }
 }
 
-export function hasTransparency(data: Uint8ClampedArray): boolean {
+function hasTransparency(data: Uint8ClampedArray): boolean {
   for (let i = 3; i < data.length; i += 4) if (data[i]! < 255) return true;
   return false;
 }

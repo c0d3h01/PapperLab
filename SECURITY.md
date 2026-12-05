@@ -18,7 +18,7 @@ safe harbour for good-faith research, is on the site at
 
 Only the maintainers can see the report. We aim to acknowledge it within
 3 working days and to share an assessment within 10 working days. With your
-permission, we'll credit you in the advisory and in the changelog.
+permission, we'll credit you in the advisory and in the release notes.
 PaperLab is maintained by volunteers and doesn't offer paid bug bounties.
 
 ## Supported versions

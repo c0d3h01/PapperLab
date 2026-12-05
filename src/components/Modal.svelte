@@ -31,13 +31,41 @@
     background: var(--color-surface);
     color: var(--color-text);
     box-shadow: var(--shadow-float);
+    /* Enter and exit are CSS transitions on the native open state, so a
+       closed dialog is closed at once and never lingers over the page. */
+    --_from: translateY(8px) scale(0.98);
+    transition:
+      opacity var(--duration-base) var(--ease-out),
+      transform var(--duration-base) var(--ease-out),
+      overlay var(--duration-base) allow-discrete,
+      display var(--duration-base) allow-discrete;
   }
-  .modal[open] {
-    animation: modal-in var(--duration-base) var(--ease-out);
+  .modal:not([open]) {
+    opacity: 0;
+    transform: var(--_from);
+    pointer-events: none;
+  }
+  @starting-style {
+    .modal[open] {
+      opacity: 0;
+      transform: var(--_from);
+    }
   }
   .modal::backdrop {
     background: color-mix(in srgb, var(--color-chrome) 50%, transparent);
     backdrop-filter: blur(2px);
+    transition:
+      opacity var(--duration-base) var(--ease-out),
+      overlay var(--duration-base) allow-discrete,
+      display var(--duration-base) allow-discrete;
+  }
+  .modal:not([open])::backdrop {
+    opacity: 0;
+  }
+  @starting-style {
+    .modal[open]::backdrop {
+      opacity: 0;
+    }
   }
   .modal__head {
     display: flex;
@@ -67,8 +95,8 @@
       border-radius: var(--radius-xl) var(--radius-xl) 0 0;
       padding-bottom: env(safe-area-inset-bottom);
     }
-    .modal[open] {
-      animation: sheet-up var(--duration-base) var(--ease-out);
+    .modal {
+      --_from: translateY(100%);
     }
     .modal__head::before {
       content: "";
@@ -86,17 +114,6 @@
     }
     .modal__body {
       padding-inline: var(--space-5);
-    }
-  }
-  @keyframes modal-in {
-    from {
-      opacity: 0;
-      transform: translateY(8px) scale(0.98);
-    }
-  }
-  @keyframes sheet-up {
-    from {
-      transform: translateY(100%);
     }
   }
 </style>

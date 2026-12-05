@@ -28,7 +28,7 @@ export function encryptionNote(...docs: PDFDocument[]): ReportItem[] {
     : [];
 }
 
-export function isPdf(bytes: Uint8Array): boolean {
+function isPdf(bytes: Uint8Array): boolean {
   const head = new TextDecoder("latin1").decode(bytes.subarray(0, Math.min(1024, bytes.length)));
   return head.includes("%PDF-");
 }

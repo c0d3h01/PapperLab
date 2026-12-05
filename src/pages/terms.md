@@ -63,7 +63,7 @@ Nothing in these Terms excludes or limits liability that cannot be excluded or l
 
 ## 12. Changes to these Terms
 
-We may update these Terms from time to time. We will change the date at the top of this page, and record substantial changes in the [changelog](/changelog/). If you keep using the Service after a change takes effect, the updated Terms apply.
+We may update these Terms from time to time. We will change the date at the top of this page, and record substantial changes in the project's [release notes](https://github.com/c0d3h01/PapperLab/releases). If you keep using the Service after a change takes effect, the updated Terms apply.
 
 ## 13. Ending your use
 

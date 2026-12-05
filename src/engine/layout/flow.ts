@@ -68,7 +68,7 @@ export interface ImageBlock {
 
 export type Block = Paragraph | Table | ImageBlock | { kind: "pagebreak" } | { kind: "rule"; spaceAfter?: number };
 
-export interface FlowOptions {
+interface FlowOptions {
   size: [number, number];
   margin?: { top: number; right: number; bottom: number; left: number } | number;
   /** Draws on each page after it is created (headers, footers). */

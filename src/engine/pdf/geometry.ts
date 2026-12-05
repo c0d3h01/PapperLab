@@ -12,7 +12,7 @@ export function displaySize(page: PDFPage): { width: number; height: number; rot
  * Matrix [a b c d e f] taking "display space" (points, origin at the
  * bottom-left of the page as the viewer shows it) to PDF user space.
  */
-export function displayMatrix(page: PDFPage): [number, number, number, number, number, number] {
+function displayMatrix(page: PDFPage): [number, number, number, number, number, number] {
   const { x: bx, y: by, width: bw, height: bh } = page.getCropBox();
   switch (displaySize(page).rotation) {
     case 90:

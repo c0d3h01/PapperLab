@@ -51,7 +51,7 @@ export class OoxmlPackage {
   }
 }
 
-export function resolvePath(dir: string, target: string): string {
+function resolvePath(dir: string, target: string): string {
   if (target.startsWith("/")) return target.slice(1);
   const parts = dir ? dir.split("/") : [];
   for (const seg of target.split("/")) {

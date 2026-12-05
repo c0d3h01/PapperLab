@@ -5,13 +5,6 @@ import { ToolError } from "./errors";
  * and web capture go over the network; files themselves never do.
  */
 
-let base = "";
-
-/** Tests and previews can point the client at another origin. */
-export function setApiBase(url: string) {
-  base = url.replace(/\/$/, "");
-}
-
 async function failure(res: Response): Promise<never> {
   let message = "";
   try {
@@ -31,7 +24,7 @@ async function failure(res: Response): Promise<never> {
 export async function post(path: string, body: unknown, signal?: AbortSignal): Promise<Response> {
   let res: Response;
   try {
-    res = await fetch(`${base}/api${path}`, {
+    res = await fetch(`/api${path}`, {
       method: "POST",
       headers: { "Content-Type": "application/json" },
       body: JSON.stringify(body),
@@ -49,14 +42,14 @@ export async function postJSON<T>(path: string, body: unknown, signal?: AbortSig
   return (await (await post(path, body, signal)).json()) as T;
 }
 
-export interface Health {
+interface Health {
   ok: boolean;
   features: { ai: boolean; urlCapture: boolean };
 }
 
 export async function health(signal?: AbortSignal): Promise<Health | null> {
   try {
-    const res = await fetch(`${base}/api/health`, { signal, cache: "no-store" });
+    const res = await fetch(`/api/health`, { signal, cache: "no-store" });
     return res.ok ? ((await res.json()) as Health) : null;
   } catch {
     return null;

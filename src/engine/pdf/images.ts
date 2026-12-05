@@ -12,7 +12,7 @@ import {
 } from "@cantoo/pdf-lib";
 
 /** An image XObject found on the pages, with the pages that use it. */
-export interface FoundImage {
+interface FoundImage {
   ref: PDFRef;
   stream: PDFRawStream;
   pages: number[];
@@ -72,7 +72,7 @@ function numberOf(o: PDFObject | undefined): number {
 }
 
 /** Decoded image: either untouched encoded bytes or raw RGBA pixels. */
-export type DecodedImage =
+type DecodedImage =
   | { kind: "jpg"; bytes: Uint8Array; width: number; height: number; components: number }
   | { kind: "jp2"; bytes: Uint8Array; width: number; height: number; components: number }
   | { kind: "rgba"; data: Uint8Array; width: number; height: number; hasAlpha: boolean };
@@ -80,7 +80,7 @@ export type DecodedImage =
 const SUPPORTED = new Set(["FlateDecode", "LZWDecode", "ASCII85Decode", "ASCIIHexDecode", "RunLengthDecode", "Fl", "LZW", "A85", "AHx", "RL"]);
 
 /** Undoes PNG (10-15) and TIFF (2) predictors used with Flate/LZW. */
-export function unpredict(data: Uint8Array, parms: PDFDict | undefined, doc: PDFDocument): Uint8Array {
+function unpredict(data: Uint8Array, parms: PDFDict | undefined, doc: PDFDocument): Uint8Array {
   if (!parms) return data;
   const get = (k: string, d: number) => numberOf(doc.context.lookup(parms.get(PDFName.of(k)))) || d;
   const predictor = get("Predictor", 1);

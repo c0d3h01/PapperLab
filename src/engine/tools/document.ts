@@ -18,7 +18,7 @@ import type { InputFile, ToolRun } from "../types";
 
 /* ------------------------------------------------------------- metadata */
 
-export interface MetadataSnapshot {
+interface MetadataSnapshot {
   title: string;
   author: string;
   subject: string;
@@ -32,7 +32,7 @@ export interface MetadataSnapshot {
   version: string;
 }
 
-export function readMetadata(doc: PDFDocument, bytes: Uint8Array): MetadataSnapshot {
+function readMetadata(doc: PDFDocument, bytes: Uint8Array): MetadataSnapshot {
   const date = (d: Date | undefined) => (d && !Number.isNaN(d.getTime()) ? d.toISOString() : null);
   const head = new TextDecoder("latin1").decode(bytes.subarray(0, 16));
   return {
@@ -141,7 +141,7 @@ export const unlock: ToolRun = async ([f], options) => {
 
 /* ---------------------------------------------------------------- forms */
 
-export interface FormFieldInfo {
+interface FormFieldInfo {
   name: string;
   type: "text" | "checkbox" | "radio" | "dropdown" | "list" | "signature" | "button";
   value: string | boolean | string[] | null;
@@ -176,7 +176,7 @@ function fieldPages(map: Map<PDFDict, number>, field: PDFField): number[] {
   return [...out].sort((a, b) => a - b);
 }
 
-export function readForm(doc: PDFDocument): FormFieldInfo[] {
+function readForm(doc: PDFDocument): FormFieldInfo[] {
   const form = doc.getForm();
   const pages = widgetPages(doc);
   return form.getFields().map((field) => {

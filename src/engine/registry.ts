@@ -55,7 +55,3 @@ export const MAIN_TOOLS: Record<string, Loader> = {
   summarize: () => import("./tools/ai").then((m) => m.summarize),
   translate: () => import("./tools/ai").then((m) => m.translate),
 };
-
-export function threadOf(id: string): "worker" | "main" | null {
-  return id in WORKER_TOOLS ? "worker" : id in MAIN_TOOLS ? "main" : null;
-}

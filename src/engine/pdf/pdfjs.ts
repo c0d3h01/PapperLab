@@ -30,7 +30,7 @@ export function pdfjs(): Promise<PdfjsModule> {
   return (cached ??= loader());
 }
 
-export interface OpenedPdf {
+interface OpenedPdf {
   doc: PDFDocumentProxy;
   close: () => Promise<void>;
 }
@@ -66,7 +66,7 @@ export async function openPdfjs(input: InputFile | Uint8Array, password?: unknow
 
 export type AnyCanvas = OffscreenCanvas | HTMLCanvasElement;
 
-export function makeCanvas(w: number, h: number): AnyCanvas {
+function makeCanvas(w: number, h: number): AnyCanvas {
   if (typeof OffscreenCanvas !== "undefined") return new OffscreenCanvas(w, h);
   const c = document.createElement("canvas");
   c.width = w;

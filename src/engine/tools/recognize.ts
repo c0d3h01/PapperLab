@@ -28,7 +28,7 @@ type TesseractWorker = {
   terminate(): Promise<unknown>;
 };
 
-let workerFactory: (lang: string, logger: (p: number) => void) => Promise<TesseractWorker> = async (lang, logger) => {
+const workerFactory: (lang: string, logger: (p: number) => void) => Promise<TesseractWorker> = async (lang, logger) => {
   const { createWorker } = await import("tesseract.js");
   return (await createWorker(lang, 1, {
     workerPath: "/vendor/tesseract/worker.min.js",
@@ -40,12 +40,8 @@ let workerFactory: (lang: string, logger: (p: number) => void) => Promise<Tesser
   })) as unknown as TesseractWorker;
 };
 
-export function setOcrWorkerFactory(fn: typeof workerFactory) {
-  workerFactory = fn;
-}
-
 /** Writes recognised words as invisible text positioned over the page image. */
-export async function addInvisibleText(page: PDFPage, fonts: FontBook, words: OcrWord[], scale: number) {
+async function addInvisibleText(page: PDFPage, fonts: FontBook, words: OcrWord[], scale: number) {
   await inDisplaySpace(page, async ({ height }) => {
     for (const w of words) {
       const text = w.text.trim();
@@ -155,7 +151,7 @@ function luhn(digits: string): boolean {
   return digits.length >= 13 && sum % 10 === 0;
 }
 
-export interface RedactionBox {
+interface RedactionBox {
   page: number;
   x: number;
   y: number;

@@ -22,4 +22,4 @@
 - [ ] Files are still processed on the device, and nothing new is uploaded.
 - [ ] Privacy policy and docs are updated if data handling or behaviour changed.
 - [ ] New dependencies are listed in `THIRD_PARTY_NOTICES.md`.
-- [ ] `CHANGELOG.md` has an entry under "Unreleased" for user-visible changes.
+- [ ] The pull request title is a Conventional Commit (`feat:`, `fix:`, …); it becomes the squash commit and the release note.

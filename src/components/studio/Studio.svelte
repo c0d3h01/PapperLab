@@ -754,8 +754,22 @@
     background: transparent;
     color: var(--color-on-chrome-muted);
     cursor: pointer;
-    transition: background var(--duration-fast), color var(--duration-fast);
+    transition:
+      background-color var(--duration-fast) var(--ease-out),
+      color var(--duration-fast) var(--ease-out),
+      transform var(--duration-fast) var(--ease-out);
     -webkit-tap-highlight-color: transparent;
+  }
+  .dock__tool:active {
+    transform: scale(0.94);
+  }
+  .dock__tool.is-active :global(.icon) {
+    animation: dock-pick var(--duration-base) var(--ease-spring);
+  }
+  @keyframes dock-pick {
+    from {
+      transform: scale(0.8);
+    }
   }
   .dock__tool:hover {
     background: var(--color-chrome-raised);
