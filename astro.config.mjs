@@ -5,7 +5,7 @@ import { defineConfig } from "astro/config";
 // Cloudflare Workers static asset; the only server code is worker/index.ts,
 // which handles /api/* (see wrangler.jsonc).
 export default defineConfig({
-  site: process.env.PUBLIC_SITE_URL || "https://paperlab.dev",
+  site: process.env.PUBLIC_SITE_URL || "https://pappers.harshalsawant.com",
   output: "static",
   trailingSlash: "ignore",
   build: {
