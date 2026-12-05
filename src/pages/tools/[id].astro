@@ -63,7 +63,7 @@ const wide = Boolean(tool.studio && ["edit", "sign", "redact", "organize", "crop
     </div>
   </section>
 
-  <div class={["shell", wide ? "studio-host" : "workbench"]}>
+  <div class:list={["shell", wide ? "studio-host" : "workbench"]}>
     <section class={wide ? "" : "panel"} aria-label={tool.name}>
       {
         tool.special === "chat" ? (
@@ -92,7 +92,7 @@ const wide = Boolean(tool.studio && ["edit", "sign", "redact", "organize", "crop
       <div class="panel stack" style="--stack-gap: var(--space-2)">
         <span class="label">{tool.runtime === "device" ? "Private by design" : tool.runtime === "ai" ? "AI-assisted" : "Cloud capture"}</span>
         <p class="muted">{privacy}</p>
-        <p class="how"><span><Icon name="layers" size={14} /> {tool.how}</span></p>
+        <p class="how">{tool.how}</p>
       </div>
       {tool.tips && tool.tips.length > 0 && (
         <div class="panel stack" style="--stack-gap: var(--space-2)">

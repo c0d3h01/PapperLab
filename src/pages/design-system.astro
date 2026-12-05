@@ -1,0 +1,355 @@
+---
+import tokensCss from "~/styles/tokens.css?raw";
+import Icon from "~/components/Icon.astro";
+import { ICONS } from "~/components/icons";
+import ToolCard from "~/components/ToolCard.astro";
+import { GROUPS, TOOLS } from "~/catalog/tools";
+import Base from "~/layouts/Base.astro";
+
+// The guide reads tokens.css itself, so it cannot drift from the source.
+const light = tokensCss.slice(0, tokensCss.indexOf(':root[data-theme="dark"]'));
+const tokens = [...light.matchAll(/--([a-z0-9-]+):\s*([^;]+);/g)].map(([, name, value]) => ({ name: name!, value: value!.trim() }));
+const pick = (prefix: string) => tokens.filter((t) => t.name.startsWith(prefix));
+const colorRoles = pick("color-").filter((t) => !/tint$/.test(t.name) || t.name === "color-accent-tint");
+const groupInks = GROUPS.map((g) => ({ id: g.id, name: g.name }));
+const typeScale = pick("text-");
+const spaceScale = pick("space-").filter((t) => !["space-0", "space-px", "space-section"].includes(t.name));
+const shadows = pick("shadow-");
+const layers = pick("layer-");
+const motion = [...pick("duration-"), ...pick("ease-")];
+const sample = TOOLS.find((t) => t.id === "compress")!;
+const sampleAi = TOOLS.find((t) => t.id === "summarize")!;
+const sections = [
+  ["principles", "Principles"],
+  ["color", "Colour"],
+  ["type", "Type"],
+  ["space", "Space & shape"],
+  ["elevation", "Elevation & layers"],
+  ["motion", "Motion"],
+  ["buttons", "Buttons"],
+  ["forms", "Form controls"],
+  ["feedback", "Feedback"],
+  ["cards", "Cards & tags"],
+  ["icons", "Icons"],
+  ["rules", "Rules & enforcement"],
+];
+---
+<Base title="Design system" description="PaperLab's design tokens, components and rules — rendered live from the source.">
+  <section class="shell tool-hero">
+    <span class="label">Design system · v2</span>
+    <h1 class="page-title">Print-shop calm, built on tokens.</h1>
+    <p class="lede" style="max-width: 46rem">Cool paper stock, process inks, hard print-offset shadows. Everything on this page is rendered from <code>src/styles/tokens.css</code> and the real components — switch the theme in the header to see both.</p>
+  </section>
+
+  <div class="shell ds">
+    <nav class="ds__toc" aria-label="On this page">
+      <ul class="list-plain">{sections.map(([id, label]) => <li><a href={`#${id}`}>{label}</a></li>)}</ul>
+    </nav>
+
+    <div class="ds__body">
+      <section id="principles" class="ds__section">
+        <h2>Principles</h2>
+        <ol class="ds__principles">
+          <li><strong>The page is the hero.</strong> Chrome is quiet paper and ink so documents stand out.</li>
+          <li><strong>Tokens or nothing.</strong> Components use semantic tokens only; raw values live in one file and a linter enforces it.</li>
+          <li><strong>Accessible by construction.</strong> Every text pair meets WCAG 2.2 AA in both themes, controls are 40–44px, type never goes below 12px.</li>
+          <li><strong>Native first.</strong> Real buttons, radios, checkboxes and <code>&lt;dialog&gt;</code> — keyboard and screen-reader behaviour come free.</li>
+          <li><strong>Say where the work happens.</strong> “On device”, “AI” and “Cloud” are always labelled; privacy is part of the interface.</li>
+        </ol>
+      </section>
+
+      <section id="color" class="ds__section">
+        <h2>Colour</h2>
+        <p class="muted">Three tiers: primitives (<code>--pl-*</code>) → semantic roles (<code>--color-*</code>, remapped by the dark theme) → component knobs. Use roles, never primitives.</p>
+        <div class="swatches">
+          {colorRoles.map((t) => (
+            <figure class="swatch">
+              <span class="swatch__chip" style={`background: var(--${t.name})`}></span>
+              <figcaption><code>--{t.name}</code><span class="muted mono">{t.value}</span></figcaption>
+            </figure>
+          ))}
+        </div>
+        <h3>Tool-group inks</h3>
+        <p class="muted">Each group has a <em>fill</em> for marks and icons and a <em>text</em> shade that passes AA as copy.</p>
+        <div class="swatches">
+          {groupInks.map((g) => (
+            <figure class="swatch">
+              <span class="swatch__chip" style={`background: var(--group-${g.id}-fill)`}></span>
+              <figcaption><code>--group-{g.id}-*</code><span style={`color: var(--group-${g.id}-text); font-weight: var(--weight-semibold)`}>{g.name}</span></figcaption>
+            </figure>
+          ))}
+        </div>
+      </section>
+
+      <section id="type" class="ds__section">
+        <h2>Type</h2>
+        <p class="muted">Bricolage Grotesque for display, Instrument Sans for text, IBM Plex Mono for labels and data. Fixed rem steps for UI, fluid clamps for display. Floor: 12px.</p>
+        <div class="type-scale">
+          {typeScale.map((t) => (
+            <div class="type-row">
+              <code>--{t.name}</code>
+              <span style={`font-size: var(--${t.name}); font-family: ${["text-3xl", "text-4xl", "text-5xl", "text-2xl"].includes(t.name) ? "var(--font-display)" : "var(--font-body)"}; line-height: 1.1`}>Every PDF task</span>
+            </div>
+          ))}
+        </div>
+        <p><span class="label">Label · mono · 12px · tracked</span></p>
+      </section>
+
+      <section id="space" class="ds__section">
+        <h2>Space &amp; shape</h2>
+        <p class="muted">A 4px base: <code>--space-4</code> is 16px. Corners are nearly square (<code>--radius-sm</code> 2px) — paper is cut, not rounded.</p>
+        <div class="space-scale">
+          {spaceScale.map((t) => (
+            <div class="space-row"><code>--{t.name}</code><span class="space-bar" style={`width: var(--${t.name})`}></span><span class="muted mono">{t.value}</span></div>
+          ))}
+        </div>
+      </section>
+
+      <section id="elevation" class="ds__section">
+        <h2>Elevation &amp; layers</h2>
+        <div class="elevations">
+          {shadows.map((t) => <div class="elevation" style={`box-shadow: var(--${t.name})`}><code>--{t.name}</code></div>)}
+        </div>
+        <p class="muted">Stacking uses named layers only:</p>
+        <p class="mono layers">{layers.map((t) => <span><code>--{t.name}</code> {t.value}</span>)}</p>
+      </section>
+
+      <section id="motion" class="ds__section">
+        <h2>Motion</h2>
+        <p class="muted">Short and functional. All durations collapse to 0 under <code>prefers-reduced-motion</code>.</p>
+        <p class="mono layers">{motion.map((t) => <span><code>--{t.name}</code> {t.value}</span>)}</p>
+      </section>
+
+      <section id="buttons" class="ds__section">
+        <h2>Buttons</h2>
+        <div class="demo">
+          <button class="btn btn--primary" type="button">Primary</button>
+          <button class="btn" type="button">Default</button>
+          <button class="btn btn--ink" type="button">Ink</button>
+          <button class="btn btn--ghost" type="button">Ghost</button>
+          <button class="btn btn--quiet" type="button">Quiet</button>
+          <button class="btn btn--danger" type="button">Danger</button>
+        </div>
+        <div class="demo">
+          <button class="btn btn--primary btn--sm" type="button">Small</button>
+          <button class="btn btn--primary btn--lg" type="button">Large</button>
+          <button class="btn btn--primary" type="button" aria-busy="true">Working</button>
+          <button class="btn btn--primary" type="button" disabled>Disabled</button>
+          <button class="btn btn--icon" type="button" aria-label="Download"><Icon name="download" /></button>
+        </div>
+        <table class="ds__table">
+          <thead><tr><th>Variant</th><th>Use when</th></tr></thead>
+          <tbody>
+            <tr><td><code>--primary</code></td><td>The one action that completes the task (Run, Export). One per view.</td></tr>
+            <tr><td>default</td><td>Secondary actions next to a primary.</td></tr>
+            <tr><td><code>--ink</code></td><td>High-emphasis on accent-coloured surfaces.</td></tr>
+            <tr><td><code>--ghost</code> / <code>--quiet</code></td><td>Toolbar and row actions; quiet has no border.</td></tr>
+            <tr><td><code>--danger</code></td><td>Destructive actions (delete a mark, remove a page).</td></tr>
+          </tbody>
+        </table>
+        <p class="muted">Loading: set <code>aria-busy="true"</code> (adds a spinner). Icon-only buttons need <code>aria-label</code> and are 44px.</p>
+      </section>
+
+      <section id="forms" class="ds__section">
+        <h2>Form controls</h2>
+        <div class="fields">
+          <div class="field" data-width="half"><label class="field__label" for="ds-a">Text input</label><input class="input" id="ds-a" placeholder="Placeholder" /><p class="field__help">Help text sits under the control.</p></div>
+          <div class="field" data-width="half"><label class="field__label" for="ds-b">Invalid<span class="field__required" aria-hidden="true">*</span></label><input class="input" id="ds-b" aria-invalid="true" aria-describedby="ds-b-err" value="1-3,9" /><p class="field__error" id="ds-b-err">Page 9 does not exist.</p></div>
+          <div class="field" data-width="half"><label class="field__label" for="ds-c">Select</label><select class="select" id="ds-c"><option>A4</option><option>Letter</option></select></div>
+          <div class="field" data-width="half"><label class="field__label" for="ds-d">With suffix</label><div class="input-group"><input class="input" id="ds-d" type="number" value="12" /><span class="input-group__suffix">mm</span></div></div>
+          <div class="field"><label class="switch"><input class="switch__input" type="checkbox" role="switch" checked /><span class="switch__text"><span>Switch</span><span class="field__help">A real checkbox with role="switch".</span></span></label></div>
+          <div class="field"><span class="field__label">Segmented</span><div class="segmented"><label class="segmented__option"><input type="radio" name="ds-seg" checked /><span>Pages</span></label><label class="segmented__option"><input type="radio" name="ds-seg" /><span>Ranges</span></label><label class="segmented__option"><input type="radio" name="ds-seg" /><span>Every N</span></label></div></div>
+          <div class="field"><label class="field__label" for="ds-e">Textarea</label><textarea class="textarea" id="ds-e" rows="3">One term per line</textarea></div>
+        </div>
+      </section>
+
+      <section id="feedback" class="ds__section">
+        <h2>Feedback</h2>
+        <div class="stack" style="--stack-gap: var(--space-3)">
+          <p class="notice">Neutral notice — context that helps.</p>
+          <p class="notice notice--success">Success — the work is done.</p>
+          <p class="notice notice--warning">Warning — the result may need a look.</p>
+          <p class="notice notice--danger" role="alert">Danger — something failed; say what to do next.</p>
+          <div class="progress" role="progressbar" aria-label="Determinate" aria-valuenow="62" aria-valuemin="0" aria-valuemax="100"><div class="progress__bar" style="width: 62%"></div></div>
+          <div class="progress progress--indeterminate" role="progressbar" aria-label="Indeterminate"><div class="progress__bar"></div></div>
+        </div>
+        <p class="muted">Toasts are announced through a polite <code>role="status"</code> region. Modals use the native <code>&lt;dialog&gt;</code> element for focus trapping and Escape.</p>
+      </section>
+
+      <section id="cards" class="ds__section">
+        <h2>Cards &amp; tags</h2>
+        <div class="demo">
+          <span class="tag"><span class="tag__dot"></span>On device</span>
+          <span class="tag tag--accent">Accent</span>
+          <span class="tag tag--success"><span class="tag__dot"></span>Done</span>
+          <span class="tag tag--warning">Check</span>
+          <span class="tag tag--danger">Failed</span>
+        </div>
+        <div class="tool-grid" style="margin-top: var(--space-5)"><ToolCard tool={sample} /><ToolCard tool={sampleAi} /></div>
+        <div class="card card--registered" style="margin-top: var(--space-6)"><span class="label">card--registered</span><p>Registration marks frame primary surfaces, like a print proof.</p></div>
+      </section>
+
+      <section id="icons" class="ds__section">
+        <h2>Icons</h2>
+        <p class="muted">24px grid, 1.7px stroke, round caps. Decorative by default (<code>aria-hidden</code>); pass <code>label</code> when an icon carries meaning alone.</p>
+        <ul class="icons list-plain">
+          {Object.keys(ICONS).map((name) => <li><Icon name={name} size={22} /><code>{name}</code></li>)}
+        </ul>
+      </section>
+
+      <section id="rules" class="ds__section">
+        <h2>Rules &amp; enforcement</h2>
+        <ul>
+          <li><code>npm run check:tokens</code> fails on raw colours, literal font sizes, raw <code>z-index</code> and <code>!important</code> outside <code>tokens.css</code>. Mark a justified exception with <code>token-exempt</code>.</li>
+          <li><code>tests/unit/tokens.test.ts</code> resolves both themes and checks every text and control pair against WCAG 2.2 AA.</li>
+          <li>Class names are BEM-lite: <code>.block__part--variant</code>; state goes in ARIA attributes first (<code>aria-pressed</code>, <code>aria-busy</code>, <code>aria-invalid</code>), <code>.is-*</code> second.</li>
+          <li>Breakpoints: 40rem, 56rem, 64rem, 72rem. Layers, durations and shadows by name only.</li>
+        </ul>
+      </section>
+    </div>
+  </div>
+</Base>
+
+<style>
+  .ds {
+    display: grid;
+    gap: var(--space-10);
+    padding-bottom: var(--space-section);
+  }
+  @media (min-width: 64rem) {
+    .ds {
+      grid-template-columns: 12rem minmax(0, 1fr);
+    }
+    .ds__toc {
+      position: sticky;
+      top: calc(var(--header-h) + var(--space-6));
+      align-self: start;
+    }
+  }
+  .ds__toc ul {
+    display: grid;
+    gap: var(--space-1);
+    font-size: var(--text-sm);
+  }
+  .ds__toc a {
+    color: var(--color-text-muted);
+    text-decoration: none;
+  }
+  .ds__toc a:hover {
+    color: var(--color-accent-text);
+  }
+  .ds__body {
+    display: grid;
+    gap: var(--space-16);
+    min-width: 0;
+  }
+  .ds__section {
+    display: grid;
+    gap: var(--space-4);
+    scroll-margin-top: calc(var(--header-h) + var(--space-4));
+  }
+  .ds__section h2 {
+    font-size: var(--text-2xl);
+    padding-bottom: var(--space-2);
+    border-bottom: var(--border-thin) solid var(--color-border-strong);
+  }
+  .ds__principles {
+    display: grid;
+    gap: var(--space-2);
+    padding-left: var(--space-5);
+  }
+  .swatches {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(11rem, 1fr));
+    gap: var(--space-3);
+  }
+  .swatch {
+    margin: 0;
+    display: grid;
+    gap: var(--space-2);
+  }
+  .swatch__chip {
+    height: 3.5rem;
+    border: var(--border-thin) solid var(--color-divider);
+  }
+  .swatch figcaption {
+    display: grid;
+    gap: var(--space-0-5);
+    font-size: var(--text-xs);
+    overflow-wrap: anywhere;
+  }
+  .type-scale,
+  .space-scale {
+    display: grid;
+    gap: var(--space-3);
+  }
+  .type-row {
+    display: grid;
+    grid-template-columns: 9rem minmax(0, 1fr);
+    align-items: baseline;
+    gap: var(--space-4);
+    overflow: hidden;
+    white-space: nowrap;
+  }
+  .space-row {
+    display: grid;
+    grid-template-columns: 9rem auto 1fr;
+    align-items: center;
+    gap: var(--space-4);
+    font-size: var(--text-xs);
+  }
+  .space-bar {
+    height: 0.75rem;
+    background: var(--color-accent);
+  }
+  .elevations {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(12rem, 1fr));
+    gap: var(--space-8);
+    padding: var(--space-4);
+  }
+  .elevation {
+    display: grid;
+    place-items: center;
+    height: 6rem;
+    background: var(--color-surface);
+    border: var(--border-thin) solid var(--color-divider);
+    font-size: var(--text-xs);
+  }
+  .layers {
+    display: flex;
+    flex-wrap: wrap;
+    gap: var(--space-2) var(--space-5);
+    font-size: var(--text-xs);
+  }
+  .demo {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: var(--space-3);
+  }
+  .ds__table {
+    width: 100%;
+    border-collapse: collapse;
+    font-size: var(--text-sm);
+  }
+  .ds__table th,
+  .ds__table td {
+    text-align: left;
+    padding: var(--space-2) var(--space-3);
+    border-bottom: var(--border-thin) solid var(--color-divider);
+  }
+  .icons {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(7rem, 1fr));
+    gap: var(--space-2);
+  }
+  .icons li {
+    display: grid;
+    justify-items: center;
+    gap: var(--space-2);
+    padding: var(--space-3) var(--space-2);
+    border: var(--border-thin) solid var(--color-divider);
+    font-size: var(--text-xs);
+  }
+</style>

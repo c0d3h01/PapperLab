@@ -1,0 +1,244 @@
+// End-to-end check: runs every tool in Chromium against the built site.
+//
+//   npm run build && npm run test:e2e
+//   BASE_URL=https://staging.example npm run test:e2e   (skip the local server)
+//
+// The local server is `astro preview` (static files only, no /api), so AI
+// features exercise their on-device fallbacks; tools that need the API are
+// expected to report it as unavailable. Screenshots land in test-results/e2e.
+import { spawn } from "node:child_process";
+import { mkdir, writeFile } from "node:fs/promises";
+import { dirname, join } from "node:path";
+import { fileURLToPath } from "node:url";
+import { chromium } from "playwright";
+import { strToU8, zipSync } from "fflate";
+
+const root = dirname(dirname(dirname(fileURLToPath(import.meta.url))));
+const out = join(root, "test-results", "e2e");
+const data = (f) => join(root, "testdata", f);
+const only = process.argv.slice(2);
+
+/* ------------------------------------------------------------- fixtures */
+
+async function fixtures() {
+  await mkdir(out, { recursive: true });
+  const csv = join(out, "sample.csv");
+  await writeFile(csv, "Item,Qty,Price\nPaper,10,4.50\nInk,2,19.99\nStaples,100,0.02\n");
+  const html = join(out, "sample.html");
+  await writeFile(html, "<!doctype html><title>Sample</title><h1>Quarterly note</h1><p>PaperLab renders <strong>HTML</strong> on the device.</p><ul><li>One</li><li>Two</li></ul><table><tr><th>A</th><th>B</th></tr><tr><td>1</td><td>2</td></tr></table>");
+  const xlsx = join(out, "sample.xlsx");
+  const sheet = `<?xml version="1.0" encoding="UTF-8"?><worksheet xmlns="http://schemas.openxmlformats.org/spreadsheetml/2006/main"><sheetData><row r="1"><c r="A1" t="inlineStr"><is><t>Region</t></is></c><c r="B1" t="inlineStr"><is><t>Sales</t></is></c></row><row r="2"><c r="A2" t="inlineStr"><is><t>North</t></is></c><c r="B2"><v>1200.5</v></c></row></sheetData></worksheet>`;
+  await writeFile(
+    xlsx,
+    zipSync({
+      "[Content_Types].xml": strToU8(`<?xml version="1.0" encoding="UTF-8"?><Types xmlns="http://schemas.openxmlformats.org/package/2006/content-types"><Default Extension="rels" ContentType="application/vnd.openxmlformats-package.relationships+xml"/><Default Extension="xml" ContentType="application/xml"/><Override PartName="/xl/workbook.xml" ContentType="application/vnd.openxmlformats-officedocument.spreadsheetml.sheet.main+xml"/><Override PartName="/xl/worksheets/sheet1.xml" ContentType="application/vnd.openxmlformats-officedocument.spreadsheetml.worksheet+xml"/></Types>`),
+      "_rels/.rels": strToU8(`<?xml version="1.0" encoding="UTF-8"?><Relationships xmlns="http://schemas.openxmlformats.org/package/2006/relationships"><Relationship Id="rId1" Type="http://schemas.openxmlformats.org/officeDocument/2006/relationships/officeDocument" Target="xl/workbook.xml"/></Relationships>`),
+      "xl/workbook.xml": strToU8(`<?xml version="1.0" encoding="UTF-8"?><workbook xmlns="http://schemas.openxmlformats.org/spreadsheetml/2006/main" xmlns:r="http://schemas.openxmlformats.org/officeDocument/2006/relationships"><sheets><sheet name="Sales" sheetId="1" r:id="rId1"/></sheets></workbook>`),
+      "xl/_rels/workbook.xml.rels": strToU8(`<?xml version="1.0" encoding="UTF-8"?><Relationships xmlns="http://schemas.openxmlformats.org/package/2006/relationships"><Relationship Id="rId1" Type="http://schemas.openxmlformats.org/officeDocument/2006/relationships/worksheet" Target="worksheets/sheet1.xml"/></Relationships>`),
+      "xl/worksheets/sheet1.xml": strToU8(sheet),
+    }),
+  );
+  return { csv, html, xlsx };
+}
+
+/* ---------------------------------------------------------------- cases */
+
+const pdf = data("sample.pdf");
+const form = data("form.pdf");
+
+/** files: inputs; fill: field id suffix → value; expect: "ok" | "unavailable" */
+function cases(fx) {
+  return {
+    merge: { files: [pdf, form] },
+    split: {},
+    "remove-pages": { fill: { pages: "2" } },
+    "extract-pages": { fill: { pages: "1, 3" } },
+    rotate: {},
+    "n-up": {},
+    booklet: {},
+    compress: {},
+    repair: {},
+    ocr: { timeout: 240_000 },
+    pdfa: {},
+    flatten: { files: [form] },
+    "jpg-to-pdf": { files: [data("sample-image.png")] },
+    "scan-to-pdf": { files: [data("sample-image.png")] },
+    "word-to-pdf": { files: [data("sample.docx")] },
+    "powerpoint-to-pdf": { files: [data("sample.pptx")] },
+    "excel-to-pdf": { files: [fx.xlsx] },
+    "html-to-pdf": { files: [fx.html] },
+    "pdf-to-jpg": {},
+    "pdf-to-word": {},
+    "pdf-to-powerpoint": {},
+    "pdf-to-excel": {},
+    "pdf-to-text": {},
+    "pdf-to-markdown": {},
+    "extract-images": { allowEmpty: true },
+    "page-numbers": {},
+    watermark: {},
+    metadata: { fill: { title: "PaperLab e2e" }, waitFor: "#metadata-title" },
+    protect: { fill: { userPassword: "s3cret" }, keep: "protected" },
+    unlock: { from: "protected", password: "s3cret" },
+    compare: { files: [pdf, form] },
+    "fill-form": { files: [form], fillForm: true },
+    "export-form": { files: [form] },
+    summarize: {},
+    translate: { expect: "unavailable" },
+    edit: { studio: "edit" },
+    sign: { studio: "sign" },
+    organize: { studio: "organize" },
+    crop: { studio: "crop" },
+    redact: { studio: "redact" },
+    "ask-pdf": { chat: true },
+  };
+}
+
+/* ---------------------------------------------------------------- runner */
+
+async function serve() {
+  if (process.env.BASE_URL) return { base: process.env.BASE_URL.replace(/\/$/, ""), stop: () => {} };
+  // `astro preview` detaches and keeps one server per project; stop it afterwards.
+  const port = 4329;
+  const base = `http://localhost:${port}`;
+  const stop = () => spawn("npx", ["astro", "preview", "stop"], { cwd: root, stdio: "ignore" });
+  spawn("npx", ["astro", "preview", "--port", String(port)], { cwd: root, stdio: "ignore" });
+  for (let i = 0; i < 60; i++) {
+    try {
+      if ((await fetch(base)).ok) return { base, stop };
+    } catch {}
+    await new Promise((r) => setTimeout(r, 500));
+  }
+  stop();
+  throw new Error("astro preview did not start");
+}
+
+async function runForm(page, id, c, kept) {
+  const input = page.locator(".dropzone input[type=file]").first();
+  const files = c.from ? [kept[c.from]] : c.files ?? [pdf];
+  await input.setInputFiles(files);
+  if (c.waitFor) await page.waitForFunction((sel) => document.querySelector(sel)?.value, c.waitFor, { timeout: 15_000 }).catch(() => {});
+  if (c.fillForm) {
+    await page.locator(".form-filler input.input").first().fill("Ada Lovelace", { timeout: 15_000 });
+  }
+  for (const [key, value] of Object.entries(c.fill ?? {})) await page.locator(`#${id}-${key}`).fill(value);
+  await page.locator(".runner > form button[type=submit]").click();
+  if (c.password) {
+    await page.locator("#pdf-password").fill(c.password, { timeout: 20_000 });
+    await page.locator("dialog button[type=submit]").click();
+  }
+  await page.waitForSelector("#results-title, .notice--danger", { timeout: c.timeout ?? 90_000 });
+}
+
+async function runStudio(page, mode) {
+  await page.locator(".dropzone input[type=file]").first().setInputFiles(pdf);
+  if (mode === "organize") {
+    await page.locator('button[aria-label="Rotate page 1 right"]').click({ timeout: 20_000 });
+    await page.locator('button[aria-label="Remove page 4"]').click();
+  } else {
+    const sheet = page.locator(".desk .page").first();
+    await page.waitForSelector(".desk .page canvas.page__canvas--ready", { timeout: 30_000 });
+    const box = await sheet.boundingBox();
+    const at = (fx, fy) => [box.x + box.width * fx, box.y + box.height * fy];
+    if (mode === "edit") {
+      await page.locator('button[aria-label="Text"]').click();
+      await page.mouse.click(...at(0.15, 0.1));
+      await page.keyboard.type("Edited in PaperLab");
+      await page.locator('button[aria-label="Rectangle"]').click();
+      await page.mouse.move(...at(0.1, 0.3));
+      await page.mouse.down();
+      await page.mouse.move(...at(0.5, 0.45), { steps: 6 });
+      await page.mouse.up();
+    } else if (mode === "sign") {
+      await page.getByRole("button", { name: "Create your signature" }).click();
+      await page.locator("dialog .segmented__option", { hasText: "Type" }).click();
+      await page.locator("#sig-name").fill("Ada Lovelace");
+      await page.getByRole("button", { name: "Use this signature" }).click();
+      await page.mouse.click(...at(0.7, 0.3));
+      await page.locator("#sign-signer").fill("Ada Lovelace");
+    } else {
+      await page.mouse.move(...at(0.1, 0.1));
+      await page.mouse.down();
+      await page.mouse.move(...at(mode === "crop" ? 0.9 : 0.6, mode === "crop" ? 0.9 : 0.2), { steps: 6 });
+      await page.mouse.up();
+    }
+  }
+  await page.getByRole("button", { name: /Export PDF/ }).click();
+  await page.waitForSelector("#results-title", { timeout: 90_000 });
+}
+
+async function runChat(page) {
+  await page.locator(".dropzone input[type=file]").first().setInputFiles(pdf);
+  const q = page.locator("#chat-q");
+  await q.fill("What is this document about?", { timeout: 30_000 });
+  await q.press("Enter");
+  await page.waitForFunction(() => {
+    const m = [...document.querySelectorAll(".msg--assistant")].at(-1);
+    return m && !m.querySelector(".typing") && m.textContent.trim().length > 20;
+  }, null, { timeout: 60_000 });
+  return page.locator(".msg--assistant").last().innerText();
+}
+
+async function main() {
+  const fx = await fixtures();
+  const all = cases(fx);
+  const ids = only.length ? only : Object.keys(all);
+  const { base, stop } = await serve();
+  const browser = await chromium.launch();
+  const results = [];
+  const kept = {};
+  try {
+    for (const id of ids) {
+      const c = all[id];
+      const context = await browser.newContext({ acceptDownloads: true, viewport: { width: 1360, height: 900 } });
+      const page = await context.newPage();
+      const errors = [];
+      page.on("pageerror", (e) => errors.push(e.message));
+      page.on("console", (m) => m.type() === "error" && !/favicon|api\/health|404/.test(m.text()) && errors.push(m.text()));
+      const started = Date.now();
+      let status = "fail";
+      let detail = "";
+      try {
+        await page.goto(`${base}/tools/${id}/`, { waitUntil: "networkidle" });
+        if (c.studio) await runStudio(page, c.studio);
+        else if (c.chat) detail = (await runChat(page)).replace(/\s+/g, " ").slice(0, 80);
+        else await runForm(page, id, c, kept);
+        if (!c.chat) {
+          const failed = (await page.locator(".notice--danger").count()) ? await page.locator(".notice--danger").first().textContent() : null;
+          if (failed && !(await page.locator("#results-title").count())) {
+            detail = failed.trim();
+            status = c.expect === "unavailable" && /not available|reach|service/i.test(detail) ? "expected" : c.allowEmpty && /no images|empty|found/i.test(detail) ? "expected" : "fail";
+          } else {
+            const rows = await page.locator(".download").count();
+            const sizes = await page.locator(".download__size").allTextContents();
+            detail = `${rows} file(s): ${sizes.join(", ")}`;
+            status = rows > 0 && !sizes.some((s) => /^0 B$/.test(s.trim())) ? "ok" : "fail";
+            if (c.keep && rows) {
+              const [download] = await Promise.all([page.waitForEvent("download"), page.locator(".download .btn--primary").first().click()]);
+              kept[c.keep] = join(out, `${c.keep}.pdf`);
+              await download.saveAs(kept[c.keep]);
+            }
+          }
+        } else status = detail ? "ok" : "fail";
+      } catch (e) {
+        detail = String(e.message ?? e).split("\n")[0];
+      }
+      await page.screenshot({ path: join(out, `${id}.png`), fullPage: false }).catch(() => {});
+      if (errors.length && status === "ok") detail += ` [console: ${errors[0].slice(0, 120)}]`;
+      results.push({ id, status, ms: Date.now() - started, detail });
+      console.log(`${status === "ok" ? "✓" : status === "expected" ? "○" : "✗"} ${id.padEnd(18)} ${String(Date.now() - started).padStart(6)} ms  ${detail}`);
+      await context.close();
+    }
+  } finally {
+    await browser.close();
+    stop();
+  }
+  await writeFile(join(out, "report.json"), JSON.stringify(results, null, 2));
+  const failed = results.filter((r) => r.status === "fail");
+  console.log(`\n${results.length - failed.length}/${results.length} passed${failed.length ? `; failed: ${failed.map((r) => r.id).join(", ")}` : ""}`);
+  process.exit(failed.length ? 1 : 0);
+}
+
+main().catch((e) => {
+  console.error(e);
+  process.exit(1);
+});

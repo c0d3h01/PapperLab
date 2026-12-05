@@ -1,0 +1,46 @@
+---
+import Base from "~/layouts/Base.astro";
+import { TOOLS } from "~/catalog/tools";
+const ai = TOOLS.filter((t) => t.runtime === "ai").map((t) => t.name);
+const cloud = TOOLS.filter((t) => t.runtime === "cloud").map((t) => t.name);
+const device = TOOLS.length - ai.length - cloud.length;
+---
+<Base title="Privacy" description="How PaperLab handles your documents: processed in your browser, never uploaded. What the optional AI and web-capture features send, and to whom.">
+  <section class="shell tool-hero">
+    <span class="label">Privacy</span>
+    <h1 class="page-title">Your files stay on your device.</h1>
+    <p class="lede" style="max-width: 44rem">PaperLab is a set of programs that run in your browser tab. There are no accounts, no upload server and no file storage. This page lists every exception, plainly.</p>
+  </section>
+  <article class="shell prose privacy">
+    <h2>What runs where</h2>
+    <p><strong>{device} of {TOOLS.length} tools</strong> run entirely in your browser. When you open a tool, your browser downloads PaperLab's code — pdf.js, pdf-lib, qpdf, Tesseract — from this site. Your document is read from your disk into the tab's memory, processed there, and offered back as a download. It is never sent anywhere.</p>
+
+    <h2>The exceptions</h2>
+    <h3>AI tools: {ai.join(", ")}</h3>
+    <p>These read your document on your device, then send <em>extracted text only</em> to PaperLab's API, which passes it to Cloudflare Workers AI. For Chat with PDF, only the passages that best match your question are sent with it. Neither PaperLab nor Workers AI stores the text or uses it for training. If the service is unavailable, the summary and chat tools fall back to a simpler method that runs on your device.</p>
+    <h3>Web capture: {cloud.join(", ")}</h3>
+    <p>Uploaded HTML files are typeset on your device. When you enter a web address — or ask for high-fidelity rendering — the address or HTML is sent to Cloudflare Browser Run, which opens it in Chrome, prints it to PDF and returns the file. Nothing is kept.</p>
+    <h3>OCR language data</h3>
+    <p>OCR downloads trained language files (for example, English) from the jsDelivr CDN the first time you use a language. Your scans are not sent; only the language file is fetched.</p>
+    <h3>Google Drive (optional)</h3>
+    <p>If this deployment has Drive enabled, you can open files from or save results to Google Drive. Your browser talks to Google directly with a short-lived token limited to files you pick or PaperLab creates. The token lives in the tab's memory and is gone when you close it.</p>
+
+    <h2>What PaperLab does not do</h2>
+    <ul>
+      <li>No analytics, advertising or tracking scripts, and no cookies.</li>
+      <li>No server-side copies of documents, ever — there is nowhere to put them.</li>
+      <li>Passwords you type to open protected PDFs are used in the tab and never sent.</li>
+      <li>Files passed from one tool to the next are kept in this tab's browser storage for up to ten minutes, then discarded.</li>
+    </ul>
+
+    <h2>Operational logs</h2>
+    <p>Cloudflare records standard request metadata (time, path, status) for the API endpoints to keep the service running and rate-limited. Request bodies — your text — are not logged.</p>
+  </article>
+</Base>
+
+<style>
+  .privacy {
+    max-width: 46rem;
+    padding-bottom: var(--space-16);
+  }
+</style>
