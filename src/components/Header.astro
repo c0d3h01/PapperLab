@@ -99,15 +99,15 @@ const popular = POPULAR_TOOLS.slice(0, 5);
             </div>
 
             <aside class="mega__aside" aria-label="Start here">
-              <a class="feature" href="/studio/">
-                <span class="feature__icon"><Icon name="studio" size={20} /></span>
-                <span class="feature__title">Open the Studio</span>
-                <span class="feature__text">Edit, sign, annotate and arrange pages in one workspace.</span>
+              <a class="mega-feature" href="/studio/">
+                <span class="mega-feature__icon"><Icon name="studio" size={20} /></span>
+                <span class="mega-feature__title">Open the Studio</span>
+                <span class="mega-feature__text">Edit, sign, annotate and arrange pages in one workspace.</span>
               </a>
-              <a class="feature feature--quiet" href="/tools/ask-pdf/">
-                <span class="feature__icon"><Icon name="chat" size={20} /></span>
-                <span class="feature__title">Ask a PDF</span>
-                <span class="feature__text">Answers with page citations.</span>
+              <a class="mega-feature mega-feature--quiet" href="/tools/ask-pdf/">
+                <span class="mega-feature__icon"><Icon name="chat" size={20} /></span>
+                <span class="mega-feature__title">Ask a PDF</span>
+                <span class="mega-feature__text">Answers with page citations.</span>
               </a>
               <div class="mega__popular">
                 <h2 class="mega__heading">Popular</h2>
@@ -146,31 +146,31 @@ const popular = POPULAR_TOOLS.slice(0, 5);
     </div>
   </div>
 
-  <div class="sheet-scrim" data-sheet-scrim></div>
-  <div class="sheet" id="mobile-menu" data-sheet>
+  <div class="navsheet-scrim" data-sheet-scrim></div>
+  <div class="navsheet" id="mobile-menu" data-sheet>
     <nav aria-label="Main">
-      <ul class="list-plain sheet__primary">
+      <ul class="list-plain navsheet__primary">
         <li><a href="/tools/" aria-current={inTools && path === "/tools/" ? "page" : undefined}><Icon name="tools" /><span>All {TOOLS.length} tools</span></a></li>
         {links.map((l) => <li><a href={l.href} aria-current={current(l.href)}><Icon name={l.icon} /><span>{l.label}</span></a></li>)}
       </ul>
     </nav>
-    <div class="sheet__groups">
+    <div class="navsheet__groups">
       {GROUPS.map((g) => (
-        <details class="sheet-group" data-group={g.id}>
+        <details class="navsheet-group" data-group={g.id}>
           <summary>
             <span class="rail-tab__dot" aria-hidden="true"></span>
-            <span class="sheet-group__name">{g.name}</span>
-            <span class="sheet-group__label">{g.label}</span>
+            <span class="navsheet-group__name">{g.name}</span>
+            <span class="navsheet-group__label">{g.label}</span>
             <span class="rail-tab__count">{toolsByGroup(g.id).length}</span>
-            <Icon name="chevronDown" size={18} class="sheet-group__chevron" />
+            <Icon name="chevronDown" size={18} class="navsheet-group__chevron" />
           </summary>
-          <ul class="list-plain sheet-group__tools">
+          <ul class="list-plain navsheet-group__tools">
             {toolsByGroup(g.id).map((t) => <li><a href={toolHref(t.id)}><Icon name={t.icon} size={18} />{t.name}</a></li>)}
           </ul>
         </details>
       ))}
     </div>
-    <div class="sheet__actions">
+    <div class="navsheet__actions">
       <a class="btn btn--sponsor" href="/sponsor/"><Icon name="heart" size={16} /> Sponsor PaperLab</a>
       <a class="btn" href={SITE.repo} rel="noopener"><Icon name="github" size={18} /> Source code</a>
     </div>
@@ -319,18 +319,16 @@ const popular = POPULAR_TOOLS.slice(0, 5);
   document.addEventListener("click", (e) => {
     const t = e.target as HTMLElement;
     if (isOpen() && (!menu.contains(t) || t.closest(".mega a"))) setOpen(false);
-    if (sheetOpen() && t.closest(".sheet a")) setSheet(false);
+    if (sheetOpen() && t.closest(".navsheet a")) setSheet(false);
   });
   // Crossing the desktop breakpoint closes both so no scroll lock lingers.
   matchMedia("(min-width: 64rem)").addEventListener("change", () => {
     setOpen(false);
     setSheet(false);
   });
-  // The command palette takes over: close menus when it opens.
-  document.addEventListener("click", (e) => {
-    if ((e.target as HTMLElement).closest("[data-palette]")) {
-      setOpen(false);
-      setSheet(false);
-    }
+  // Search takes over however it was opened (button, "/" or Ctrl+K).
+  document.addEventListener("paperlab:palette-open", () => {
+    setOpen(false);
+    setSheet(false);
   });
 </script>

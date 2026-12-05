@@ -1,69 +1,153 @@
-<script lang="ts" module>
-  export interface PaletteTool {
-    id: string;
-    name: string;
-    tagline: string;
-    group: string;
-    groupName: string;
-    icon: string;
-    runtime: string;
-    keywords: string;
-  }
-</script>
-
 <script lang="ts">
   import { onMount, tick } from "svelte";
   import Icon from "./Icon.svelte";
+  import type { GroupId } from "~/catalog/types";
+  import { highlight, search, type SearchIndex, type SearchTool } from "~/lib/search";
 
-  // Tool search for every page: "/" or Ctrl/⌘+K, or any [data-palette] button.
-  let { tools }: { tools: PaletteTool[] } = $props();
+  /*
+   * Site search: "/" or Ctrl/⌘+K, or any [data-palette] button.
+   *
+   * A modal <dialog> laid over the floating header, the same width as the
+   * bar, with a category rail, grouped results and a preview of the active
+   * result. The tool list is fetched once from /search-index.json rather
+   * than repeated in every page's HTML.
+   *
+   * Opening and closing are plain dialog.showModal() and dialog.close();
+   * the animation is CSS only (@starting-style and allow-discrete), so a
+   * closed dialog is closed at once and can never sit invisible over the
+   * page, whatever the motion settings.
+   */
+  interface Item {
+    key: string;
+    href: string;
+    name: string;
+    tagline: string;
+    icon: string;
+    group?: GroupId;
+    tool?: SearchTool;
+    page?: string;
+  }
+  interface Section {
+    id: string;
+    title: string;
+    items: Item[];
+  }
+
+  const PAGES: Item[] = [
+    { key: "page-studio", href: "/studio/", name: "Studio", tagline: "Edit, sign, organise, black out and crop on the page", icon: "studio", page: "The Studio is one workspace for everything you do on the page: type, draw, sign, rearrange, redact and crop. Your file stays in this tab." },
+    { key: "page-tools", href: "/tools/", name: "All tools", tagline: "Browse every tool by job", icon: "tools", page: "Every PaperLab tool on one page, grouped by what you want to do, with a filter." },
+    { key: "page-privacy", href: "/privacy/", name: "Privacy policy", tagline: "What stays on your device and what doesn't", icon: "lock", page: "How PaperLab handles your files and data. In short: files are processed in your browser and never uploaded." },
+    { key: "page-about", href: "/about/", name: "About PaperLab", tagline: "Why it works this way and who builds it", icon: "book", page: "The principles behind PaperLab, how it works, and how to take part." },
+  ];
+  const RUNTIME: Record<string, string> = {
+    device: "Runs on your device",
+    ai: "Sends extracted text to Workers AI",
+    cloud: "Captures a public web page",
+  };
 
   let dialog: HTMLDialogElement;
   let input = $state<HTMLInputElement>();
+  let list = $state<HTMLElement>();
   let open = $state(false);
   let query = $state("");
+  let group = $state<GroupId | null>(null);
   let active = $state(0);
+  let index = $state<SearchIndex | null>(null);
+  let failed = $state(false);
+  let loading: Promise<void> | null = null;
 
-  const PAGES: PaletteTool[] = [
-    { id: "__studio", name: "Studio", tagline: "Edit, sign, organize, redact and crop on the page", group: "page", groupName: "Page", icon: "studio", runtime: "device", keywords: "studio editor visual" },
-    { id: "__tools", name: "All tools", tagline: "Browse every tool by job", group: "page", groupName: "Page", icon: "tools", runtime: "device", keywords: "all tools browse list" },
-    { id: "__privacy", name: "Privacy", tagline: "What stays on your device and what does not", group: "page", groupName: "Page", icon: "lock", runtime: "device", keywords: "privacy security data" },
-  ];
-  const href = (t: PaletteTool) => (t.id === "__studio" ? "/studio/" : t.id === "__tools" ? "/tools/" : t.id === "__privacy" ? "/privacy/" : `/tools/${t.id}/`);
+  function load() {
+    loading ??= fetch("/search-index.json")
+      .then((r) => {
+        if (!r.ok) throw new Error(String(r.status));
+        return r.json();
+      })
+      .then((data: SearchIndex) => {
+        index = data;
+        failed = false;
+      })
+      .catch(() => {
+        failed = true;
+        loading = null;
+      });
+    return loading;
+  }
 
-  const results = $derived.by(() => {
-    const q = query.trim().toLowerCase();
-    if (!q) return tools.filter((t) => ["merge", "compress", "edit", "sign", "split", "pdf-to-word", "ocr", "ask-pdf"].includes(t.id));
-    const words = q.split(/\s+/);
-    const score = (t: PaletteTool) => {
-      const name = t.name.toLowerCase();
-      if (name.startsWith(q)) return 0;
-      if (name.includes(q)) return 1;
-      return 2;
-    };
-    return [...tools, ...PAGES].filter((t) => words.every((w) => `${t.name} ${t.tagline} ${t.keywords} ${t.groupName}`.toLowerCase().includes(w))).sort((a, b) => score(a) - score(b)).slice(0, 12);
+  const asItem = (t: SearchTool): Item => ({ key: t.id, href: t.href, name: t.name, tagline: t.tagline, icon: t.icon, group: t.group, tool: t });
+
+  const sections = $derived.by<Section[]>(() => {
+    if (!index) return [];
+    const q = query.trim();
+    const byId = new Map(index.tools.map((t) => [t.id, t]));
+    if (!q && !group) {
+      return [
+        { id: "popular", title: "Popular", items: index.popular.map((id) => byId.get(id)).filter((t): t is SearchTool => !!t).map(asItem) },
+        { id: "pages", title: "Go to", items: PAGES },
+      ];
+    }
+    const hits = search(index.tools, q, group);
+    if (group) {
+      const name = index.groups.find((g) => g.id === group)?.name ?? "";
+      return hits.length ? [{ id: group, title: q ? `${name} matches` : name, items: hits.map((h) => asItem(h.tool)) }] : [];
+    }
+    // Group by category, best-matching category first.
+    const groups = new Map<string, { title: string; best: number; items: Item[] }>();
+    for (const h of hits) {
+      const g = groups.get(h.tool.group) ?? { title: h.tool.groupName, best: h.score, items: [] };
+      g.items.push(asItem(h.tool));
+      groups.set(h.tool.group, g);
+    }
+    const out: Section[] = [...groups.entries()].sort((a, b) => a[1].best - b[1].best).map(([id, g]) => ({ id, title: g.title, items: g.items }));
+    const lower = q.toLowerCase();
+    const pages = PAGES.filter((p) => `${p.name} ${p.tagline}`.toLowerCase().includes(lower));
+    if (pages.length) out.push({ id: "pages", title: "Pages", items: pages });
+    return out;
+  });
+  const flat = $derived(sections.flatMap((s) => s.items));
+  const current = $derived(flat[active]);
+  const total = $derived(index?.tools.length ?? 0);
+  const offsets = $derived.by(() => {
+    let n = 0;
+    return sections.map((s) => {
+      const at = n;
+      n += s.items.length;
+      return at;
+    });
   });
 
   $effect(() => {
     void query;
+    void group;
     active = 0;
+    list?.scrollTo({ top: 0 });
   });
 
   async function show() {
     if (open) return;
+    document.dispatchEvent(new CustomEvent("paperlab:palette-open"));
     open = true;
     query = "";
+    group = null;
     dialog.showModal();
+    void load();
     await tick();
     input?.focus();
   }
   function hide() {
-    open = false;
     if (dialog.open) dialog.close();
+    open = false;
   }
-  function go(t: PaletteTool | undefined) {
-    if (!t) return;
-    location.href = href(t);
+  function go(item: Item | undefined) {
+    if (item) location.href = item.href;
+  }
+  function move(by: number) {
+    if (!flat.length) return;
+    active = (active + by + flat.length) % flat.length;
+    document.getElementById(`palette-${active}`)?.scrollIntoView({ block: "nearest" });
+  }
+  function pick(id: GroupId | null) {
+    group = group === id ? null : id;
+    input?.focus();
   }
 
   onMount(() => {
@@ -81,34 +165,46 @@
         else show();
       }
     };
+    // Warm the index when someone heads for search, or once the page is idle.
+    const warm = (e: Event) => {
+      if ((e.target as HTMLElement).closest?.("[data-palette]")) void load();
+    };
+    const idle = window.requestIdleCallback ?? ((cb: () => void) => window.setTimeout(cb, 2500));
+    idle(() => void load());
     document.addEventListener("click", click);
     document.addEventListener("keydown", key);
+    document.addEventListener("pointerover", warm, { passive: true });
+    document.addEventListener("focusin", warm);
     return () => {
       document.removeEventListener("click", click);
       document.removeEventListener("keydown", key);
+      document.removeEventListener("pointerover", warm);
+      document.removeEventListener("focusin", warm);
     };
   });
 
   function onkey(e: KeyboardEvent) {
     if (e.key === "ArrowDown") {
       e.preventDefault();
-      active = (active + 1) % Math.max(1, results.length);
-      document.getElementById(`palette-${active}`)?.scrollIntoView({ block: "nearest" });
+      move(1);
     } else if (e.key === "ArrowUp") {
       e.preventDefault();
-      active = (active - 1 + results.length) % Math.max(1, results.length);
-      document.getElementById(`palette-${active}`)?.scrollIntoView({ block: "nearest" });
+      move(-1);
     } else if (e.key === "Enter") {
       e.preventDefault();
-      go(results[active]);
+      go(current);
+    } else if (e.key === "Backspace" && !query && group) {
+      group = null;
     }
   }
 </script>
 
+{#snippet marked(text: string)}{#each highlight(text, query) as s}{#if s.match}<mark>{s.text}</mark>{:else}{s.text}{/if}{/each}{/snippet}
+
 <dialog
   bind:this={dialog}
   class="palette"
-  aria-label="Search tools"
+  aria-label="Search PaperLab"
   onclose={() => (open = false)}
   onclick={(e) => {
     if (e.target === dialog) hide();
@@ -117,81 +213,195 @@
   <div class="palette__box">
     <div class="palette__search">
       <Icon name="search" size={20} />
+      {#if group && index}
+        <button class="palette__scope" type="button" data-group={group} onclick={() => pick(null)} aria-label="Remove the {index.groups.find((g) => g.id === group)?.name} filter">
+          <span class="palette__dot" aria-hidden="true"></span>{index.groups.find((g) => g.id === group)?.name}<Icon name="close" size={14} />
+        </button>
+      {/if}
       <input
         bind:this={input}
         bind:value={query}
         class="palette__input"
         type="search"
-        placeholder="What do you need to do?"
+        placeholder="Search {total || 41} tools, or describe the job"
         aria-label="Search tools"
         aria-controls="palette-list"
-        aria-activedescendant={results.length ? `palette-${active}` : undefined}
+        aria-activedescendant={flat.length ? `palette-${active}` : undefined}
+        aria-autocomplete="list"
         role="combobox"
         aria-expanded="true"
         autocomplete="off"
         spellcheck="false"
         onkeydown={onkey}
       />
-      <button class="btn btn--quiet btn--sm" type="button" onclick={hide}>Close</button>
+      <button class="palette__esc" type="button" onclick={hide} aria-label="Close search"><kbd class="kbd">Esc</kbd></button>
     </div>
-    <p class="palette__hint">{query.trim() ? `${results.length} match${results.length === 1 ? "" : "es"}` : "Popular tools"}</p>
-    <ul class="palette__list list-plain" id="palette-list" role="listbox" aria-label="Tools">
-      {#each results as t, i (t.id)}
-        <li id="palette-{i}" role="option" aria-selected={i === active}>
-          <a class="palette__item" class:is-active={i === active} href={href(t)} data-group={t.group} onmouseenter={() => (active = i)}>
-            <span class="palette__icon"><Icon name={t.icon} size={20} /></span>
-            <span class="palette__text">
-              <span class="palette__name">{t.name}</span>
-              <span class="palette__tagline">{t.tagline}</span>
-            </span>
-            <span class="palette__group">{t.runtime === "ai" ? "AI · " : ""}{t.groupName}</span>
-          </a>
-        </li>
-      {:else}
-        <li class="palette__empty">No tool matches “{query}”. Try a file type, like “word” or “jpg”.</li>
-      {/each}
-    </ul>
-    <p class="palette__keys"><kbd class="kbd">↑</kbd><kbd class="kbd">↓</kbd> to move, <kbd class="kbd">Enter</kbd> to open, <kbd class="kbd">Esc</kbd> to close</p>
+
+    <div class="palette__body">
+      <div class="palette__rail" role="group" aria-label="Filter by category">
+        <button class="palette__filter" type="button" aria-pressed={group === null} onclick={() => pick(null)}>
+          <Icon name="tools" size={16} />
+          <span>All tools</span>
+          <span class="palette__count">{total || ""}</span>
+        </button>
+        {#each index?.groups ?? [] as g (g.id)}
+          <button class="palette__filter" type="button" data-group={g.id} aria-pressed={group === g.id} onclick={() => pick(g.id)}>
+            <span class="palette__dot" aria-hidden="true"></span>
+            <span>{g.name}</span>
+            <span class="palette__count">{g.count}</span>
+          </button>
+        {/each}
+      </div>
+
+      <div class="palette__results" bind:this={list}>
+        {#if !index}
+          <p class="palette__empty" role="status">
+            {#if failed}Search couldn't load. Check your connection and try again.{:else}Loading tools…{/if}
+          </p>
+        {:else if !flat.length}
+          <p class="palette__empty" role="status">No tool matches “{query}”{group ? " in this category" : ""}. Try a file type, like “word” or “jpg”, or what you want to do, like “smaller” or “sign”.</p>
+        {:else}
+          <div id="palette-list" role="listbox" aria-label="Results">
+            {#each sections as s, si (s.id)}
+              <div class="palette__section" role="group" aria-labelledby="palette-h-{s.id}">
+                <p class="palette__heading" id="palette-h-{s.id}">{s.title}</p>
+                {#each s.items as item, j (item.key)}
+                  {@const i = offsets[si]! + j}
+                  <a
+                    id="palette-{i}"
+                    role="option"
+                    aria-selected={i === active}
+                    tabindex="-1"
+                    class="palette__item"
+                    href={item.href}
+                    data-group={item.group}
+                    onpointermove={() => (active = i)}
+                  >
+                    <span class="palette__icon"><Icon name={item.icon} size={18} /></span>
+                    <span class="palette__text">
+                      <span class="palette__name">{@render marked(item.name)}</span>
+                      <span class="palette__tagline">{item.tagline}</span>
+                    </span>
+                    {#if item.tool && item.tool.runtime !== "device"}
+                      <span class="palette__badge">{item.tool.runtime === "ai" ? "AI" : "Web"}</span>
+                    {/if}
+                    <Icon name="arrow" size={16} class="palette__go" />
+                  </a>
+                {/each}
+              </div>
+            {/each}
+          </div>
+        {/if}
+      </div>
+
+      <aside class="palette__preview" aria-label="Selected result">
+        {#if current}
+          {#key current.key}
+            <div class="preview" data-group={current.group}>
+              <span class="preview__icon"><Icon name={current.icon} size={26} /></span>
+              <h2 class="preview__name">{current.name}</h2>
+              {#if current.tool}
+                <p class="preview__meta">
+                  <span class="palette__dot" aria-hidden="true"></span>{current.tool.groupName}
+                  <span aria-hidden="true">·</span>
+                  <span class:preview__remote={current.tool.runtime !== "device"}>{RUNTIME[current.tool.runtime]}</span>
+                </p>
+                <p class="preview__text">{current.tool.description}</p>
+                <dl class="preview__facts">
+                  <div><dt>Takes</dt><dd>{current.tool.files === 0 ? "A web address" : current.tool.input}{current.tool.files > 1 ? `, up to ${current.tool.files} files` : ""}</dd></div>
+                  <div><dt>Gives</dt><dd>{current.tool.outputs.join(", ")}</dd></div>
+                </dl>
+              {:else}
+                <p class="preview__text">{current.page}</p>
+              {/if}
+              <a class="btn btn--primary btn--sm preview__open" href={current.href} tabindex="-1">
+                Open {current.tool ? "tool" : "page"} <kbd class="kbd kbd--on-accent">Enter</kbd>
+              </a>
+            </div>
+          {/key}
+        {/if}
+      </aside>
+    </div>
+
+    <div class="palette__foot">
+      <span class="palette__keys"><kbd class="kbd">↑</kbd><kbd class="kbd">↓</kbd> move <kbd class="kbd">Enter</kbd> open <kbd class="kbd">Esc</kbd> close</span>
+      <span class="palette__status" role="status">{index ? (query.trim() || group ? `${flat.length} result${flat.length === 1 ? "" : "s"}` : "") : ""}</span>
+    </div>
   </div>
 </dialog>
 
 <style>
+  /* ---- Frame and motion ------------------------------------------------- */
   .palette {
-    width: min(40rem, calc(100vw - 2 * var(--space-3)));
-    max-height: min(36rem, calc(100dvh - 2 * var(--space-6)));
-    margin: max(var(--space-6), 10vh) auto auto;
+    width: min(var(--shell), calc(100vw - 2 * var(--gutter)));
+    max-width: none;
+    max-height: min(42rem, calc(100dvh - 2 * var(--topbar-gap) - var(--space-6)));
+    margin: var(--topbar-gap) auto auto;
     padding: 0;
-    border: 0;
-    border-radius: var(--radius-lg);
+    border: var(--border-thin) solid var(--color-border-subtle);
+    border-radius: var(--radius-xl);
     background: var(--color-surface);
     color: var(--color-text);
     box-shadow: var(--shadow-float);
     overflow: hidden;
+    opacity: 1;
+    transform: none;
+    transition:
+      opacity var(--duration-fast) var(--ease-out),
+      transform var(--duration-fast) var(--ease-out),
+      overlay var(--duration-fast) allow-discrete,
+      display var(--duration-fast) allow-discrete;
+  }
+  .palette:not([open]) {
+    opacity: 0;
+    transform: translateY(-6px) scale(0.99);
+    pointer-events: none;
+  }
+  @starting-style {
+    .palette[open] {
+      opacity: 0;
+      transform: translateY(-6px) scale(0.99);
+    }
   }
   .palette::backdrop {
-    background: color-mix(in srgb, var(--color-chrome) 55%, transparent);
-    backdrop-filter: blur(3px);
+    background: color-mix(in srgb, var(--color-chrome) 40%, transparent);
+    backdrop-filter: blur(4px);
+    opacity: 1;
+    transition:
+      opacity var(--duration-base) var(--ease-out),
+      overlay var(--duration-base) allow-discrete,
+      display var(--duration-base) allow-discrete;
   }
-  .palette[open] {
-    animation: palette-in var(--duration-base) var(--ease-out);
+  .palette:not([open])::backdrop {
+    opacity: 0;
+    pointer-events: none;
   }
+  @starting-style {
+    .palette[open]::backdrop {
+      opacity: 0;
+    }
+  }
+
   .palette__box {
     display: grid;
-    grid-template-rows: auto auto minmax(0, 1fr) auto;
+    grid-template-rows: auto minmax(0, 1fr) auto;
     max-height: inherit;
   }
+
+  /* ---- Search row --------------------------------------------------------- */
   .palette__search {
     display: flex;
     align-items: center;
-    gap: var(--space-3);
-    padding: var(--space-2) var(--space-3) var(--space-2) var(--space-5);
+    gap: var(--space-2);
+    min-height: var(--topbar-bar);
+    padding: 0 var(--space-2) 0 var(--space-4);
     border-bottom: var(--border-thin) solid var(--color-divider);
     color: var(--color-text-muted);
   }
   .palette__input {
     flex: 1;
     min-width: 0;
-    min-height: var(--size-control-lg);
+    min-height: var(--size-control-md);
     border: 0;
     background: transparent;
     font-size: var(--text-lg);
@@ -203,36 +413,142 @@
   .palette__input::-webkit-search-cancel-button {
     display: none;
   }
-  .palette__hint {
-    padding: var(--space-3) var(--space-5) var(--space-1);
-    font-size: var(--text-xs);
+  .palette__scope {
+    display: inline-flex;
+    align-items: center;
+    gap: var(--space-1-5);
+    min-height: var(--size-control-sm);
+    padding: 0 var(--space-2);
+    border: var(--border-thin) solid var(--color-border-subtle);
+    border-radius: var(--radius-pill);
+    background: color-mix(in srgb, var(--_fill) 10%, var(--color-surface));
+    color: var(--_ink);
+    font-size: var(--text-sm);
     font-weight: var(--weight-semibold);
+    animation: pop-in var(--duration-fast) var(--ease-out);
+  }
+  .palette__esc {
+    display: grid;
+    place-items: center;
+    min-width: var(--size-control-sm);
+    min-height: var(--size-control-sm);
+    border: 0;
+    border-radius: var(--radius-md);
+    background: transparent;
+    transition: background-color var(--duration-fast) var(--ease-out);
+  }
+  .palette__esc:hover {
+    background: var(--color-sunken-strong);
+  }
+
+  /* ---- Body: rail, results, preview -------------------------------------- */
+  .palette__body {
+    display: grid;
+    grid-template-columns: 13rem minmax(0, 1fr) 19rem;
+    min-height: 0;
+  }
+  .palette__rail {
+    display: grid;
+    align-content: start;
+    gap: var(--space-0-5);
+    padding: var(--space-3);
+    border-right: var(--border-thin) solid var(--color-divider);
+    background: var(--color-sunken);
+    overflow-y: auto;
+  }
+  .palette__filter {
+    display: grid;
+    grid-template-columns: auto minmax(0, 1fr) auto;
+    align-items: center;
+    gap: var(--space-2-5);
+    width: 100%;
+    min-height: var(--size-control-sm);
+    padding: 0 var(--space-2-5);
+    border: 0;
+    border-radius: var(--radius-md);
+    background: transparent;
+    color: var(--color-text-soft);
+    font-size: var(--text-sm);
+    font-weight: var(--weight-medium);
+    text-align: left;
+    transition:
+      background-color var(--duration-fast) var(--ease-out),
+      box-shadow var(--duration-fast) var(--ease-out),
+      color var(--duration-fast) var(--ease-out);
+  }
+  .palette__filter:hover {
+    background: var(--color-sunken-strong);
+    color: var(--color-text);
+  }
+  .palette__filter[aria-pressed="true"] {
+    background: var(--color-surface);
+    box-shadow: var(--shadow-sheet);
+    color: var(--color-text);
+    font-weight: var(--weight-semibold);
+  }
+  .palette__filter :global(.icon) {
     color: var(--color-text-muted);
   }
-  .palette__list {
-    overflow: auto;
-    padding: var(--space-1) var(--space-2) var(--space-2);
+  .palette__dot {
+    width: 0.625rem;
+    height: 0.625rem;
+    flex: none;
+    border-radius: 3px; /* token-exempt: matches the tools panel dots */
+    background: var(--_fill, var(--color-text-muted));
+  }
+  .palette__count {
+    font-size: var(--text-2xs);
+    font-variant-numeric: tabular-nums;
+    color: var(--color-text-muted);
+  }
+
+  .palette__results {
+    min-height: 0;
+    overflow-y: auto;
+    overscroll-behavior: contain;
+    padding: var(--space-1) var(--space-2) var(--space-3);
+    scroll-padding-block: var(--space-8) var(--space-2);
+  }
+  .palette__section + .palette__section {
+    margin-top: var(--space-2);
+  }
+  .palette__heading {
+    position: sticky;
+    top: 0;
+    z-index: var(--layer-raised);
+    padding: var(--space-2-5) var(--space-3) var(--space-1);
+    background: var(--color-surface);
+    font-size: var(--text-2xs);
+    font-weight: var(--weight-semibold);
+    color: var(--color-text-muted);
   }
   .palette__item {
     display: flex;
     align-items: center;
     gap: var(--space-3);
     padding: var(--space-2) var(--space-3);
-    border-radius: var(--radius-sm);
+    border-radius: var(--radius-md);
     color: inherit;
     text-decoration: none;
+    animation: row-in var(--duration-base) var(--ease-out) backwards;
+    transition: background-color var(--duration-instant) var(--ease-out);
   }
-  .palette__item.is-active {
-    background: var(--color-brass-tint);
+  .palette__item[aria-selected="true"] {
+    background: var(--color-sunken-strong);
   }
   .palette__icon {
     display: grid;
     place-items: center;
+    flex: none;
     width: 2.25rem;
     height: 2.25rem;
-    border-radius: var(--radius-sm);
+    border-radius: var(--radius-md);
     color: var(--_ink, var(--color-text-soft));
-    background: color-mix(in srgb, var(--_fill, var(--color-text)) 12%, transparent);
+    background: color-mix(in srgb, var(--_fill, var(--color-text)) 11%, transparent);
+    transition: transform var(--duration-fast) var(--ease-spring);
+  }
+  .palette__item[aria-selected="true"] .palette__icon {
+    transform: scale(1.06);
   }
   .palette__text {
     display: grid;
@@ -240,53 +556,200 @@
     min-width: 0;
   }
   .palette__name {
+    font-size: var(--text-sm);
     font-weight: var(--weight-semibold);
   }
-  .palette__tagline {
-    font-size: var(--text-sm);
-    color: var(--color-text-muted);
-    overflow: hidden;
-    text-overflow: ellipsis;
-    white-space: nowrap;
+  .palette__name :global(mark) {
+    border-radius: 2px; /* token-exempt: tight highlight */
+    background: var(--color-accent-tint);
+    color: var(--color-accent-text);
   }
-  .palette__group {
+  .palette__tagline {
+    overflow: hidden;
     font-size: var(--text-xs);
     color: var(--color-text-muted);
     white-space: nowrap;
+    text-overflow: ellipsis;
+  }
+  .palette__badge {
+    padding: 0 var(--space-1-5);
+    border: var(--border-thin) solid var(--color-divider);
+    border-radius: var(--radius-pill);
+    font-size: var(--text-2xs);
+    font-weight: var(--weight-semibold);
+    color: var(--color-text-muted);
+  }
+  .palette__item :global(.palette__go) {
+    color: var(--color-text-muted);
+    opacity: 0;
+    transform: translateX(-4px);
+    transition:
+      opacity var(--duration-fast) var(--ease-out),
+      transform var(--duration-fast) var(--ease-out);
+  }
+  .palette__item[aria-selected="true"] :global(.palette__go) {
+    opacity: 1;
+    transform: none;
   }
   .palette__empty {
-    padding: var(--space-6) var(--space-3);
+    padding: var(--space-10) var(--space-6);
     color: var(--color-text-muted);
     text-align: center;
+    text-wrap: balance;
   }
-  .palette__keys {
+
+  .palette__preview {
+    min-height: 0;
+    overflow-y: auto;
+    padding: var(--space-5);
+    border-left: var(--border-thin) solid var(--color-divider);
+  }
+  .preview {
+    display: grid;
+    gap: var(--space-3);
+    animation: preview-in var(--duration-base) var(--ease-out);
+  }
+  .preview__icon {
+    display: grid;
+    place-items: center;
+    width: 3.25rem;
+    height: 3.25rem;
+    border-radius: var(--radius-lg);
+    color: var(--_ink, var(--color-text-soft));
+    background: color-mix(in srgb, var(--_fill, var(--color-text)) 12%, transparent);
+  }
+  .preview__name {
+    font-size: var(--text-xl);
+    font-weight: var(--weight-bold);
+    letter-spacing: var(--tracking-tight);
+  }
+  .preview__meta {
     display: flex;
     flex-wrap: wrap;
     align-items: center;
-    gap: var(--space-1);
-    padding: var(--space-3) var(--space-5);
+    gap: var(--space-1-5);
+    margin-top: calc(-1 * var(--space-2));
+    font-size: var(--text-xs);
+    color: var(--color-text-muted);
+  }
+  .preview__remote {
+    color: var(--color-warning);
+  }
+  .preview__text {
+    font-size: var(--text-sm);
+    line-height: var(--leading-normal);
+    color: var(--color-text-soft);
+  }
+  .preview__facts {
+    display: grid;
+    gap: var(--space-2);
+    padding: var(--space-3);
+    border-radius: var(--radius-md);
+    background: var(--color-sunken);
+    font-size: var(--text-xs);
+  }
+  .preview__facts div {
+    display: grid;
+    grid-template-columns: 3.5rem minmax(0, 1fr);
+    gap: var(--space-2);
+  }
+  .preview__facts dt {
+    color: var(--color-text-muted);
+  }
+  .preview__open {
+    justify-self: start;
+  }
+  .preview__open :global(.kbd--on-accent) {
+    border-color: color-mix(in srgb, var(--color-on-accent) 35%, transparent);
+    background: transparent;
+    color: inherit;
+  }
+
+  .palette__foot {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: var(--space-3);
+    padding: var(--space-2-5) var(--space-4);
     border-top: var(--border-thin) solid var(--color-divider);
     font-size: var(--text-xs);
     color: var(--color-text-muted);
   }
-  @media (max-width: 40rem) {
-    .palette {
-      width: 100vw;
-      max-width: 100vw;
-      height: 100dvh;
-      max-height: 100dvh;
-      margin: 0;
-      border-radius: 0;
+  .palette__keys {
+    display: inline-flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: var(--space-1);
+  }
+
+  /* ---- Smaller screens --------------------------------------------------- */
+  @media (max-width: 63.99rem) {
+    .palette__body {
+      grid-template-columns: 12rem minmax(0, 1fr);
     }
-    .palette__keys,
-    .palette__group {
+    .palette__preview {
       display: none;
     }
   }
-  @keyframes palette-in {
+  @media (max-width: 39.99rem) {
+    .palette {
+      width: 100vw;
+      height: 100dvh;
+      max-height: 100dvh;
+      margin: 0;
+      border: 0;
+      border-radius: 0;
+    }
+    .palette__box {
+      grid-template-rows: auto minmax(0, 1fr);
+      height: 100%;
+    }
+    .palette__body {
+      grid-template-columns: minmax(0, 1fr);
+      grid-template-rows: auto minmax(0, 1fr);
+    }
+    .palette__rail {
+      display: flex;
+      gap: var(--space-1-5);
+      padding: var(--space-2) var(--space-3);
+      overflow-x: auto;
+      border-right: 0;
+      border-bottom: var(--border-thin) solid var(--color-divider);
+      scrollbar-width: none;
+    }
+    .palette__filter {
+      display: inline-flex;
+      width: auto;
+      flex: none;
+      border: var(--border-thin) solid var(--color-border-subtle);
+      border-radius: var(--radius-pill);
+      background: var(--color-surface);
+    }
+    .palette__filter[aria-pressed="true"] {
+      border-color: var(--color-text);
+    }
+    .palette__item :global(.palette__go),
+    .palette__foot {
+      display: none;
+    }
+  }
+
+  @keyframes row-in {
     from {
       opacity: 0;
-      transform: translateY(-8px) scale(0.98);
+      transform: translateY(3px);
+    }
+  }
+  @keyframes preview-in {
+    from {
+      opacity: 0;
+      transform: translateX(6px);
+    }
+  }
+  @keyframes pop-in {
+    from {
+      opacity: 0;
+      transform: scale(0.9);
     }
   }
 </style>

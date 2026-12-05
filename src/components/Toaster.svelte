@@ -1,11 +1,17 @@
 <script lang="ts">
   import { dismiss, toasts } from "~/lib/toast.svelte";
   import Icon from "./Icon.svelte";
+  import { flip } from "svelte/animate";
+  import { fly } from "svelte/transition";
+  import { prefersReducedMotion } from "svelte/motion";
+  // Svelte transitions ignore the CSS duration tokens, so honour reduced
+  // motion here directly.
+  const ms = (n: number) => (prefersReducedMotion.current ? 0 : n);
 </script>
 
 <div class="toaster" role="status" aria-live="polite">
   {#each toasts as t (t.id)}
-    <div class="toast" data-tone={t.tone}>
+    <div class="toast" data-tone={t.tone} animate:flip={{ duration: ms(200) }} out:fly={{ y: -6, duration: ms(160), opacity: 0 }}>
       <span>{t.message}</span>
       <button class="btn btn--quiet btn--icon btn--sm" type="button" aria-label="Dismiss" onclick={() => dismiss(t.id)}><Icon name="close" size={16} /></button>
     </div>

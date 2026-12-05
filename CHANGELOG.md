@@ -14,12 +14,22 @@ names a state of the live site rather than a package you install.
   each, plus quick links to the Studio, Ask a PDF and popular tools.
 - On phones and tablets, the menu is a floating panel with collapsible
   tool categories.
+- Search opens as a panel over the header, like the Tools menu: filter by
+  category, results grouped by category with matches highlighted, and a
+  preview of the selected tool showing what it takes and what it gives.
+  Matching is smarter and forgives missing letters.
+- Smoother interactions throughout: buttons, cards, switches, menus,
+  dialogs, toasts, the file list and the Studio toolbar all respond with
+  short animations, and pages cross-fade as you move between them. All of
+  it turns off if your system asks for reduced motion.
+- Pages are about 19 KB lighter: the search list now loads on first use.
 
 ### Fixed
 
 - The phone and tablet menu collapsed to a thin strip and showed the page
   behind it.
 - The desktop Tools menu left large empty gaps and ran off shorter screens.
+- Opening search with the keyboard now closes an open Tools menu.
 
 ## [2.2.0] - 2026-12-05
 

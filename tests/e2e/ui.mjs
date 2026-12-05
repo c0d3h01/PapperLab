@@ -10,6 +10,7 @@ import { chromium, devices } from "playwright";
 
 const root = dirname(dirname(dirname(fileURLToPath(import.meta.url))));
 const pdf = join(root, "testdata", "sample.pdf");
+const REDUCED = process.env.REDUCED_MOTION === "1";
 const DEVICES = {
   phone: { ...devices["iPhone 13"] },
   tablet: { viewport: { width: 820, height: 1180 }, hasTouch: true },
@@ -114,7 +115,7 @@ async function checkHeader(page, base, device, check) {
       check(`${device} ${w}x${h} every tools panel link is clickable`, covered.length === 0, covered.slice(0, 3).join("; "));
       // Hover-open followed by a click must not snap it shut.
       await page.mouse.move(0, h - 5);
-      await page.waitForSelector("#tools-panel:not([data-open])", { timeout: 1500 });
+      await page.waitForSelector("#tools-panel:not([data-open])", { state: "attached", timeout: 1500 });
       await page.hover("[data-tools-trigger]");
       await page.waitForSelector("#tools-panel[data-open]");
       await page.click("[data-tools-trigger]");
@@ -144,6 +145,7 @@ async function checkHeader(page, base, device, check) {
     });
     check(`${device} menu sheet opens full size on screen`, box.h > 300 && box.bottom <= box.vh, JSON.stringify(box));
     await page.locator('#mobile-menu details[data-group="convert"] summary').click();
+    await page.waitForTimeout(350); // the category opens with a short animation
     const covered = await page.evaluate(coveredIn, "#mobile-menu");
     check(`${device} every visible menu sheet link is clickable`, covered.length === 0, covered.slice(0, 3).join("; "));
     await page.keyboard.press("Escape");
@@ -155,6 +157,39 @@ async function checkHeader(page, base, device, check) {
     const vp = page.viewportSize();
     await page.mouse.click(vp.width / 2, vp.height - 4);
     check(`${device} tapping outside closes the menu sheet`, await page.locator("#mobile-menu[data-open]").count() === 0);
+  }
+}
+
+/** The search panel: grouped results, category filter, keyboard, and a clean close. */
+async function checkSearch(page, base, device, check) {
+  await page.goto(`${base}/`, { waitUntil: "networkidle" });
+  await page.keyboard.press("/");
+  await page.waitForSelector("dialog.palette[open] .palette__item", { timeout: 5000 });
+  await page.keyboard.type("word");
+  await page.waitForTimeout(150);
+  const words = await page.$$eval(".palette__item .palette__name", (els) => els.map((e) => e.textContent.trim()));
+  check(`${device} search finds tools by name`, words.includes("PDF to Word") && words.includes("Word to PDF") && !words.includes("Protect PDF"), words.slice(0, 6).join(", "));
+  await page.locator('.palette__filter[data-group="security"]').click();
+  await page.locator(".palette__input").fill("");
+  await page.waitForTimeout(150);
+  const groups = await page.$$eval(".palette__item", (els) => [...new Set(els.map((e) => e.dataset.group))]);
+  check(`${device} search filters by category`, groups.length === 1 && groups[0] === "security", groups.join(","));
+  if (await page.locator(".palette__preview").isVisible()) {
+    const same = await page.evaluate(() => document.querySelector(".preview__name")?.textContent === document.querySelector('.palette__item[aria-selected="true"] .palette__name')?.textContent);
+    check(`${device} search preview follows the selection`, same);
+  }
+  await page.keyboard.press("ArrowDown");
+  const target = await page.$eval('.palette__item[aria-selected="true"]', (e) => e.getAttribute("href"));
+  await Promise.all([page.waitForURL((u) => u.pathname === target, { timeout: 5000 }), page.keyboard.press("Enter")]);
+  check(`${device} Enter opens the selected result`, new URL(page.url()).pathname === target, target);
+
+  if (await page.locator("[data-tools-trigger]").isVisible()) {
+    await page.click("[data-tools-trigger]");
+    await page.keyboard.press("/");
+    await page.waitForSelector("dialog.palette[open]");
+    const closed = await page.locator("#tools-panel[data-open]").count();
+    check(`${device} opening search closes the tools panel`, closed === 0);
+    await page.keyboard.press("Escape");
   }
 }
 
@@ -180,7 +215,7 @@ async function main() {
   };
   try {
     for (const [device, options] of Object.entries(DEVICES)) {
-      const context = await browser.newContext(options);
+      const context = await browser.newContext({ ...options, reducedMotion: REDUCED ? "reduce" : "no-preference" });
       const page = await context.newPage();
       const errors = [];
       page.on("pageerror", (e) => errors.push(e.message));
@@ -196,6 +231,7 @@ async function main() {
       }
 
       await checkHeader(page, base, device, check);
+      await checkSearch(page, base, device, check);
 
       // The search palette closes cleanly and leaves the page usable.
       await page.goto(`${base}/tools/`, { waitUntil: "networkidle" });
@@ -270,6 +306,7 @@ async function main() {
     await browser.close();
     stop();
   }
+  if (REDUCED) console.log("(run with reduced motion)");
   console.log(failures.length ? `\n${failures.length} UI check(s) failed` : "\nAll UI checks passed");
   process.exit(failures.length ? 1 : 0);
 }

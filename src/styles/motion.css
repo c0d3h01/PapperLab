@@ -1,0 +1,208 @@
+/* ==========================================================================
+   Interaction motion.
+
+   Motion here answers something the person did: a press, a hover, a
+   choice, a page changing. Rules:
+   - animate only opacity and transform (and colours), never `all`;
+   - transforms go on leaf elements only (buttons, cards, icon tiles),
+     never on an ancestor of a position: fixed element, which would trap it;
+   - durations come from tokens, which drop to 0 for reduced motion.
+   ========================================================================== */
+
+@layer components {
+  /* ---- Buttons ------------------------------------------------------------ */
+  .btn {
+    transition:
+      transform var(--duration-fast) var(--ease-out),
+      background-color var(--duration-fast) var(--ease-out),
+      border-color var(--duration-fast) var(--ease-out),
+      box-shadow var(--duration-fast) var(--ease-out),
+      color var(--duration-fast) var(--ease-out);
+  }
+  .btn:active:not(:disabled, [aria-disabled="true"]) {
+    transform: scale(0.97);
+    transition-duration: var(--duration-instant);
+  }
+  .btn--primary:hover:not(:disabled, [aria-disabled="true"]) {
+    box-shadow: var(--shadow-hover);
+  }
+  .btn .icon {
+    transition: transform var(--duration-fast) var(--ease-out);
+  }
+  /* Arrows lean the way they point. */
+  .btn:hover .icon[data-icon="arrow"],
+  .mega__all:hover .icon {
+    transform: translateX(2px);
+  }
+
+  /* ---- Links -------------------------------------------------------------- */
+  .prose a,
+  .breadcrumb a,
+  .site-footer a {
+    text-decoration-color: color-mix(in srgb, currentColor 35%, transparent);
+    transition:
+      color var(--duration-fast) var(--ease-out),
+      text-decoration-color var(--duration-fast) var(--ease-out);
+  }
+  .prose a:hover,
+  .breadcrumb a:hover,
+  .site-footer a:hover {
+    text-decoration-color: currentColor;
+  }
+
+  /* ---- Focus: the ring settles in rather than snapping ------------------- */
+  :is(a, button, input, select, textarea, summary):focus-visible {
+    animation: focus-in var(--duration-fast) var(--ease-out);
+  }
+  @keyframes focus-in {
+    from {
+      outline-offset: 6px;
+      outline-color: transparent;
+    }
+  }
+
+  /* ---- Fields ------------------------------------------------------------- */
+  .input,
+  .select,
+  .textarea {
+    transition:
+      border-color var(--duration-fast) var(--ease-out),
+      box-shadow var(--duration-fast) var(--ease-out),
+      background-color var(--duration-fast) var(--ease-out);
+  }
+  .input:hover:not(:focus, :disabled),
+  .select:hover:not(:focus, :disabled),
+  .textarea:hover:not(:focus, :disabled) {
+    border-color: var(--color-border);
+  }
+
+  /* ---- Switch: the knob squashes as you press ---------------------------- */
+  .switch__input:active::after {
+    transition-duration: var(--duration-fast);
+    scale: 1.12 0.92;
+  }
+  .switch__input::after {
+    transition:
+      transform var(--duration-base) var(--ease-spring),
+      scale var(--duration-fast) var(--ease-out);
+  }
+
+  /* ---- Segmented controls: the chosen option settles in ------------------ */
+  .segmented__option input:checked + span {
+    animation: settle var(--duration-base) var(--ease-spring);
+  }
+  @keyframes settle {
+    from {
+      transform: scale(0.94);
+      opacity: 0.6;
+    }
+  }
+
+  /* ---- Tool cards --------------------------------------------------------- */
+  .tool-card {
+    transition:
+      border-color var(--duration-fast) var(--ease-out),
+      box-shadow var(--duration-base) var(--ease-out),
+      transform var(--duration-base) var(--ease-emphasized);
+  }
+  .tool-card__icon {
+    transition: transform var(--duration-base) var(--ease-spring);
+  }
+  @media (hover: hover) {
+    .tool-card:hover {
+      transform: translateY(-2px);
+    }
+    .tool-card:hover .tool-card__icon {
+      transform: scale(1.08);
+    }
+  }
+  .tool-card:active {
+    transform: scale(0.99);
+    transition-duration: var(--duration-instant);
+  }
+
+  /* ---- Tools panel -------------------------------------------------------- */
+  .mega__panel[data-active] {
+    animation: panel-in var(--duration-base) var(--ease-out);
+  }
+  @keyframes panel-in {
+    from {
+      opacity: 0;
+      transform: translateY(4px);
+    }
+  }
+  .mega-tool__icon,
+  .mega-feature__icon {
+    transition:
+      background-color var(--duration-fast) var(--ease-out),
+      transform var(--duration-base) var(--ease-spring);
+  }
+  .mega-tool:hover .mega-tool__icon {
+    transform: scale(1.08);
+  }
+  .mega-tool:active,
+  .rail-tab:active,
+  .navsheet__primary a:active,
+  .navsheet-group__tools a:active {
+    transform: scale(0.98);
+  }
+  .mega-tool,
+  .rail-tab,
+  .navsheet__primary a,
+  .navsheet-group__tools a {
+    transition:
+      background-color var(--duration-fast) var(--ease-out),
+      box-shadow var(--duration-fast) var(--ease-out),
+      transform var(--duration-fast) var(--ease-out);
+  }
+  .rail-tab__count {
+    transition: background-color var(--duration-fast) var(--ease-out), color var(--duration-fast) var(--ease-out);
+  }
+
+  /* ---- Phone menu: categories open smoothly where supported ------------- */
+  .navsheet-group {
+    interpolate-size: allow-keywords;
+  }
+  .navsheet-group::details-content {
+    block-size: 0;
+    overflow: clip;
+    transition:
+      block-size var(--duration-base) var(--ease-emphasized),
+      content-visibility var(--duration-base) allow-discrete;
+  }
+  .navsheet-group[open]::details-content {
+    block-size: auto;
+  }
+
+  /* ---- Notices and results arriving -------------------------------------- */
+  .notice {
+    animation: rise-in var(--duration-base) var(--ease-out);
+  }
+  @keyframes rise-in {
+    from {
+      opacity: 0;
+      transform: translateY(4px);
+    }
+  }
+}
+
+/* ---- Moving between pages ------------------------------------------------
+   A short cross-fade between pages in browsers that support cross-document
+   view transitions. The floating bar keeps its own name so it holds still
+   while the page under it changes. Off for reduced motion. */
+@media (prefers-reduced-motion: no-preference) {
+  @view-transition {
+    navigation: auto;
+  }
+  .navbar {
+    view-transition-name: navbar;
+  }
+  ::view-transition-old(root),
+  ::view-transition-new(root) {
+    animation-duration: var(--duration-page);
+    animation-timing-function: var(--ease-out);
+  }
+  ::view-transition-group(navbar) {
+    animation-duration: var(--duration-page);
+  }
+}
