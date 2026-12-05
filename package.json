@@ -1,6 +1,6 @@
 {
   "name": "paperlab",
-  "version": "2.2.0",
+  "version": "3.0.0",
   "private": true,
   "type": "module",
   "description": "PaperLab: a private PDF workshop that runs in your browser, hosted on Cloudflare.",
