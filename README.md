@@ -1,134 +1,145 @@
 # PaperLab
 
-PaperLab is an independent, open-source PDF workshop: a Go API and a static, vanilla-JS front end with 41 document tools. It is not affiliated with iLovePDF or any other PDF brand.
+PaperLab is an open-source PDF workshop with 41 tools that run **in your browser**. Merge, split, compress, convert, edit, sign, redact, OCR and question documents. The files never leave your device. The site is static and hosted on Cloudflare. A small Worker exists only for what a browser cannot do on its own: run a language model, and render a remote web page.
 
-## What is included
+PaperLab is independent and not affiliated with any other PDF product.
 
-- Organise: merge, split, remove pages, extract pages, organise, rotate, crop, N-up, booklet.
-- Optimise: compress, repair, OCR, PDF/A, flatten.
-- Convert: PDF to Word/PowerPoint/Excel/JPG/text/Markdown, extract images; Word/PowerPoint/Excel/images/HTML to PDF; scan to PDF.
-- Edit: edit, sign, watermark, page numbers, metadata.
-- Security: protect, unlock, redact, compare.
-- Forms: fill, extract form data.
-- Intelligence: summarise, chat with PDF, translate.
+## Tools
 
-The UI also has a visual Studio (edit, sign, organise, redact, crop) and a grounded Chat view. Uploads are asynchronous: create a job, poll it, then download outputs. Jobs and files expire automatically.
+| Group | Tools |
+| --- | --- |
+| Organise | merge, split, remove pages, extract pages, organise (Studio), rotate, crop (Studio), N-up, booklet |
+| Optimise | compress, repair, OCR, PDF/A, flatten |
+| Convert | Word, PowerPoint, Excel/CSV, images, scans and HTML to PDF; PDF to Word, PowerPoint, Excel, JPG/PNG/WebP, text and Markdown; extract images |
+| Edit | edit (Studio), sign (Studio), watermark, page numbers, metadata |
+| Security | protect (AES-256), unlock, redact (Studio + search), compare |
+| Forms | fill form, export form data |
+| AI | summarise, translate, chat with PDF |
 
-## Requirements
+The **Studio** (`/studio/`) is a visual editor that has five modes: edit, sign, organise, redact and crop. It includes undo/redo, keyboard nudging and a signature pad (draw, type or upload).
 
-- Go 1.27.2+
-- Poppler (`pdftoppm`, `pdftotext`, `pdfinfo`)
-- Ghostscript
-- qpdf
-- Tesseract (optional, for OCR)
-- LibreOffice (optional, for high-fidelity Office conversion)
-- Chromium/Chrome (optional, for HTML/URL to PDF)
+## Where the work happens
 
-Tools whose required engine is missing are marked unavailable in `/api/tools`.
-
-## Run locally
-
-```sh
-cp .env.example .env
-set -a; . ./.env; set +a
-go build -o bin/paperlab ./cmd/server
-./bin/paperlab
-```
-
-Open <http://localhost:8080>. The API health check is at `/api/health`.
-
-The Go binary does not parse `.env` itself. Export it as shown above, or pass variables inline.
-
-## Docker
-
-The image includes all engines and is the full-fidelity way to run the project:
-
-```sh
-cp .env.example .env
-docker compose up --build
-```
-
-Open <http://localhost:8080>. Jobs are stored in the `paperlab-data` volume. The image runs as an unprivileged user and contains Poppler, Ghostscript, qpdf, Tesseract, LibreOffice, Chromium and the fonts used by conversions.
-
-## Configuration
-
-`.env.example` documents the available settings. Copy it to `.env`; the real `.env` is ignored by git.
-
-| Variable | Default | Purpose |
+| Runtime | Tools | What leaves the device |
 | --- | --- | --- |
-| `PAPERLAB_ADDR` | `:8080` | Listen address. |
-| `PAPERLAB_SERVE_WEB` | `true` | Serve `web/` from Gin. |
-| `PAPERLAB_WEB_DIR` | `web` | Static front-end directory. |
-| `PAPERLAB_DATA_DIR` | temp dir | Job staging and output storage. |
-| `PAPERLAB_MAX_UPLOAD_MB` | `250` | Upload limit. |
-| `PAPERLAB_MAX_FILES` | `30` | Files per job. |
-| `PAPERLAB_JOB_TTL_MIN` | `120` | Time before job files are removed. |
-| `PAPERLAB_JOB_TIMEOUT_MIN` | `20` | Processing timeout. |
-| `PAPERLAB_API_KEY` | empty | Optional `X-API-Key` / Bearer token. |
-| `PAPERLAB_CORS_ORIGINS` | `*` | Comma-separated allowed front-end origins. |
-| `PAPERLAB_TRUSTED_PROXIES` | empty | IPs/CIDRs of reverse proxies allowed to set `X-Forwarded-For`. |
-| `PAPERLAB_RATE_LIMIT_PER_MIN` | `240` | Per-IP request limit. |
-| `PAPERLAB_ALLOW_LOCAL_URLS` | `false` | Allow HTML-to-PDF to fetch private/local URLs. |
-| `PAPERLAB_CHROME_PATH` | auto-detected | Chromium/Chrome binary for HTML/URL to PDF. |
-| `PAPERLAB_LIBREOFFICE_PATH` | auto-detected | LibreOffice binary for Office conversion. |
-| `PAPERLAB_AI_BASE_URL` | empty | OpenAI-compatible API base URL. |
-| `PAPERLAB_AI_API_KEY` | empty | AI provider key. |
-| `PAPERLAB_AI_MODEL` | `gpt-4o-mini` | AI model name. |
-| `PAPERLAB_LIBRETRANSLATE_URL` | empty | LibreTranslate base URL. |
+| Device | 37 tools | Nothing. |
+| AI | summarise, translate, chat | Extracted text only, sent to Workers AI. For chat, only the passages that match the question. Summarise and chat fall back to on-device methods if the API is unavailable. |
+| Cloud | HTML to PDF (URL or high-fidelity mode) | The URL or the HTML, sent to Cloudflare Browser Run. Uploaded HTML is typeset locally by default. |
 
-Without an AI provider, summaries and chat answers use local extraction and retrieval. Without LibreOffice, `.docx`, `.pptx`, `.xlsx` and `.csv` use the native fallbacks; legacy `.doc`, `.ppt`, `.xls` and OpenDocument files need LibreOffice. Translation requires an AI provider or LibreTranslate; otherwise the tool is reported as unavailable.
+OCR downloads Tesseract language data from jsDelivr the first time a language is used. Optional Google Drive import and save talk to Google directly from the browser.
 
-## API
+## Stack
 
-- `POST /api/jobs` — multipart `files`, optional `assets`, `tool`, and JSON `options`; returns a job.
-- `GET /api/jobs/:id` — status, metadata and output list.
-- `GET /api/jobs/:id/files/:fileID` — download an output.
-- `DELETE /api/jobs/:id` — delete a job.
-- `GET /api/tools` — tool inventory and availability.
-- `GET /api/config` — public limits and engine availability.
-- `GET /api/health` — health and engine versions.
-- `POST /api/inspect/pdf`, `POST /api/inspect/forms`, `POST /api/analyze/redact`, `POST /api/chat` — interactive helpers.
+- **Astro 7** (static output). Every tool has its own prerendered page at `/tools/<id>/`, with its own title, description and JSON-LD.
+- **Svelte 5** islands (runes) for the tool runner, Studio, chat and Drive.
+- **Engine** (`src/engine/`), all TypeScript in the browser:
+  - [pdf-lib (Cantoo fork)](https://github.com/cantoo-scribe/pdf-lib) for writing, encryption and PDF/A
+  - [pdf.js](https://github.com/mozilla/pdf.js) for rendering and positioned text
+  - [qpdf](https://github.com/qpdf/qpdf) compiled to WebAssembly for repair
+  - [Tesseract.js](https://github.com/naptha/tesseract.js) for OCR
+  - [fflate](https://github.com/101arrowz/fflate) for ZIP and OOXML
+  - [UTIF](https://github.com/photopea/UTIF.js) for TIFF
 
-## Front end
+  Office documents are read and written natively as OOXML, with no LibreOffice.
+- **Threads.** Tools that need only pdf-lib, qpdf or OffscreenCanvas run in a dedicated Web Worker (`src/engine/worker.ts`). Tools that need pdf.js rendering or Tesseract run on the main thread, and those libraries use their own workers. Every tool can be cancelled and reports progress.
+- **Worker API** (`worker/`, Hono on Cloudflare Workers). Its endpoints are `/api/health`, `/api/ai/summarize`, `/api/ai/chat` (streams SSE), `/api/ai/translate` and `/api/render/pdf`. It is protected by origin checks, body-size limits and Workers rate limiting. Static assets are matched first and never invoke the Worker.
 
-`web/` is plain ES modules with no build step. Gin serves it when `PAPERLAB_SERVE_WEB=1`. To serve it from a different origin, set the API origin in `web/assets/js/config.js`, with `?api=https://...`, or in `localStorage.paperlab_api`. If the API requires a key, store it in `localStorage.paperlab_api_key`.
+## Design system
 
-### Google sign-in and Drive (optional)
+Tokens are defined in three tiers in `src/styles/tokens.css`:
 
-The account button and Drive import/export stay hidden until public Google identifiers are set in `web/assets/js/config.js`:
+1. primitives (`--pl-*`)
+2. semantic roles (`--color-*`, `--text-*`, `--space-*`), which the dark theme remaps
+3. component tokens (`--button-*`, `--field-*`, `--card-*`)
 
-```js
-window.PAPERLAB_GOOGLE = {
-  clientId: "….apps.googleusercontent.com",
-  apiKey: "…",
-  appId: "…", // Cloud project number
-};
-```
+Components live in `src/styles/components.css` and use cascade layers and BEM-lite classes. The live style guide at `/design-system/` is rendered from the token file itself. The v1 → v2 audit is in [`docs/design-system/AUDIT.md`](docs/design-system/AUDIT.md).
 
-In Google Cloud, enable the Drive API and Google Picker API, configure an External OAuth consent screen with the `openid`, `email`, `profile`, and `https://www.googleapis.com/auth/drive.file` scopes, create a Web OAuth client with the site and localhost JavaScript origins, register `https://<site>/privacy` as the consent screen's privacy policy URL, and restrict the API key to those origins plus `https://docs.google.com/*` and the Drive/Picker APIs. The front end uses the GIS token model, so there is no client secret and no server-side token storage; the access token and the display-only profile (name, email, photo) live in the tab's `sessionStorage`. Disconnecting revokes the token and clears both.
+Two checks enforce the system:
 
-## Checks
+- `npm run check:tokens` rejects raw colours, literal font sizes, raw `z-index` and `!important` outside the token file.
+- `tests/unit/tokens.test.ts` checks every text and control colour pair against WCAG 2.2 AA in both themes.
+
+## Develop
+
+Requires Node 22+.
 
 ```sh
-gofmt -l cmd internal scripts
-go mod tidy
-git diff --exit-code go.mod go.sum
-go vet ./...
-go test -race ./...
-go build ./...
-node --test web/assets/js/google-drive.test.mjs
+npm install
+npm run dev          # copies engine assets to public/vendor, starts Astro
 ```
 
-The Docker image is the full-fidelity target because it includes LibreOffice and Chromium; a bare Go install may report those engines as unavailable.
+```sh
+npm run check        # astro sync, svelte-check, Worker types, token lint
+npm test             # unit tests: engine tools run in Node against real PDFs
+npm run build        # static site in dist/
+npm run test:e2e     # every tool in Chromium against the built site
+```
+
+`npm run vendor` copies the following from `node_modules` into `public/vendor/`, so the site serves them from its own origin:
+
+- pdf.js worker, CMaps, standard fonts and wasm
+- Tesseract worker and core
+- qpdf.wasm
+- the Noto fonts that tools embed into PDFs
+
+`public/vendor/` is generated and not committed.
+
+`npm run test:e2e` starts `astro preview`. That serves static files only, so there is no `/api`: summarise and chat run their on-device fallbacks, and translate is expected to report that the AI service is unavailable. Point the suite at a deployment with `BASE_URL=https://… npm run test:e2e`. Screenshots and a JSON report are written to `test-results/e2e/`.
+
+## Deploy to Cloudflare
+
+```sh
+npx wrangler login
+npm run deploy       # build + wrangler deploy
+```
+
+`wrangler.jsonc` declares:
+
+- the static assets from `dist/`, with `_headers` and `_redirects` in `public/`
+- the Workers AI binding (`AI`)
+- the Browser Run binding (`BROWSER`)
+- two rate limiters
+- observability (logs and traces)
+
+| Setting | Where | Purpose |
+| --- | --- | --- |
+| `AI_MODEL` | `wrangler.jsonc` vars | Workers AI model for summaries, chat and translation. |
+| `ALLOWED_ORIGINS` | `wrangler.jsonc` vars | Extra origins allowed to call `/api/*`. When empty, only same-origin requests are allowed. |
+| `PUBLIC_SITE_URL` | build env | Canonical origin for links, Open Graph and the sitemap. |
+| `PUBLIC_GOOGLE_CLIENT_ID`, `PUBLIC_GOOGLE_API_KEY`, `PUBLIC_GOOGLE_APP_ID` | build env | Optional Google Drive import and save. Leave them empty to hide the Drive buttons. |
+
+`npm run preview` builds the site and runs it under `wrangler dev`, with the Worker included.
+
+### Security headers
+
+`astro.config.mjs` enables Astro's CSP. Every page gets a `<meta>` policy that hashes each inline script and style. The policy allows:
+
+- `'wasm-unsafe-eval'` for the WebAssembly engines
+- jsDelivr for OCR language data
+- Google's Drive and Picker origins
+
+`public/_headers` adds the headers a meta tag cannot carry: `frame-ancestors`, HSTS, `X-Content-Type-Options` and a permissions policy.
+
+### Google Drive (optional)
+
+1. In Google Cloud, enable the Drive API and the Google Picker API.
+2. Create a Web OAuth client with your site's origin, and request only the `drive.file` scope.
+3. Restrict the API key to your origin and those two APIs.
+4. Set the three `PUBLIC_GOOGLE_*` variables at build time.
+
+Tokens use the Google Identity Services token model. They are kept in memory for the tab, and there is no client secret or server-side storage.
+
+## Upgrading from 1.x
+
+1.x was a Go server that shelled out to Ghostscript, Poppler, LibreOffice and Chromium, behind a vanilla-JS front end. 2.0 removes the server entirely. Old links still work:
+
+- `/tool.html?tool=<id>` forwards to `/tools/<id>/`.
+- `/tools.html`, `/studio.html`, `/chat.html` and `/privacy.html` redirect through `public/_redirects`.
 
 ## Contributing
 
-Bug reports, tests, documentation and focused pull requests are welcome. Open an issue for a large change first, keep the change focused, and run the checks above. By contributing, you agree that your contribution is licensed under Apache-2.0.
-
-Security problems should be reported privately through GitHub's Security tab rather than a public issue.
+Bug reports, tests and focused pull requests are welcome. Run `npm run check && npm test` before opening a PR, and `npm run test:e2e` if you touched a tool or the UI. Contributions are licensed under Apache-2.0. Report security problems privately through GitHub's Security tab.
 
 ## License
 
-PaperLab is Copyright 2026 Harshal Sawant and licensed under the Apache License 2.0. The full text is in `LICENSE`. Third-party components, including the bundled fonts, PDF.js and the Go modules, are listed in `THIRD_PARTY_NOTICES.md`. The Docker image also contains Ghostscript (AGPL-3.0), Poppler (GPL-2.0), LibreOffice (MPL-2.0), Tesseract, qpdf and Chromium; see that file before redistributing the image.
-
-PaperLab is an independent project and is not affiliated with iLovePDF or any other PDF brand.
+Copyright 2026 Harshal Sawant. Licensed under the Apache License 2.0 (see `LICENSE`). Third-party components and fonts are listed in [`THIRD_PARTY_NOTICES.md`](THIRD_PARTY_NOTICES.md).

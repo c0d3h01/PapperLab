@@ -1,0 +1,8 @@
+# Addresses from PaperLab 1.x. /tool.html?tool=<id> is a small static page
+# (public/tool.html) because redirect rules cannot read query strings.
+/index.html     /            301
+/tools.html     /tools/      301
+/studio.html    /studio/     301
+/chat.html      /tools/ask-pdf/ 301
+/privacy.html   /privacy/    301
+/login.html     /            301

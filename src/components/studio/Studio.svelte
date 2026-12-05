@@ -473,7 +473,7 @@
           </div>
         {/if}
 
-        {#if mode === "edit" || mode === "sign"}
+        {#if (mode === "edit" || mode === "sign") && !["image", "signature"].includes(current?.type ?? tool)}
           {@const t = current?.type ?? tool}
           <div class="stack" style="--stack-gap: var(--space-3)">
             <span class="label">{current ? `Selected: ${TOOL_LABEL[current.type as DrawTool] ?? current.type}` : TOOL_LABEL[tool]}</span>
