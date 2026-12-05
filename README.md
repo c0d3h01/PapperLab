@@ -110,6 +110,12 @@ npm run deploy       # build + wrangler deploy
 
 `npm run preview` builds the site and runs it under `wrangler dev`, with the Worker included.
 
+### Branch previews
+
+Workers Builds deploys each pushed branch as a [Worker Preview](https://developers.cloudflare.com/workers/previews/). Its build command is `npm run build` and its deploy command is `npx wrangler preview`. The `previews` block in `wrangler.jsonc` repeats the bindings, because Previews do not inherit them. It gives the rate limiters their own namespaces, so Preview traffic does not use up the production limits. Workers AI and Browser Run are shared with production. Preview URLs are public unless you put Cloudflare Access in front of them.
+
+To create a Preview by hand, run `npm run build && npx wrangler preview`. It is named after the current git branch.
+
 ### Security headers
 
 `astro.config.mjs` enables Astro's CSP. Every page gets a `<meta>` policy that hashes each inline script and style. The policy allows:
