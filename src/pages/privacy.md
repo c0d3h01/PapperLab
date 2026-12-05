@@ -94,7 +94,7 @@ PaperLab is built so that the most sensitive data, your documents, never reaches
 
 ## Changes to this policy
 
-If we change how PaperLab handles data, we will update this page and the date at the top. Substantial changes are also recorded in the [changelog](/changelog/) and in the project's public history on GitHub.
+If we change how PaperLab handles data, we will update this page and the date at the top. Substantial changes are also recorded in the project's [release notes](https://github.com/c0d3h01/PapperLab/releases) on GitHub.
 
 ## Contact
 

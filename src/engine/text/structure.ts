@@ -24,7 +24,7 @@ export type Structured =
   | { kind: "pagebreak"; page: number };
 
 /** Groups runs into lines (same baseline), left to right, inserting spaces at gaps. */
-export function linesOf(page: PageText): Line[] {
+function linesOf(page: PageText): Line[] {
   const runs = [...page.runs].filter((r) => r.text.trim() || r.text === " ").sort((a, b) => a.y - b.y || a.x - b.x);
   const lines: Line[] = [];
   for (const r of runs) {
@@ -55,7 +55,7 @@ export function linesOf(page: PageText): Line[] {
 }
 
 /** Lines repeated at the same place on most pages: running headers, footers, page numbers. */
-export function furniture(pages: Line[][]): Set<string> {
+function furniture(pages: Line[][]): Set<string> {
   const key = (l: Line) => `${Math.round(l.y / 4)}|${l.text.replace(/\d+/g, "#").toLowerCase()}`;
   const counts = new Map<string, number>();
   if (pages.length < 3) return new Set();

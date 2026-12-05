@@ -48,7 +48,7 @@ export function subsequence(needle: string, hay: string): boolean {
  * matches, which beat description matches (all by word prefix); a loose in-order letter match
  * on the name is the last resort.
  */
-export function scoreTool(tool: SearchTool, query: string): number | null {
+function scoreTool(tool: SearchTool, query: string): number | null {
   const q = words(query);
   if (!q.length) return 0;
   const name = tool.name.toLowerCase();

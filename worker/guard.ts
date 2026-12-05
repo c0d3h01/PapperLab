@@ -8,7 +8,7 @@ export function fail(c: Context<AppEnv>, status: 400 | 403 | 404 | 413 | 415 | 4
 }
 
 /** Origins allowed to call the API: the site itself plus ALLOWED_ORIGINS. */
-export function allowedOrigin(request: Request, configured: string): boolean {
+function allowedOrigin(request: Request, configured: string): boolean {
   const origin = request.headers.get("Origin");
   // Same-origin GETs and non-browser clients may omit Origin. State-changing
   // requests from browsers always send it, so require a match for POST.

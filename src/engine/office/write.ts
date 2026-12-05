@@ -102,7 +102,7 @@ export function writeDocx(blocks: DocxBlock[], { title = "Document" } = {}): Uin
 
 /* ----------------------------------------------------------------- XLSX */
 
-export interface XlsxSheet {
+interface XlsxSheet {
   name: string;
   rows: string[][];
 }
@@ -158,7 +158,7 @@ export function writeXlsx(sheets: XlsxSheet[], { title = "Workbook" } = {}): Uin
 
 /* ----------------------------------------------------------------- PPTX */
 
-export interface PptxSlide {
+interface PptxSlide {
   image: Uint8Array;
   format: "png" | "jpg";
   /** Speaker notes are not written; text goes into the slide's alt text for search. */

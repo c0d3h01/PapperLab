@@ -17,7 +17,7 @@ export interface FracBox {
 }
 
 export type UIMark = (Mark | (FracBox & { type: "redact" }) | (FracBox & { type: "crop" })) & { id: string };
-export type BoxMark = Extract<UIMark, { x: number; w: number }>;
+type BoxMark = Extract<UIMark, { x: number; w: number }>;
 
 export type DrawTool = "select" | "text" | "rect" | "ellipse" | "highlight" | "whiteout" | "line" | "arrow" | "ink" | "image" | "signature" | "redact" | "crop";
 

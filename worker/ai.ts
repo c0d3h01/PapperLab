@@ -1,7 +1,7 @@
 // Workers AI prompts. The browser does all PDF work and sends only the text
 // these prompts need; nothing here sees a file.
 
-export const LANGUAGE_NAMES: Record<string, string> = {
+const LANGUAGE_NAMES: Record<string, string> = {
   en: "English", es: "Spanish", fr: "French", de: "German", pt: "Portuguese", it: "Italian",
   nl: "Dutch", hi: "Hindi", mr: "Marathi", ja: "Japanese", ko: "Korean", zh: "Chinese (Simplified)",
   ar: "Arabic", ru: "Russian", tr: "Turkish",
@@ -26,7 +26,7 @@ function model(env: Env): keyof AiModels {
 }
 
 /** Pulls text out of the response shapes Workers AI text models return. */
-export function responseText(result: unknown): string {
+function responseText(result: unknown): string {
   if (typeof result === "string") return result;
   if (result && typeof result === "object") {
     const r = result as Record<string, unknown>;

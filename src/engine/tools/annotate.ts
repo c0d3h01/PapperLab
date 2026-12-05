@@ -197,10 +197,3 @@ export const sign: ToolRun = async ([f], options) => {
   };
 };
 
-/** Used by the Studio to stamp marks before handing a document to another tool. */
-export async function applyMarks(bytes: Uint8Array, marks: Mark[], password?: string) {
-  const doc = await openPdf(bytes, password);
-  await drawMarks(doc, marks);
-  return savePdf(doc);
-}
-

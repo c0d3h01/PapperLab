@@ -10,7 +10,7 @@ import { EMU_PER_PT, OoxmlPackage, TWIP_PER_PT, hex, mediaFormat, root } from ".
  * the text flow.
  */
 
-export interface DocxDocument {
+interface DocxDocument {
   blocks: Block[];
   page?: { width: number; height: number; margin: { top: number; right: number; bottom: number; left: number } };
   title?: string;

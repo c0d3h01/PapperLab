@@ -11,7 +11,7 @@ export const SITE = {
   discussions: "https://github.com/c0d3h01/PapperLab/discussions",
   securityReport: "https://github.com/c0d3h01/PapperLab/security/advisories/new",
   releases: "https://github.com/c0d3h01/PapperLab/releases",
-  contributing: "https://github.com/c0d3h01/PapperLab/blob/main/CONTRIBUTING.md",
+  contributing: "https://github.com/c0d3h01/PapperLab#contributing",
   sponsor: "https://github.com/sponsors/c0d3h01",
   license: "Apache-2.0",
   licenseUrl: "https://github.com/c0d3h01/PapperLab/blob/main/LICENSE",

@@ -12,12 +12,12 @@ import type { InputFile, ToolOptions, ToolRun } from "../types";
 
 /* ---------------------------------------------------------- text access */
 
-export interface DocText {
+interface DocText {
   pages: { page: number; text: string }[];
   blocks: Structured[];
 }
 
-export async function documentText(f: InputFile, options: ToolOptions): Promise<DocText> {
+async function documentText(f: InputFile, options: ToolOptions): Promise<DocText> {
   const { doc, close } = await openPdfjs(f, options.password);
   try {
     const wanted = parsePageList(options.pages, doc.numPages);
@@ -342,7 +342,7 @@ export const htmlToPdf: ToolRun = async (files, options, ctx) => {
 };
 
 /** Converts a DOM tree into Flow blocks (structure, inline emphasis, data-URL images). */
-export function htmlBlocks(root: Element): Block[] {
+function htmlBlocks(root: Element): Block[] {
   const out: Block[] = [];
   const HEAD: Record<string, [number, 1 | 2 | 3]> = { H1: [22, 1], H2: [17, 2], H3: [14, 3], H4: [12, 3], H5: [11, 3], H6: [11, 3] };
   const inline = (node: Node, style: Partial<Span> = {}, acc: Span[] = []): Span[] => {

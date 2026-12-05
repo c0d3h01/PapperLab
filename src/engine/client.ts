@@ -9,7 +9,7 @@ import type { WorkerRequest, WorkerResponse } from "./worker";
  * cancellation.
  */
 
-export interface RunOptions {
+interface RunOptions {
   onProgress?: (p: Progress) => void;
   signal?: AbortSignal;
   assets?: Record<string, InputFile>;

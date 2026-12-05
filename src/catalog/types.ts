@@ -7,7 +7,7 @@ export interface Group {
   blurb: string;
 }
 
-export type FieldValue = string | number | boolean | string[];
+type FieldValue = string | number | boolean | string[];
 
 export interface Option<V extends string | number = string | number> {
   value: V;

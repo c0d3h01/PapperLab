@@ -9,7 +9,7 @@ export class ToolError extends Error {
   }
 }
 
-export type ToolErrorCode =
+type ToolErrorCode =
   | "password_required"
   | "password_wrong"
   | "invalid_input"
@@ -35,7 +35,7 @@ export function throwIfAborted(signal: AbortSignal) {
 }
 
 /** Serialisable shape for crossing the worker boundary. */
-export interface SerializedError {
+interface SerializedError {
   name: string;
   code?: string;
   message: string;

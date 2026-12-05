@@ -1,7 +1,7 @@
 import { type PDFDocument, type PDFFont, StandardFonts } from "@cantoo/pdf-lib";
 
 /** Unicode faces shipped in /vendor/fonts (Noto, OFL). */
-export type UnicodeFace = "NotoSans" | "NotoSansDevanagari" | "NotoSansArabic" | "NotoSansSC" | "NotoSansJP" | "NotoSansKR";
+type UnicodeFace = "NotoSans" | "NotoSansDevanagari" | "NotoSansArabic" | "NotoSansSC" | "NotoSansJP" | "NotoSansKR";
 export type Family = "sans" | "serif" | "mono";
 
 type Loader = (file: string) => Promise<Uint8Array>;
@@ -31,7 +31,7 @@ function fontBytes(face: UnicodeFace, bold: boolean): Promise<Uint8Array> {
 }
 
 /** The Noto face that covers a character, or null for Latin-ish text. */
-export function faceFor(cp: number): UnicodeFace | null {
+function faceFor(cp: number): UnicodeFace | null {
   if (cp >= 0x0900 && cp <= 0x097f) return "NotoSansDevanagari";
   if ((cp >= 0x0600 && cp <= 0x06ff) || (cp >= 0x0750 && cp <= 0x077f) || (cp >= 0xfb50 && cp <= 0xfdff) || (cp >= 0xfe70 && cp <= 0xfeff)) return "NotoSansArabic";
   if ((cp >= 0xac00 && cp <= 0xd7af) || (cp >= 0x1100 && cp <= 0x11ff) || (cp >= 0x3130 && cp <= 0x318f)) return "NotoSansKR";

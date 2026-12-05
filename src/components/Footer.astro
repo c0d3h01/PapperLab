@@ -16,12 +16,11 @@ const product = [
 ];
 const project = [
   { href: "/about/", label: "About" },
-  { href: "/changelog/", label: "Changelog" },
+  { href: SITE.releases, label: "Releases" },
   { href: "/sponsor/", label: "Sponsor" },
   { href: SITE.repo, label: "Source code" },
   { href: SITE.newIssue, label: "Report an issue" },
   { href: SITE.contributing, label: "Contribute" },
-  { href: "/design-system/", label: "Design system" },
 ];
 const external = (href: string) => href.startsWith("http");
 ---

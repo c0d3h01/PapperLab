@@ -184,7 +184,7 @@ export const crop: ToolRun = async ([f], options) => {
 };
 
 /** Converts a top-left fractional rectangle on the displayed page to PDF user space. */
-export function visualToUser(page: PDFPage, box: { x: number; y: number; width: number; height: number }, f: { x: number; y: number; w: number; h: number }) {
+function visualToUser(page: PDFPage, box: { x: number; y: number; width: number; height: number }, f: { x: number; y: number; w: number; h: number }) {
   const rot = ((page.getRotation().angle % 360) + 360) % 360;
   // Map the rectangle back through the page rotation.
   let r = f;

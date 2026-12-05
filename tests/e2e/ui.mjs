@@ -16,7 +16,7 @@ const DEVICES = {
   tablet: { viewport: { width: 820, height: 1180 }, hasTouch: true },
   desktop: { viewport: { width: 1440, height: 900 } },
 };
-const PAGES = ["/", "/tools/", "/tools/merge/", "/tools/organize/", "/studio/", "/about/", "/privacy/", "/terms/", "/security/", "/licenses/", "/changelog/", "/sponsor/"];
+const PAGES = ["/", "/tools/", "/tools/merge/", "/tools/organize/", "/studio/", "/about/", "/privacy/", "/terms/", "/security/", "/licenses/", "/sponsor/"];
 
 async function serve() {
   if (process.env.BASE_URL) return { base: process.env.BASE_URL.replace(/\/$/, ""), stop: () => {} };
