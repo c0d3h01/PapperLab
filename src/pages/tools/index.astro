@@ -4,20 +4,61 @@ import ToolFilter from "~/components/ToolFilter.svelte";
 import { GROUPS, TOOLS, toolsByGroup } from "~/catalog/tools";
 import Base from "~/layouts/Base.astro";
 ---
-<Base title="All PDF tools" description={`All ${TOOLS.length} PaperLab tools: organise, optimise, convert, edit, secure, fill forms and ask questions — in your browser.`}>
-  <section class="shell tool-hero">
-    <span class="label">The toolbox</span>
-    <h1 class="page-title">{TOOLS.length} tools, one quiet bench.</h1>
-    <p class="lede" style="max-width: 44rem">Every tool runs on this device. Tools marked AI send extracted text to Workers AI; Cloud tools capture web pages with Browser Run.</p>
-    <div style="margin-top: var(--space-6)"><ToolFilter client:load /></div>
+<Base title="All PDF tools" description={`All ${TOOLS.length} PaperLab tools: organize, optimize, convert, edit, secure, fill forms and ask questions — in your browser.`}>
+  <section class="page page-head">
+    <h1 class="page-title">All {TOOLS.length} tools</h1>
+    <p class="lede">Every tool runs on this device. Tools marked AI send extracted text to Workers AI; tools marked Web capture public pages with Cloudflare Browser Run.</p>
   </section>
-  <div class="shell">
+
+  <div class="filterbar">
+    <div class="page filterbar__inner">
+      <ToolFilter client:load />
+      <nav class="chips" aria-label="Jump to a group">
+        {GROUPS.map((g) => <a class="chip" href={`#${g.id}`} data-group={g.id}><span class="chip__dot" aria-hidden="true"></span>{g.name}</a>)}
+      </nav>
+    </div>
+  </div>
+
+  <div class="page">
     {GROUPS.map((g) => (
-      <section data-group={g.id} data-section>
-        <div class="group-heading"><span class="label">{g.label}</span><h2>{g.name}</h2><span class="muted">{g.blurb}</span></div>
+      <section class="group-section" id={g.id} data-group={g.id} data-section aria-labelledby={`${g.id}-title`}>
+        <div class="group-heading">
+          <h2 id={`${g.id}-title`}>{g.name}</h2>
+          <p>{g.blurb}</p>
+        </div>
         <div class="tool-grid">{toolsByGroup(g.id).map((t) => <ToolCard tool={t} />)}</div>
       </section>
     ))}
-    <p id="no-results" class="notice" hidden>No tool matches that search.</p>
+    <p id="no-results" class="notice empty" hidden>No tool matches that search. Try a file type, like “word”, “jpg” or “excel”.</p>
   </div>
 </Base>
+
+<style>
+  .filterbar {
+    position: sticky;
+    top: var(--topbar-h);
+    z-index: var(--layer-sticky);
+    padding-block: var(--space-2) var(--space-3);
+    background: color-mix(in srgb, var(--color-page) 90%, transparent);
+    backdrop-filter: blur(14px);
+  }
+  .filterbar__inner {
+    display: grid;
+    gap: var(--space-3);
+  }
+  @media (min-width: 64rem) {
+    .filterbar__inner {
+      grid-template-columns: minmax(16rem, 22rem) minmax(0, 1fr);
+      align-items: center;
+    }
+  }
+  @media (max-width: 39.99rem) {
+    .filterbar .chips {
+      margin-inline: calc(-1 * var(--gutter));
+      padding-inline: var(--gutter);
+    }
+  }
+  .empty {
+    margin-top: var(--space-8);
+  }
+</style>

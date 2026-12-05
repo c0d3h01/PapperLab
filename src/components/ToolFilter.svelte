@@ -18,24 +18,26 @@
 
 <label class="search">
   <Icon name="search" />
-  <span class="visually-hidden">Search tools</span>
-  <input class="input" type="search" placeholder="Search: compress, sign, excel…" bind:value={query} autocomplete="off" />
+  <span class="visually-hidden">Filter tools</span>
+  <input class="input" type="search" placeholder="Filter: compress, sign, excel…" bind:value={query} autocomplete="off" />
 </label>
 
 <style>
   .search {
     position: relative;
     display: block;
-    max-width: 30rem;
   }
   .search :global(.icon) {
     position: absolute;
-    left: var(--space-3);
+    left: var(--space-4);
     top: 50%;
     transform: translateY(-50%);
     color: var(--color-text-muted);
+    pointer-events: none;
   }
   .search .input {
-    padding-left: var(--space-10);
+    padding-left: var(--space-12);
+    border-radius: var(--radius-pill);
+    border-color: var(--color-divider);
   }
 </style>

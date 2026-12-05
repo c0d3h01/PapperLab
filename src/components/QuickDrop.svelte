@@ -46,62 +46,92 @@
 </script>
 
 {#if !suggestions.length}
-  <Dropzone accept=".pdf,image/*,.docx,.pptx,.xlsx,.csv,.html,.htm" multiple label="Choose a file" hint="PDF, Office, images or HTML. Nothing is uploaded." {onfiles} />
+  <Dropzone accept=".pdf,image/*,.docx,.pptx,.xlsx,.csv,.html,.htm" multiple label="Choose a file" hint="PDF, Word, PowerPoint, Excel, images or HTML. Nothing is uploaded." {onfiles} />
 {:else}
-  <div class="stack" style="--stack-gap: var(--space-4)">
+  <div class="quick">
     <p class="picked">
-      <Icon name="file" />
-      <span><strong>{picked.length === 1 ? picked[0]!.name : `${picked.length} files`}</strong> — what would you like to do?</span>
+      <span class="picked__icon"><Icon name="file" size={22} /></span>
+      <span class="picked__text">
+        <strong>{picked.length === 1 ? picked[0]!.name : `${picked.length} files`}</strong>
+        <span class="muted">What would you like to do with {picked.length === 1 ? "it" : "them"}?</span>
+      </span>
     </p>
     <ul class="suggest list-plain">
       {#each suggestions as t (t.id)}
         <li>
-          <button class="suggest__item" type="button" onclick={() => go(t)} aria-busy={going === t.id} disabled={Boolean(going)}>
-            <Icon name={t.icon} />
+          <button class="suggest__item" type="button" data-group={t.group} onclick={() => go(t)} aria-busy={going === t.id} disabled={Boolean(going)}>
+            <span class="suggest__icon"><Icon name={t.icon} size={18} /></span>
             <span>{t.name}</span>
           </button>
         </li>
       {/each}
     </ul>
-    <button class="btn btn--quiet btn--sm" type="button" onclick={() => ((picked = []), (suggestions = []))}>Choose a different file</button>
+    <button class="btn btn--quiet btn--sm" type="button" onclick={() => ((picked = []), (suggestions = []))}><Icon name="refresh" size={16} /> Choose a different file</button>
   </div>
 {/if}
 
 <style>
+  .quick {
+    display: grid;
+    gap: var(--space-4);
+    justify-items: start;
+  }
   .picked {
     display: flex;
     align-items: center;
-    gap: var(--space-2);
+    gap: var(--space-3);
     margin: 0;
     overflow-wrap: anywhere;
   }
+  .picked__icon {
+    display: grid;
+    place-items: center;
+    flex: none;
+    width: 2.75rem;
+    height: 2.75rem;
+    border-radius: var(--radius-sm);
+    background: var(--color-accent-tint);
+    color: var(--color-accent-text);
+  }
+  .picked__text {
+    display: grid;
+  }
   .suggest {
     display: grid;
-    grid-template-columns: repeat(auto-fill, minmax(10rem, 1fr));
+    width: 100%;
+    grid-template-columns: repeat(auto-fill, minmax(min(100%, 11rem), 1fr));
     gap: var(--space-2);
   }
   .suggest__item {
     display: flex;
     align-items: center;
-    gap: var(--space-2);
+    gap: var(--space-2-5);
     width: 100%;
     min-height: var(--size-hit);
-    padding: var(--space-2) var(--space-3);
-    border: var(--border-thin) solid var(--color-border);
+    padding: var(--space-1-5) var(--space-3) var(--space-1-5) var(--space-1-5);
+    border: var(--border-thin) solid var(--color-divider);
+    border-radius: var(--radius-sm);
     background: var(--color-surface);
     color: var(--color-text);
     font: inherit;
-    font-weight: var(--weight-medium);
+    font-size: var(--text-sm);
+    font-weight: var(--weight-semibold);
     text-align: left;
     cursor: pointer;
     transition: border-color var(--duration-fast) var(--ease-out), background var(--duration-fast) var(--ease-out);
   }
   .suggest__item:hover {
-    border-color: var(--color-accent);
-    background: var(--color-accent-tint);
+    border-color: var(--color-brass);
+    background: var(--color-brass-tint);
   }
-  .suggest__item:focus-visible {
-    outline: var(--border-thick) solid var(--color-focus);
-    outline-offset: 2px;
+  .suggest__icon {
+    display: grid;
+    place-items: center;
+    flex: none;
+    width: 2rem;
+    height: 2rem;
+    border-radius: var(--radius-sm);
+    color: var(--_ink);
+    background: color-mix(in srgb, var(--_fill) 13%, transparent);
   }
 </style>

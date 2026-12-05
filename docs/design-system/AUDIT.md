@@ -101,3 +101,25 @@ All seven are covered by `tests/unit/tokens.test.ts`, which resolves both themes
 ## Score method
 
 Each category is scored 0–10 and weighted: tokens 25%, accessibility 25%, component completeness 20%, naming 15%, documentation 15%. v1: tokens 3, a11y 4, components 5.4, naming 4, docs 6 (README only, no component docs) → 46. v2 numbers are from the same rubric after this rewrite; remaining deductions are the Studio's bespoke canvas chrome and the absence of visual-regression tests.
+
+## v2.1: the Blotter redesign
+
+The v2 tokens fixed the system, but the interface still read as a website with a header and long pages, and a UI review on phone, tablet and desktop found these bugs:
+
+| Bug | Fix |
+| --- | --- |
+| The Studio overflowed sideways on phones: the grid column grew to the page's minimum width | `minmax(0, 1fr)` columns, a tool dock that becomes a bottom strip on phones, a wrapping file bar |
+| Export looked disabled with no reason given | A hint in the options panel and a tooltip on the button |
+| The "no tools match" notice showed even when hidden | `.notice[hidden] { display: none }` |
+| Chat starter questions overflowed on phones | They wrap |
+| Organize thumbnails were tiny on every screen | The grid measures itself and fills the available width |
+| Numbered group labels, mono micro-labels and a tall footer on phones | Sentence-case labels, a one-line footer |
+| Navigation was a hamburger menu on phones | A floating tab bar with search, an icon rail on tablets, a sidebar on desktops |
+
+The visual identity moved from "print shop" to **Blotter**: documents are white sheets, and the app around them is a green desk blotter.
+
+- **Colour.** Blotter green chrome, white paper, a pale green desk, ink text. Brass marks whatever is selected: the current page, a pressed tool, a checked option, the focus ring. Stamp red for danger. The dark theme is a night desk with a mint accent. Every pair is still checked by `tests/unit/tokens.test.ts`.
+- **Type.** Gloock for page and section titles, Hanken Grotesk for everything else. No monospace, no all-caps labels.
+- **Shape.** Radius follows the object: paper is cut (3px), controls are soft (12px), floating chrome is round (26px), tags are pills. Hard print-offset shadows became soft sheet and float shadows.
+- **Signature details.** Sheets have a painted folded corner, which keeps their shadow intact. Tool cards carry a folder tab in their group's colour.
+- **Patterns.** A command palette on every page (`/`, `Ctrl+K`), panels that slide up from the bottom on phones, and run buttons that stay above the tab bar.

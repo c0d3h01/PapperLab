@@ -6,12 +6,11 @@ const cloud = TOOLS.filter((t) => t.runtime === "cloud").map((t) => t.name);
 const device = TOOLS.length - ai.length - cloud.length;
 ---
 <Base title="Privacy" description="How PaperLab handles your documents: processed in your browser, never uploaded. What the optional AI and web-capture features send, and to whom.">
-  <section class="shell tool-hero">
-    <span class="label">Privacy</span>
+  <section class="page page-head">
     <h1 class="page-title">Your files stay on your device.</h1>
-    <p class="lede" style="max-width: 44rem">PaperLab is a set of programs that run in your browser tab. There are no accounts, no upload server and no file storage. This page lists every exception, plainly.</p>
+    <p class="lede">PaperLab is a set of programs that run in your browser tab. There are no accounts, no upload server and no file storage. This page lists every exception, plainly.</p>
   </section>
-  <article class="shell prose privacy">
+  <div class="page"><article class="sheet prose privacy">
     <h2>What runs where</h2>
     <p><strong>{device} of {TOOLS.length} tools</strong> run entirely in your browser. When you open a tool, your browser downloads PaperLab's code — pdf.js, pdf-lib, qpdf, Tesseract — from this site. Your document is read from your disk into the tab's memory, processed there, and offered back as a download. It is never sent anywhere.</p>
 
@@ -35,12 +34,14 @@ const device = TOOLS.length - ai.length - cloud.length;
 
     <h2>Operational logs</h2>
     <p>Cloudflare records standard request metadata (time, path, status) for the API endpoints to keep the service running and rate-limited. Request bodies — your text — are not logged.</p>
-  </article>
+  </article></div>
 </Base>
 
 <style>
   .privacy {
-    max-width: 46rem;
-    padding-bottom: var(--space-16);
+    max-width: 50rem;
+  }
+  .privacy h2:first-child {
+    margin-top: 0;
   }
 </style>

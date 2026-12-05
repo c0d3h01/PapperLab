@@ -50,101 +50,102 @@ const jsonLd = [
 const wide = Boolean(tool.studio && ["edit", "sign", "redact", "organize", "crop"].includes(tool.studio));
 ---
 <Base title={tool.name} description={`${tool.tagline} ${tool.description}`.slice(0, 300)} jsonLd={jsonLd}>
-  <section class="shell tool-hero" data-group={tool.group}>
-    <nav class="breadcrumb" aria-label="Breadcrumb">
-      <a href="/tools/">Tools</a><span aria-hidden="true">/</span><a href={`/tools/#${group.id}`}>{group.name}</a><span aria-hidden="true">/</span><span aria-current="page">{tool.name}</span>
-    </nav>
-    <div class="tool-title">
-      <span class="tool-card__icon"><Icon name={tool.icon} size={26} /></span>
-      <div>
-        <h1 class="page-title">{tool.name}</h1>
-        <p class="lede">{tool.tagline}</p>
-      </div>
-    </div>
-  </section>
-
-  <div class:list={["shell", wide ? "studio-host" : "workbench"]}>
-    <section class={wide ? "" : "panel"} aria-label={tool.name}>
-      {
-        tool.special === "chat" ? (
-          <Chat client:load />
-        ) : wide ? (
-          <Studio client:load mode={tool.studio!} fixed />
-        ) : (
-          <ToolRunner client:load tool={tool} />
-        )
-      }
-    </section>
-
-    <aside class="stack about" style="--stack-gap: var(--space-5)">
-      <div class="panel stack" style="--stack-gap: var(--space-3)">
-        <span class="label">About this tool</span>
-        <p>{tool.description}</p>
-        {tool.outputs.length > 0 && (
-          <ul class="checklist list-plain">
-            {tool.outputs.map((o) => (
-              <li><Icon name="check" size={16} /> {o}</li>
-            ))}
-          </ul>
-        )}
-        {tool.notes && <p class="notice">{tool.notes}</p>}
-      </div>
-      <div class="panel stack" style="--stack-gap: var(--space-2)">
-        <span class="label">{tool.runtime === "device" ? "Private by design" : tool.runtime === "ai" ? "AI-assisted" : "Cloud capture"}</span>
-        <p class="muted">{privacy}</p>
-        <p class="how">{tool.how}</p>
-      </div>
-      {tool.tips && tool.tips.length > 0 && (
-        <div class="panel stack" style="--stack-gap: var(--space-2)">
-          <span class="label">Tips</span>
-          <ul class="tips">{tool.tips.map((t) => <li>{t}</li>)}</ul>
+  <div class="page">
+    <header class:list={["tool-head", wide && "tool-head--compact"]} data-group={tool.group}>
+      <nav class="breadcrumb" aria-label="Breadcrumb">
+        <a href="/tools/">Tools</a><Icon name="chevron" size={14} /><a href={`/tools/#${group.id}`}>{group.name}</a>
+      </nav>
+      <div class="tool-head__title">
+        <span class="tool-head__icon"><Icon name={tool.icon} size={wide ? 22 : 26} /></span>
+        <div>
+          <h1>{tool.name}</h1>
+          <p class="lede">{tool.tagline}</p>
         </div>
-      )}
-    </aside>
+      </div>
+    </header>
   </div>
 
-  {related.length > 0 && (
-    <section class="section">
-      <div class="shell">
-        <div class="section-head"><span class="label">{group.label}</span><h2 class="section-title">More {group.name.toLowerCase()} tools</h2></div>
-        <div class="tool-grid">{related.map((t) => <ToolCard tool={t} />)}</div>
+  {
+    wide ? (
+      <div class="page studio-host">
+        <Studio client:load mode={tool.studio!} fixed />
       </div>
+    ) : (
+      <div class="page workbench">
+        <section class="panel tool-panel" aria-label={tool.name}>
+          {tool.special === "chat" ? <Chat client:load /> : <ToolRunner client:load tool={tool} />}
+        </section>
+        <aside class="about" aria-label="About this tool">
+          <div>
+            <h2>What it does</h2>
+            <p>{tool.description}</p>
+            {tool.outputs.length > 0 && (
+              <ul class="checklist list-plain">
+                {tool.outputs.map((o) => (
+                  <li><Icon name="check" size={16} /> {o}</li>
+                ))}
+              </ul>
+            )}
+            {tool.notes && <p class="notice" style="margin-top: var(--space-3)">{tool.notes}</p>}
+          </div>
+          <div>
+            <h2>{tool.runtime === "device" ? "Private by design" : tool.runtime === "ai" ? "AI-assisted" : "Web capture"}</h2>
+            <p>{privacy}</p>
+            <p class="how">{tool.how}</p>
+          </div>
+          {tool.tips && tool.tips.length > 0 && (
+            <div>
+              <h2>Tips</h2>
+              <ul class="tips">{tool.tips.map((t) => <li>{t}</li>)}</ul>
+            </div>
+          )}
+        </aside>
+      </div>
+    )
+  }
+
+  {wide && (
+    <section class="page studio-about" aria-label="About this tool">
+      <div class="about about--row">
+        <div>
+          <h2>What it does</h2>
+          <p>{tool.description}</p>
+        </div>
+        <div>
+          <h2>Private by design</h2>
+          <p>{privacy}</p>
+          <p class="how">{tool.how}</p>
+        </div>
+      </div>
+    </section>
+  )}
+
+  {related.length > 0 && (
+    <section class="page section related" data-group={tool.group}>
+      <h2 class="related__title">More {group.name.toLowerCase()} tools</h2>
+      <div class="tool-grid">{related.map((t) => <ToolCard tool={t} />)}</div>
     </section>
   )}
 </Base>
 
 <style>
-  .tool-title {
-    display: flex;
-    align-items: center;
-    gap: var(--space-4);
-    margin-top: var(--space-4);
+  .tool-panel {
+    min-width: 0;
   }
-  .tool-title .lede {
-    margin: var(--space-1) 0 0;
+  @media (max-width: 39.99rem) {
+    .tool-panel {
+      margin-inline: calc(-1 * var(--gutter) + var(--space-2));
+      padding: var(--space-4);
+    }
   }
-  .studio-host {
-    display: grid;
-    gap: var(--space-6);
+  .studio-about {
+    padding-top: var(--space-10);
   }
-  .studio-host .about {
-    display: grid;
-    grid-template-columns: repeat(auto-fit, minmax(18rem, 1fr));
-    gap: var(--space-4);
+  .about--row {
+    grid-template-columns: repeat(auto-fit, minmax(min(100%, 18rem), 1fr));
   }
-  .checklist {
-    display: grid;
-    gap: var(--space-1-5);
-  }
-  .checklist li {
-    display: flex;
-    gap: var(--space-2);
-    align-items: center;
-  }
-  .tips {
-    margin: 0;
-    padding-left: var(--space-5);
-    display: grid;
-    gap: var(--space-1);
+  .related__title {
+    font-size: var(--text-2xl);
+    margin-bottom: var(--space-5);
   }
 </style>

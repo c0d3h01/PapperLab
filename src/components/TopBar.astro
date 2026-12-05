@@ -1,0 +1,19 @@
+---
+import Icon from "./Icon.astro";
+import Logo from "./Logo.astro";
+import StatusChip from "./StatusChip.svelte";
+import ThemeToggle from "./ThemeToggle.svelte";
+import { TOOLS } from "~/catalog/tools";
+---
+<header class="topbar">
+  <a class="brand topbar__brand" href="/" aria-label="PaperLab home"><Logo /><span>PaperLab</span></a>
+  <button class="search-trigger" type="button" data-palette aria-haspopup="dialog">
+    <Icon name="search" size={18} />
+    <span class="search-trigger__text">Search {TOOLS.length} tools</span>
+    <kbd class="kbd search-trigger__kbd">/</kbd>
+  </button>
+  <div class="topbar__tools">
+    <StatusChip client:idle />
+    <ThemeToggle client:load />
+  </div>
+</header>

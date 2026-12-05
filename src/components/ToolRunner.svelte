@@ -173,7 +173,7 @@
               multiple={tool.multiple}
               compact={files.length > 0}
               label={files.length ? "Add more" : tool.multiple ? "Choose files" : "Choose a file"}
-              hint={tool.multiple ? `Up to ${tool.maxFiles} files${tool.minFiles > 1 ? "; use the arrows to set the order" : ""}. Never uploaded.` : "Processed on this device — never uploaded."}
+              hint={tool.multiple ? `Up to ${tool.maxFiles} files${tool.minFiles > 1 ? "; use the arrows to set the order" : ""}. Nothing is uploaded.` : "Processed on this device. Nothing is uploaded."}
               {onfiles}
             />
           {/if}
@@ -212,23 +212,23 @@
       {/if}
 
       {#if running}
-        <div class="running stack" style="--stack-gap: var(--space-2)" aria-live="polite">
+        <div class="running" aria-live="polite">
           <div class="running__row">
-            <span>{progress?.label ?? "Working"}…</span>
-            {#if progress?.value !== undefined}<span class="mono">{Math.round(progress.value * 100)}%</span>{/if}
+            <span class="running__label">{progress?.label ?? "Working"}…</span>
+            {#if progress?.value !== undefined}<span class="tabular">{Math.round(progress.value * 100)}%</span>{/if}
           </div>
           <div class={["progress", progress?.value === undefined && "progress--indeterminate"]} role="progressbar" aria-label="Progress" aria-valuemin={0} aria-valuemax={100} aria-valuenow={progress?.value !== undefined ? Math.round(progress.value * 100) : undefined}>
             <div class="progress__bar" style:width={progress?.value !== undefined ? `${Math.max(2, progress.value * 100)}%` : undefined}></div>
           </div>
-          <button class="btn btn--quiet btn--sm" type="button" onclick={() => controller?.abort()}>Cancel</button>
+          <button class="btn btn--ghost btn--sm" type="button" onclick={() => controller?.abort()}>Cancel</button>
         </div>
       {:else}
         <div class="actions">
-          <button class="btn btn--primary btn--lg" type="submit" disabled={!ready}>
+          <button class="btn btn--primary btn--lg actions__run" type="submit" disabled={!ready}>
             <Icon name={tool.icon} /> {tool.name}
           </button>
           {#if !ready && needsFiles && files.length < tool.minFiles}
-            <span class="muted">{tool.minFiles > 1 ? `Add at least ${tool.minFiles} files.` : "Choose a file to begin."}</span>
+            <span class="actions__hint">{tool.minFiles > 1 ? `Add at least ${tool.minFiles} files to continue.` : "Choose a file to continue."}</span>
           {/if}
         </div>
       {/if}
@@ -256,19 +256,51 @@
     display: flex;
     flex-wrap: wrap;
     align-items: center;
+    gap: var(--space-2) var(--space-4);
+  }
+  .actions__hint {
+    font-size: var(--text-sm);
+    color: var(--color-text-muted);
+  }
+  /* On phones the main action rides above the tab bar, always in reach. */
+  @media (max-width: 39.99rem) {
+    .actions {
+      position: sticky;
+      bottom: calc(var(--tabbar-h) + var(--space-5) + env(safe-area-inset-bottom));
+      z-index: var(--layer-sticky);
+      margin-inline: calc(-1 * var(--space-2));
+      padding: var(--space-2);
+      border-radius: var(--radius-lg);
+      background: color-mix(in srgb, var(--color-surface) 88%, transparent);
+      backdrop-filter: blur(10px);
+    }
+    .actions__run {
+      flex: 1 1 100%;
+    }
+    .actions__hint {
+      width: 100%;
+      text-align: center;
+    }
+  }
+  .running {
+    display: grid;
     gap: var(--space-3);
+    padding: var(--space-4);
+    border-radius: var(--radius-md);
+    background: var(--color-sunken);
   }
   .running__row {
     display: flex;
     justify-content: space-between;
     gap: var(--space-3);
-    font-weight: var(--weight-medium);
+    font-weight: var(--weight-semibold);
   }
   .running .btn {
     justify-self: start;
   }
   .advanced-toggle {
     justify-self: start;
+    color: var(--color-accent-text);
   }
   .advanced-toggle :global(.icon) {
     transform: rotate(90deg);

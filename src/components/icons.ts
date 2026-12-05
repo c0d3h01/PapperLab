@@ -54,6 +54,7 @@ export const ICONS = {
   file: '<path d="M6 3h8l4 4v14H6zM14 3v5h5"/>',
   arrow: '<path d="M4 12h16M14 6l6 6-6 6"/>',
   plus: '<path d="M12 4v16M4 12h16"/>',
+  minus: '<path d="M4 12h16"/>',
   trash: '<path d="M4 7h16M9 7V4h6v3M6 7l1 13h10l1-13"/>',
   rotateCw: '<path d="M20 11a8 8 0 1 0-2.3 6.7M20 4v7h-7"/>',
   layers: '<path d="M12 3l9 5-9 5-9-5zM3 12l9 5 9-5M3 16l9 5 9-5"/>',
@@ -79,7 +80,12 @@ export const ICONS = {
   redo: '<path d="M20 10h-9a5 5 0 0 0 0 10h3M20 10l-5-5M20 10l-5 5"/>',
   fit: '<path d="M4 9V4h5M20 9V4h-5M4 15v5h5M20 15v5h-5"/>',
   arrange: '<path d="M4 4h7v7H4zM13 4h7v7h-7zM4 13h7v7H4zM13 13h7v7h-7zM2 7h2M20 7h2M7 2v2M7 20v2"/>',
-  duplicate: '<path d="M8 8h12v12H8zM4 16V4h12M12 12v4M10 14h4"/>'
+  duplicate: '<path d="M8 8h12v12H8zM4 16V4h12M12 12v4M10 14h4"/>',
+  home: '<path d="M4 11l8-7 8 7v9h-5v-6H9v6H4z"/>',
+  tools: '<path d="M4 6h6v6H4zM14 6h6v6h-6zM4 16h6M14 16h6M4 20h6M14 20h6"/>',
+  sliders: '<path d="M4 7h10M18 7h2M4 17h4M12 17h8M14 4v6M8 14v6"/>',
+  more: '<circle cx="5" cy="12" r="1.2"/><circle cx="12" cy="12" r="1.2"/><circle cx="19" cy="12" r="1.2"/>',
+  device: '<path d="M7 3h10v18H7zM11 18h2"/>'
 } as const satisfies Record<string, string>;
 
 export type IconName = keyof typeof ICONS;

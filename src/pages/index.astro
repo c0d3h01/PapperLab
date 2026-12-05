@@ -2,7 +2,7 @@
 import Icon from "~/components/Icon.astro";
 import QuickDrop from "~/components/QuickDrop.svelte";
 import ToolCard from "~/components/ToolCard.astro";
-import { POPULAR_TOOLS, TOOLS } from "~/catalog/tools";
+import { GROUPS, POPULAR_TOOLS, TOOLS, toolHref, toolsByGroup } from "~/catalog/tools";
 import Base from "~/layouts/Base.astro";
 
 const jsonLd = {
@@ -14,68 +14,248 @@ const jsonLd = {
   description: "Free PDF tools that run in your browser: merge, split, compress, convert, edit, sign, redact, OCR and more.",
   offers: { "@type": "Offer", price: "0", priceCurrency: "USD" },
 };
+const popular = POPULAR_TOOLS.slice(0, 12);
 ---
 <Base title="PaperLab" description={`${TOOLS.length} PDF tools that run entirely in your browser. Merge, split, compress, convert, sign, redact, OCR — your files never leave your device.`} jsonLd={jsonLd}>
-  <section class="hero">
-    <div class="shell hero__grid">
-      <div class="stack" style="--stack-gap: var(--space-6)">
-        <span class="label label--accent">Independent PDF workshop · {TOOLS.length} tools</span>
-        <h1 class="hero__title">Every PDF task, <em>on your own device.</em></h1>
-        <p class="lede">Merge, convert, compress, sign, redact, OCR and question your documents. The work happens in this browser tab, so your files are never uploaded anywhere.</p>
-        <div class="hero__actions">
-          <a class="btn btn--primary btn--lg" href="/tools/">Browse all tools <Icon name="arrow" /></a>
-          <a class="btn btn--lg" href="/studio/"><Icon name="studio" /> Open the Studio</a>
-        </div>
-        <dl class="facts">
-          <div><dt>Tools</dt><dd>{TOOLS.length}</dd></div>
-          <div><dt>Uploads</dt><dd>None</dd></div>
-          <div><dt>Accounts</dt><dd>None</dd></div>
-          <div><dt>Watermarks</dt><dd>None</dd></div>
-        </dl>
+  <section class="page hero">
+    <div class="hero__copy">
+      <h1 class="hero__title">Every PDF job, done on this device.</h1>
+      <p class="lede">Merge, convert, compress, sign, redact and ask questions about your documents. The work happens in this browser tab, so your files are never uploaded.</p>
+      <ul class="hero__promises list-plain">
+        <li><Icon name="check" size={18} /> No uploads</li>
+        <li><Icon name="check" size={18} /> No account</li>
+        <li><Icon name="check" size={18} /> No watermarks</li>
+      </ul>
+      <div class="hero__actions">
+        <a class="btn btn--primary btn--lg" href="/tools/"><Icon name="tools" /> Browse {TOOLS.length} tools</a>
+        <a class="btn btn--lg" href="/studio/"><Icon name="studio" /> Open the Studio</a>
       </div>
-      <div class="card card--registered">
-        <span class="label">Start here</span>
-        <h2 style="font-size: var(--text-2xl); margin: var(--space-2) 0 var(--space-5)">Drop a file. We will suggest the right tool.</h2>
+    </div>
+    <div class="hero__desk">
+      <div class="sheet sheet--stack sheet--folded hero__sheet">
         <QuickDrop client:visible />
       </div>
     </div>
   </section>
 
-  <section class="section">
-    <div class="shell">
+  <section class="page section">
+    <div class="section-head section-head--row">
       <div class="section-head">
-        <span class="label">Most used</span>
-        <h2 class="section-title">The everyday bench.</h2>
+        <h2 class="section-title">Start with a popular tool</h2>
+        <p class="muted">The jobs people come back for.</p>
       </div>
-      <div class="tool-grid">{POPULAR_TOOLS.map((t) => <ToolCard tool={t} />)}</div>
+      <a class="btn btn--ghost" href="/tools/">See all {TOOLS.length}</a>
     </div>
+    <div class="tool-grid">{popular.map((t) => <ToolCard tool={t} />)}</div>
   </section>
 
-  <section class="section">
-    <div class="shell how-grid">
-      <div class="section-head">
-        <span class="label">How it works</span>
-        <h2 class="section-title">The browser is the workshop.</h2>
-        <p class="lede">PaperLab ships the engines — pdf.js, pdf-lib, qpdf, Tesseract — to your browser as WebAssembly and JavaScript. Opening a tool downloads code, not your document.</p>
+  <section class="page section">
+    <div class="section-head">
+      <h2 class="section-title">Find a tool by job</h2>
+    </div>
+    <ul class="shelves list-plain">
+      {GROUPS.map((g) => (
+        <li class="shelf" data-group={g.id}>
+          <div class="shelf__head">
+            <a class="shelf__name" href={`/tools/#${g.id}`}><span class="chip__dot" aria-hidden="true"></span>{g.name}</a>
+            <p class="shelf__blurb">{g.blurb}</p>
+          </div>
+          <div class="chips shelf__tools">
+            {toolsByGroup(g.id).map((t) => <a class="chip" href={toolHref(t.id)}><Icon name={t.icon} size={16} />{t.short}</a>)}
+          </div>
+        </li>
+      ))}
+    </ul>
+  </section>
+
+  <section class="page section">
+    <div class="private sheet">
+      <div class="private__intro">
+        <h2 class="section-title">How your files stay private</h2>
+        <p class="muted">PaperLab sends the tools to your browser instead of sending your documents to a server. Opening a tool downloads code, never your file.</p>
       </div>
-      <ol class="steps list-plain">
-        <li class="card"><span class="label">01</span><h3>Choose a file</h3><p class="muted">From your computer or Google Drive. It is read into this tab's memory.</p></li>
-        <li class="card"><span class="label">02</span><h3>Run the tool</h3><p class="muted">Heavy work runs in a background thread so the page stays responsive.</p></li>
-        <li class="card"><span class="label">03</span><h3>Download</h3><p class="muted">Results are created locally. Close the tab and everything is gone.</p></li>
+      <ol class="private__steps list-plain">
+        <li><span class="private__num">1</span><div><h3>Choose a file</h3><p class="muted">From your device or Google Drive. It is read into this tab's memory.</p></div></li>
+        <li><span class="private__num">2</span><div><h3>Run the tool</h3><p class="muted">The work runs in a background thread, so the page stays responsive.</p></div></li>
+        <li><span class="private__num">3</span><div><h3>Download the result</h3><p class="muted">It is created on your device. Close the tab and nothing is left behind.</p></div></li>
       </ol>
-      <p class="muted" style="margin-top: var(--space-6)">AI tools send extracted text — never the file — to Cloudflare Workers AI. Web capture renders public URLs with Cloudflare Browser Run. Both are labelled wherever they appear.</p>
+      <p class="private__note"><Icon name="spark" size={18} /> AI tools send extracted text, never the file, to Cloudflare Workers AI. They are marked “AI” wherever they appear.</p>
     </div>
   </section>
 </Base>
 
 <style>
-  .steps {
+  .hero {
     display: grid;
-    gap: var(--space-4);
-    grid-template-columns: repeat(auto-fit, minmax(14rem, 1fr));
+    gap: var(--space-8);
+    align-items: center;
+    padding-block: var(--space-6) var(--space-4);
   }
-  .steps h3 {
-    font-size: var(--text-lg);
-    margin: var(--space-2) 0;
+  @media (min-width: 60rem) {
+    .hero {
+      grid-template-columns: minmax(0, 1.05fr) minmax(0, 1fr);
+      gap: var(--space-12);
+      padding-block: var(--space-10) var(--space-6);
+    }
+  }
+  .hero__copy {
+    display: grid;
+    gap: var(--space-5);
+  }
+  .hero__title {
+    font-size: var(--text-5xl);
+    line-height: var(--leading-tight);
+    letter-spacing: var(--tracking-display);
+    max-width: 12ch;
+  }
+  .hero__promises {
+    display: flex;
+    flex-wrap: wrap;
+    gap: var(--space-2) var(--space-5);
+    font-weight: var(--weight-semibold);
+    font-size: var(--text-sm);
+  }
+  .hero__promises li {
+    display: inline-flex;
+    align-items: center;
+    gap: var(--space-1-5);
+  }
+  .hero__promises .icon {
+    color: var(--color-success);
+  }
+  .hero__actions {
+    display: flex;
+    flex-wrap: wrap;
+    gap: var(--space-3);
+  }
+  @media (max-width: 39.99rem) {
+    .hero__actions .btn {
+      flex: 1 1 100%;
+    }
+  }
+  .hero__desk {
+    padding: 0 var(--space-3) var(--space-3) 0;
+  }
+  .hero__sheet {
+    --fold: 2.75rem;
+    padding: var(--space-6);
+    transform: rotate(-0.6deg);
+  }
+  @media (min-width: 40rem) {
+    .hero__sheet {
+      padding: var(--space-8);
+    }
+  }
+  .hero__sheet :global(.dropzone) {
+    transform: rotate(0.6deg);
+  }
+
+  .shelves {
+    display: grid;
+    gap: var(--space-2);
+  }
+  .shelf {
+    display: grid;
+    gap: var(--space-3);
+    padding: var(--space-4) 0;
+    border-top: var(--border-thin) solid var(--color-divider);
+  }
+  @media (min-width: 64rem) {
+    .shelf {
+      grid-template-columns: 17rem minmax(0, 1fr);
+      gap: var(--space-8);
+      align-items: center;
+    }
+  }
+  .shelf__head {
+    display: grid;
+    gap: var(--space-1);
+  }
+  .shelf__name {
+    display: inline-flex;
+    align-items: center;
+    gap: var(--space-2);
+    font-family: var(--font-display);
+    font-size: var(--text-xl);
+    color: inherit;
+    text-decoration: none;
+  }
+  .shelf__name:hover {
+    text-decoration: underline;
+    text-decoration-thickness: 1px;
+    text-underline-offset: 0.2em;
+  }
+  .shelf__blurb {
+    font-size: var(--text-sm);
+    color: var(--color-text-muted);
+  }
+  .shelf__tools {
+    flex-wrap: wrap;
+  }
+  @media (max-width: 39.99rem) {
+    .shelf__tools {
+      flex-wrap: nowrap;
+      margin-inline: calc(-1 * var(--gutter));
+      padding-inline: var(--gutter);
+    }
+  }
+  .shelf__tools .chip .icon {
+    color: var(--_ink);
+  }
+
+  .private {
+    display: grid;
+    gap: var(--space-8);
+  }
+  @media (min-width: 64rem) {
+    .private {
+      grid-template-columns: minmax(0, 0.9fr) minmax(0, 1.4fr);
+      gap: var(--space-12);
+    }
+  }
+  .private__intro {
+    display: grid;
+    gap: var(--space-3);
+    align-content: start;
+  }
+  .private__steps {
+    display: grid;
+    gap: var(--space-5);
+  }
+  .private__steps li {
+    display: flex;
+    gap: var(--space-4);
+  }
+  .private__steps h3 {
+    font-size: var(--text-md);
+    margin-bottom: var(--space-1);
+  }
+  .private__num {
+    display: grid;
+    place-items: center;
+    flex: none;
+    width: 2rem;
+    height: 2rem;
+    border-radius: var(--radius-round);
+    background: var(--color-chrome);
+    color: var(--color-on-chrome);
+    font-weight: var(--weight-bold);
+    font-size: var(--text-sm);
+  }
+  .private__note {
+    display: flex;
+    gap: var(--space-2);
+    align-items: flex-start;
+    font-size: var(--text-sm);
+    color: var(--color-text-muted);
+  }
+  @media (min-width: 64rem) {
+    .private__note {
+      grid-column: 1 / -1;
+    }
+  }
+  .private__note .icon {
+    color: var(--color-brass-text);
+    margin-top: 0.1em;
   }
 </style>

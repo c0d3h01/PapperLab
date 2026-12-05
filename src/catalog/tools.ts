@@ -7,13 +7,13 @@ import type { Field, Group, GroupId, Option, Tool } from "./types";
  */
 
 export const GROUPS: Group[] = [
-  { id: "organize", name: "Organize", label: "01 / Arrange", blurb: "Put pages in their place. Combine, split, reorder and impose." },
-  { id: "optimize", name: "Optimize", label: "02 / Refine", blurb: "Slim files down, rebuild damage, make scans searchable." },
-  { id: "convert", name: "Convert", label: "03 / Transform", blurb: "Move cleanly between PDF, Office, images and the web." },
-  { id: "edit", name: "Edit", label: "04 / Mark up", blurb: "Write on pages, number them, stamp them, sign them." },
-  { id: "security", name: "Secure", label: "05 / Protect", blurb: "Lock documents, black out secrets, compare revisions." },
-  { id: "forms", name: "Forms", label: "06 / Fill", blurb: "Read, fill and export AcroForm fields without a printer." },
-  { id: "ai", name: "Read & ask", label: "07 / Understand", blurb: "Summaries, translation and grounded answers with page citations." },
+  { id: "organize", name: "Organize", label: "Arrange pages", blurb: "Put pages in their place. Combine, split, reorder and impose." },
+  { id: "optimize", name: "Optimize", label: "Make files better", blurb: "Slim files down, rebuild damage, make scans searchable." },
+  { id: "convert", name: "Convert", label: "Change the format", blurb: "Move cleanly between PDF, Office, images and the web." },
+  { id: "edit", name: "Edit", label: "Write on pages", blurb: "Write on pages, number them, stamp them, sign them." },
+  { id: "security", name: "Secure", label: "Keep things private", blurb: "Lock documents, black out secrets, compare revisions." },
+  { id: "forms", name: "Forms", label: "Work with forms", blurb: "Read, fill and export AcroForm fields without a printer." },
+  { id: "ai", name: "Read & ask", label: "Understand the content", blurb: "Summaries, translation and grounded answers with page citations." },
 ];
 
 export const GROUP_MAP = Object.fromEntries(GROUPS.map((g) => [g.id, g])) as Record<GroupId, Group>;

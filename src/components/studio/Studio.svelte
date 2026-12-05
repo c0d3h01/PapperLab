@@ -43,6 +43,7 @@
   let style = $state<Style>({ ...DEFAULT_STYLE });
   let zoom = $state(1);
   let deskWidth = $state(800);
+  let showInspector = $state(false);
 
   let signature = $state<{ src: string; aspect: number } | null>(null);
   let placing = $state<{ src: string; aspect: number; kind: "image" | "signature" } | null>(null);
@@ -65,13 +66,16 @@
   let passwordDraft = $state("");
 
   const maxWidth = $derived(Math.max(1, ...pages.map((p) => p.width)));
-  const scale = $derived(Math.min(2.4, Math.max(0.1, ((deskWidth - 48) / maxWidth) * zoom)));
+  // The desk has 12px of padding a side on phones and 24px elsewhere.
+  const scale = $derived(Math.min(2.4, Math.max(0.1, ((deskWidth - (deskWidth < 560 ? 24 : 48)) / maxWidth) * zoom)));
   const tools = $derived(MODE_TOOLS[mode]);
   const visibleMarks = $derived(
     marks.filter((m) => (mode === "redact" ? m.type === "redact" : mode === "crop" ? m.type === "crop" : m.type !== "redact" && m.type !== "crop")),
   );
   const current = $derived(marks.find((m) => m.id === selected) ?? null);
   const exportCount = $derived(mode === "organize" ? order.length : visibleMarks.length);
+  const exportBlocked = $derived(mode !== "organize" && mode !== "redact" && exportCount === 0);
+  const exportHint = $derived(mode === "crop" ? "Draw a crop area first" : mode === "sign" ? "Place a signature or some text first" : "Add something to a page first");
 
   onMount(() => {
     if (!fixed) {
@@ -91,6 +95,7 @@
       tool = m === "crop" ? "crop" : m === "redact" ? "redact" : "select";
       selected = null;
       placing = null;
+      showInspector = false;
     });
   });
 
@@ -357,7 +362,7 @@
 
 <div class="studio">
   {#if !fixed}
-    <div class="modes segmented" role="tablist" aria-label="Studio mode">
+    <div class="modes segmented" role="radiogroup" aria-label="Studio mode">
       {#each MODES as m}
         <label class="segmented__option"><input type="radio" name="studio-mode" checked={mode === m.id} onchange={() => setMode(m.id)} /><span><Icon name={m.icon} size={16} /> {m.label}</span></label>
       {/each}
@@ -365,172 +370,195 @@
   {/if}
 
   {#if result}
-    <div class="panel">
+    <div class="panel studio__sheet">
       <Results {result} toolId={MODES.find((m) => m.id === mode)!.tool} onreset={() => (result = null)} resetLabel="Back to the Studio" />
     </div>
   {:else if !file || (!pdf && !loading)}
-    <div class="panel">
+    <div class="panel studio__sheet">
       <Dropzone accept=".pdf,application/pdf" label="Open a PDF" hint="Pages render in this tab with pdf.js. Nothing is uploaded." {onfiles} />
     </div>
   {:else if loading || !pdf}
-    <div class="panel loading" aria-live="polite"><span class="progress progress--indeterminate"><span class="progress__bar"></span></span> Opening {file.name}…</div>
+    <div class="panel studio__sheet loading" aria-live="polite"><span class="progress progress--indeterminate"><span class="progress__bar"></span></span> Opening {file.name}…</div>
   {:else}
-    <div class="toolbar" role="toolbar" aria-label="Studio tools">
-      <div class="toolbar__group">
-        {#each tools as t}
-          <button class={["btn btn--icon btn--sm", tool === t && "is-active"]} type="button" aria-pressed={tool === t} title={TOOL_LABEL[t]} aria-label={TOOL_LABEL[t]} onclick={() => pickTool(t)}>
-            <Icon name={TOOL_ICON[t]} size={18} />
+    <div class="frame" class:frame--organize={mode === "organize"}>
+      <div class="bar">
+        <div class="bar__file">
+          <span class="bar__name" title={file.name}>{file.name}</span>
+          <span class="bar__meta">{pages.length} {pages.length === 1 ? "page" : "pages"}{#if mode !== "organize" && visibleMarks.length}, {visibleMarks.length} {visibleMarks.length === 1 ? "change" : "changes"}{/if}</span>
+        </div>
+        <div class="bar__group">
+          <button class="btn btn--quiet btn--icon btn--sm" type="button" aria-label="Undo" title="Undo (Ctrl+Z)" disabled={!canUndo} onclick={undo}><Icon name="undo" size={18} /></button>
+          <button class="btn btn--quiet btn--icon btn--sm" type="button" aria-label="Redo" title="Redo (Ctrl+Shift+Z)" disabled={!canRedo} onclick={redo}><Icon name="redo" size={18} /></button>
+        </div>
+        {#if mode !== "organize"}
+          <div class="bar__group bar__zoom">
+            <button class="btn btn--quiet btn--icon btn--sm" type="button" aria-label="Zoom out" disabled={zoom <= 0.4} onclick={() => (zoom = Math.max(0.4, +(zoom - 0.2).toFixed(2)))}><Icon name="minus" size={18} /></button>
+            <button class="btn btn--quiet btn--sm tabular" type="button" title="Fit to width" onclick={() => (zoom = 1)}>{Math.round(zoom * 100)}%</button>
+            <button class="btn btn--quiet btn--icon btn--sm" type="button" aria-label="Zoom in" disabled={zoom >= 3} onclick={() => (zoom = Math.min(3, +(zoom + 0.2).toFixed(2)))}><Icon name="plus" size={18} /></button>
+          </div>
+        {/if}
+        <div class="bar__end">
+          <button class="btn btn--quiet btn--sm" type="button" onclick={() => ((file = null), (pdf = null))}>Close</button>
+          <button class="btn btn--primary btn--sm bar__export" type="button" onclick={exportPdf} aria-busy={running} disabled={running || exportBlocked} title={exportBlocked ? exportHint : undefined}>
+            <Icon name="download" size={16} /> {running ? (progress?.label ?? "Working") : "Export PDF"}
           </button>
-        {/each}
-      </div>
-      <div class="toolbar__group">
-        <button class="btn btn--quiet btn--icon btn--sm" type="button" aria-label="Undo" title="Undo (Ctrl+Z)" disabled={!canUndo} onclick={undo}><Icon name="undo" size={18} /></button>
-        <button class="btn btn--quiet btn--icon btn--sm" type="button" aria-label="Redo" title="Redo (Ctrl+Shift+Z)" disabled={!canRedo} onclick={redo}><Icon name="redo" size={18} /></button>
-      </div>
-      {#if mode !== "organize"}
-        <div class="toolbar__group">
-          <button class="btn btn--quiet btn--icon btn--sm" type="button" aria-label="Zoom out" disabled={zoom <= 0.4} onclick={() => (zoom = Math.max(0.4, +(zoom - 0.2).toFixed(2)))}>−</button>
-          <button class="btn btn--quiet btn--sm mono" type="button" title="Fit width" onclick={() => (zoom = 1)}>{Math.round(zoom * 100)}%</button>
-          <button class="btn btn--quiet btn--icon btn--sm" type="button" aria-label="Zoom in" disabled={zoom >= 3} onclick={() => (zoom = Math.min(3, +(zoom + 0.2).toFixed(2)))}><Icon name="plus" size={18} /></button>
         </div>
-      {/if}
-      <span class="toolbar__file" title={file.name}>{file.name} · {pages.length} p.</span>
-      <button class="btn btn--quiet btn--sm" type="button" onclick={() => ((file = null), (pdf = null))}>Close</button>
-      <button class="btn btn--primary btn--sm" type="button" onclick={exportPdf} aria-busy={running} disabled={running || (mode !== "organize" && mode !== "redact" && exportCount === 0)}>
-        <Icon name="download" size={16} /> {running ? (progress?.label ?? "Working") : "Export PDF"}
-      </button>
-    </div>
+      </div>
 
-    <div class="studio__body">
-      {#if mode === "organize"}
-        <div class="desk desk--grid">
-          <Organizer {pdf} {pages} bind:order onbegin={begin} />
-        </div>
-      {:else}
-        <div class="desk" bind:clientWidth={deskWidth}>
-          {#each pages as info, i}
-            <div class="desk__page">
-              <PageView {pdf} index={i} width={info.width * scale} aspect={info.height / info.width}>
-                <MarkLayer
-                  page={i}
-                  {info}
-                  {scale}
-                  marks={visibleMarks.filter((m) => m.page === i)}
-                  {tool}
-                  {style}
-                  bind:selected
-                  {placing}
-                  onbegin={begin}
-                  oncreate={create}
-                  onremove={remove}
-                />
-              </PageView>
-              <span class="desk__number mono">{i + 1} / {pages.length}</span>
-            </div>
+      <div class="work">
+        <div class="dock" class:dock--solo={tools.length === 0} role="toolbar" aria-label="Studio tools">
+          {#each tools as t}
+            <button class="dock__tool" class:is-active={tool === t} type="button" aria-pressed={tool === t} title={TOOL_LABEL[t]} aria-label={TOOL_LABEL[t]} onclick={() => pickTool(t)}>
+              <Icon name={TOOL_ICON[t]} size={20} />
+              <span class="dock__label">{TOOL_LABEL[t]}</span>
+            </button>
           {/each}
+          <button class="dock__tool dock__options" class:is-active={showInspector} type="button" aria-expanded={showInspector} aria-controls="studio-inspector" onclick={() => (showInspector = !showInspector)}>
+            <Icon name="sliders" size={20} />
+            <span class="dock__label">Options</span>
+            {#if current}<span class="dock__dot" aria-hidden="true"></span>{/if}
+          </button>
         </div>
-      {/if}
 
-      <aside class="inspector stack" style="--stack-gap: var(--space-5)" aria-label="Properties">
         {#if mode === "organize"}
-          <div class="stack" style="--stack-gap: var(--space-2)">
-            <span class="label">Organize</span>
-            <p class="muted">Drag pages to reorder, or use the buttons under each page. Removed pages are left out of the export; nothing changes in the original file.</p>
-            <button class="btn btn--sm" type="button" onclick={() => (begin(), (order = pages.map((_, i) => ({ key: uid(), source: i, rotate: 0 }))))}>Reset order</button>
-            <button class="btn btn--sm" type="button" onclick={() => (begin(), (order = [...order].reverse()))}>Reverse order</button>
+          <div class="desk desk--grid">
+            <Organizer {pdf} {pages} bind:order onbegin={begin} />
           </div>
-        {:else if mode === "crop"}
-          <div class="stack" style="--stack-gap: var(--space-2)">
-            <span class="label">Crop</span>
-            <p class="muted">Drag on a page to mark the area to keep. Content outside stays in the file but is hidden by the crop box.</p>
-            <button class="btn btn--sm" type="button" disabled={!marks.some((m) => m.type === "crop")} onclick={cropAllPages}>Apply this crop to every page</button>
-          </div>
-        {:else if mode === "redact"}
-          <div class="stack" style="--stack-gap: var(--space-3)">
-            <span class="label">Redact</span>
-            <p class="muted">Draw black boxes over anything to remove, and/or search for words and patterns below. Affected pages are rebuilt as images, so the text underneath is gone for good.</p>
-            <div class="fields">
-              {#each relevantFields as field (field.key)}
-                <Field {field} bind:value={redactValues[field.key]} idPrefix="studio-redact" />
-              {/each}
-            </div>
-          </div>
-        {:else if mode === "sign"}
-          <div class="stack" style="--stack-gap: var(--space-3)">
-            <span class="label">Signature</span>
-            {#if signature}
-              <img class="sig-preview" src={signature.src} alt="Your signature" />
-              <div class="row">
-                <button class="btn btn--sm btn--primary" type="button" onclick={() => pickTool("signature")}>Place signature</button>
-                <button class="btn btn--sm" type="button" onclick={() => (showPad = true)}>Change</button>
+        {:else}
+          <div class="desk" bind:clientWidth={deskWidth}>
+            {#each pages as info, i}
+              <div class="desk__page">
+                <PageView {pdf} index={i} width={info.width * scale} aspect={info.height / info.width}>
+                  <MarkLayer
+                    page={i}
+                    {info}
+                    {scale}
+                    marks={visibleMarks.filter((m) => m.page === i)}
+                    {tool}
+                    {style}
+                    bind:selected
+                    {placing}
+                    onbegin={begin}
+                    oncreate={create}
+                    onremove={remove}
+                  />
+                </PageView>
+                <span class="desk__number">Page {i + 1} of {pages.length}</span>
               </div>
-            {:else}
-              <button class="btn btn--primary" type="button" onclick={() => (showPad = true)}><Icon name="sign" size={18} /> Create your signature</button>
-            {/if}
-            <div class="field"><label class="field__label" for="sign-signer">Signer name</label><input class="input" id="sign-signer" bind:value={signValues.signer} autocomplete="name" /></div>
-            <div class="field"><label class="field__label" for="sign-reason">Reason (optional)</label><input class="input" id="sign-reason" bind:value={signValues.reason} placeholder="Approved" /></div>
-            <label class="switch"><input class="switch__input" type="checkbox" role="switch" bind:checked={signValues.certificate} /><span class="switch__text"><span>Add a certificate page</span><span class="field__help">Signer, time and the original's SHA-256 fingerprint.</span></span></label>
+            {/each}
           </div>
         {/if}
 
-        {#if (mode === "edit" || mode === "sign") && !["image", "signature"].includes(current?.type ?? tool)}
-          {@const t = current?.type ?? tool}
-          <div class="stack" style="--stack-gap: var(--space-3)">
-            <span class="label">{current ? `Selected: ${TOOL_LABEL[current.type as DrawTool] ?? current.type}` : TOOL_LABEL[tool]}</span>
-            {#if t === "text"}
-              {@const m = current?.type === "text" ? current : null}
+        <aside class="inspector" class:inspector--open={showInspector} id="studio-inspector" aria-label="Options">
+          <div class="inspector__head">
+            <h2 class="inspector__title">Options</h2>
+            <button class="btn btn--quiet btn--icon btn--sm" type="button" aria-label="Close options" onclick={() => (showInspector = false)}><Icon name="close" size={18} /></button>
+          </div>
+          {#if mode === "organize"}
+            <div class="inspector__section">
+              <h3 class="label">Organize</h3>
+              <p class="muted">Drag pages to reorder, or use the buttons under each page. Removed pages are left out of the export; nothing changes in the original file.</p>
               <div class="row">
-                <select class="select" aria-label="Font" value={m?.font ?? style.font} onchange={(e) => setStyle("font", e.currentTarget.value as Style["font"])}>
-                  <option value="sans">Sans</option><option value="serif">Serif</option><option value="mono">Mono</option>
-                </select>
-                <input class="input size" type="number" min="4" max="144" aria-label="Font size" value={m?.size ?? style.size} onchange={(e) => setStyle("size", clamp(e.currentTarget.valueAsNumber || 12, 4, 144))} />
+                <button class="btn btn--sm btn--ghost" type="button" onclick={() => (begin(), (order = pages.map((_, i) => ({ key: uid(), source: i, rotate: 0 }))))}>Reset order</button>
+                <button class="btn btn--sm btn--ghost" type="button" onclick={() => (begin(), (order = [...order].reverse()))}>Reverse order</button>
               </div>
-              <div class="row">
-                <button class={["btn btn--sm btn--icon", (m?.bold ?? style.bold) && "is-active"]} type="button" aria-pressed={m?.bold ?? style.bold} aria-label="Bold" onclick={() => setStyle("bold", !(m?.bold ?? style.bold))}><b>B</b></button>
-                <button class={["btn btn--sm btn--icon", (m?.italic ?? style.italic) && "is-active"]} type="button" aria-pressed={m?.italic ?? style.italic} aria-label="Italic" onclick={() => setStyle("italic", !(m?.italic ?? style.italic))}><i>I</i></button>
-                <input class="input swatch" type="color" aria-label="Text colour" value={m?.color ?? style.color} onchange={(e) => setStyle("color", e.currentTarget.value)} />
-              </div>
-            {:else if t === "rect" || t === "ellipse" || t === "line" || t === "arrow" || t === "ink"}
-              <div class="row">
-                <input class="input swatch" type="color" aria-label="Stroke colour" value={style.color} onchange={(e) => setStyle("color", e.currentTarget.value)} />
-                <label class="inline">Width <input class="input size" type="number" min="0.5" max="24" step="0.5" value={style.strokeWidth} onchange={(e) => setStyle("strokeWidth", clamp(e.currentTarget.valueAsNumber || 1, 0.5, 24))} /></label>
-              </div>
-              {#if t === "rect" || t === "ellipse"}
-                <label class="switch"><input class="switch__input" type="checkbox" role="switch" checked={style.fill !== null} onchange={(e) => setStyle("fill", e.currentTarget.checked ? style.color : null)} /><span class="switch__text">Fill</span></label>
-              {/if}
-              <label class="inline">Opacity <input type="range" min="0.1" max="1" step="0.05" value={style.opacity} onchange={(e) => setStyle("opacity", e.currentTarget.valueAsNumber)} /></label>
-            {:else if t === "highlight"}
-              <div class="row">
-                {#each ["#ffd400", "#7cf29c", "#7cc7ff", "#ff9ecf"] as c}
-                  <button class={["btn btn--icon btn--sm", style.highlight === c && "is-active"]} type="button" aria-label="Highlight colour {c}" onclick={() => setStyle("highlight", c)}><span class="dot" style:background={c}></span></button>
+            </div>
+          {:else if mode === "crop"}
+            <div class="inspector__section">
+              <h3 class="label">Crop</h3>
+              <p class="muted">Drag on a page to mark the area to keep. Content outside stays in the file but is hidden by the crop box.</p>
+              <button class="btn btn--sm btn--ghost" type="button" disabled={!marks.some((m) => m.type === "crop")} onclick={cropAllPages}>Apply this crop to every page</button>
+            </div>
+          {:else if mode === "redact"}
+            <div class="inspector__section">
+              <h3 class="label">Redact</h3>
+              <p class="muted">Draw black boxes over anything to remove, or search for words and patterns below. Affected pages are rebuilt as images, so the text underneath is gone for good.</p>
+              <div class="fields">
+                {#each relevantFields as field (field.key)}
+                  <Field {field} bind:value={redactValues[field.key]} idPrefix="studio-redact" />
                 {/each}
               </div>
-            {:else if t === "whiteout"}
-              <p class="muted">Covers content with white. The text underneath remains in the file — use Redact to remove it.</p>
-            {:else if t === "select" && !current}
-              <p class="muted">Pick a tool, then click or drag on a page. Select a mark to move it, resize it from its corner, or nudge it with the arrow keys.</p>
-            {/if}
-          </div>
-        {/if}
+            </div>
+          {:else if mode === "sign"}
+            <div class="inspector__section">
+              <h3 class="label">Signature</h3>
+              {#if signature}
+                <img class="sig-preview" src={signature.src} alt="Your signature" />
+                <div class="row">
+                  <button class="btn btn--sm btn--primary" type="button" onclick={() => pickTool("signature")}>Place signature</button>
+                  <button class="btn btn--sm btn--ghost" type="button" onclick={() => (showPad = true)}>Change</button>
+                </div>
+              {:else}
+                <button class="btn btn--primary" type="button" onclick={() => (showPad = true)}><Icon name="sign" size={18} /> Create your signature</button>
+              {/if}
+              <div class="field"><label class="field__label" for="sign-signer">Signer name</label><input class="input" id="sign-signer" bind:value={signValues.signer} autocomplete="name" /></div>
+              <div class="field"><label class="field__label" for="sign-reason">Reason (optional)</label><input class="input" id="sign-reason" bind:value={signValues.reason} placeholder="Approved" /></div>
+              <label class="switch"><input class="switch__input" type="checkbox" role="switch" bind:checked={signValues.certificate} /><span class="switch__text"><span>Add a certificate page</span><span class="field__help">Signer, time and the original's SHA-256 fingerprint.</span></span></label>
+            </div>
+          {/if}
 
-        {#if current}
-          <div class="row">
-            {#if mode !== "crop"}<button class="btn btn--sm" type="button" onclick={duplicateSelected}><Icon name="duplicate" size={16} /> Duplicate</button>{/if}
-            <button class="btn btn--sm btn--danger" type="button" onclick={deleteSelected}><Icon name="trash" size={16} /> Delete</button>
-          </div>
-        {/if}
+          {#if (mode === "edit" || mode === "sign") && !["image", "signature"].includes(current?.type ?? tool)}
+            {@const t = current?.type ?? tool}
+            <div class="inspector__section">
+              <h3 class="label">{current ? `Selected: ${TOOL_LABEL[current.type as DrawTool] ?? current.type}` : TOOL_LABEL[tool]}</h3>
+              {#if t === "text"}
+                {@const m = current?.type === "text" ? current : null}
+                <div class="row">
+                  <select class="select" aria-label="Font" value={m?.font ?? style.font} onchange={(e) => setStyle("font", e.currentTarget.value as Style["font"])}>
+                    <option value="sans">Sans</option><option value="serif">Serif</option><option value="mono">Mono</option>
+                  </select>
+                  <input class="input size" type="number" min="4" max="144" aria-label="Font size" value={m?.size ?? style.size} onchange={(e) => setStyle("size", clamp(e.currentTarget.valueAsNumber || 12, 4, 144))} />
+                </div>
+                <div class="row">
+                  <button class="btn btn--sm btn--icon btn--ghost" class:is-active={m?.bold ?? style.bold} type="button" aria-pressed={m?.bold ?? style.bold} aria-label="Bold" onclick={() => setStyle("bold", !(m?.bold ?? style.bold))}><b>B</b></button>
+                  <button class="btn btn--sm btn--icon btn--ghost" class:is-active={m?.italic ?? style.italic} type="button" aria-pressed={m?.italic ?? style.italic} aria-label="Italic" onclick={() => setStyle("italic", !(m?.italic ?? style.italic))}><i>I</i></button>
+                  <input class="input swatch" type="color" aria-label="Text colour" value={m?.color ?? style.color} onchange={(e) => setStyle("color", e.currentTarget.value)} />
+                </div>
+              {:else if t === "rect" || t === "ellipse" || t === "line" || t === "arrow" || t === "ink"}
+                <div class="row">
+                  <input class="input swatch" type="color" aria-label="Stroke colour" value={style.color} onchange={(e) => setStyle("color", e.currentTarget.value)} />
+                  <label class="inline">Width <input class="input size" type="number" min="0.5" max="24" step="0.5" value={style.strokeWidth} onchange={(e) => setStyle("strokeWidth", clamp(e.currentTarget.valueAsNumber || 1, 0.5, 24))} /></label>
+                </div>
+                {#if t === "rect" || t === "ellipse"}
+                  <label class="switch"><input class="switch__input" type="checkbox" role="switch" checked={style.fill !== null} onchange={(e) => setStyle("fill", e.currentTarget.checked ? style.color : null)} /><span class="switch__text">Fill</span></label>
+                {/if}
+                <label class="inline inline--wide">Opacity <input type="range" min="0.1" max="1" step="0.05" value={style.opacity} onchange={(e) => setStyle("opacity", e.currentTarget.valueAsNumber)} /></label>
+              {:else if t === "highlight"}
+                <div class="row">
+                  {#each ["#ffd400", "#7cf29c", "#7cc7ff", "#ff9ecf"] as c}
+                    <button class="btn btn--icon btn--sm btn--ghost" class:is-active={style.highlight === c} type="button" aria-label="Highlight colour {c}" onclick={() => setStyle("highlight", c)}><span class="dot" style:background={c}></span></button>
+                  {/each}
+                </div>
+              {:else if t === "whiteout"}
+                <p class="muted">Covers content with white. The text underneath remains in the file; use Redact to remove it.</p>
+              {:else if t === "select" && !current}
+                <p class="muted">Pick a tool, then tap or drag on a page. Select a mark to move it, resize it from its corner, or nudge it with the arrow keys.</p>
+              {/if}
+            </div>
+          {/if}
 
-        {#if mode !== "organize" && visibleMarks.length}
-          <div class="stack" style="--stack-gap: var(--space-2)">
-            <span class="label">On the pages ({visibleMarks.length})</span>
-            <ul class="mark-list list-plain">
-              {#each visibleMarks as m (m.id)}
-                <li><button class={["mark-list__item", selected === m.id && "is-active"]} type="button" onclick={() => (selected = m.id)}><span class="mono">p.{m.page + 1}</span> {markLabel(m)}</button></li>
-              {/each}
-            </ul>
-          </div>
-        {/if}
-      </aside>
+          {#if current}
+            <div class="row">
+              {#if mode !== "crop"}<button class="btn btn--sm btn--ghost" type="button" onclick={duplicateSelected}><Icon name="duplicate" size={16} /> Duplicate</button>{/if}
+              <button class="btn btn--sm btn--danger" type="button" onclick={deleteSelected}><Icon name="trash" size={16} /> Delete</button>
+            </div>
+          {/if}
+
+          {#if mode !== "organize" && visibleMarks.length}
+            <div class="inspector__section">
+              <h3 class="label">On the pages ({visibleMarks.length})</h3>
+              <ul class="mark-list list-plain">
+                {#each visibleMarks as m (m.id)}
+                  <li><button class="mark-list__item" class:is-active={selected === m.id} type="button" onclick={() => (selected = m.id)}><span class="mark-list__page">p. {m.page + 1}</span> {markLabel(m)}</button></li>
+                {/each}
+              </ul>
+            </div>
+          {:else if exportBlocked}
+            <p class="inspector__hint"><Icon name="warning" size={16} /> {exportHint} to enable Export.</p>
+          {/if}
+        </aside>
+        {#if showInspector}<button class="scrim" type="button" aria-label="Close options" tabindex="-1" onclick={() => (showInspector = false)}></button>{/if}
+      </div>
     </div>
   {/if}
 </div>
@@ -561,82 +589,241 @@
   .studio {
     display: grid;
     gap: var(--space-4);
+    min-width: 0;
   }
   .modes {
     justify-self: start;
-    flex-wrap: wrap;
+    max-width: 100%;
+    flex-wrap: nowrap;
+    overflow-x: auto;
+    scrollbar-width: none;
+  }
+  .modes :global(.segmented__option span) {
+    white-space: nowrap;
+  }
+  .studio__sheet {
+    max-width: 52rem;
   }
   .loading {
     display: grid;
     gap: var(--space-3);
   }
-  .toolbar {
-    position: sticky;
-    top: var(--header-h);
-    z-index: var(--layer-sticky);
+
+  /* ---- Frame: bar on top, then dock | desk | inspector ----------------- */
+  .frame {
+    display: grid;
+    grid-template-rows: auto minmax(0, 1fr);
+    min-width: 0;
+    border-radius: var(--radius-lg);
+    background: var(--color-surface);
+    box-shadow: var(--shadow-sheet);
+    overflow: clip;
+  }
+  @media (min-width: 40rem) {
+    .frame {
+      height: calc(100dvh - var(--topbar-h) - var(--space-6));
+      min-height: 32rem;
+    }
+  }
+  .bar {
     display: flex;
     flex-wrap: wrap;
     align-items: center;
-    gap: var(--space-2) var(--space-4);
-    padding: var(--space-2) var(--space-3);
+    gap: var(--space-1) var(--space-2);
+    padding: var(--space-2) var(--space-2) var(--space-2) var(--space-4);
+    border-bottom: var(--border-thin) solid var(--color-divider);
     background: var(--color-surface);
-    border: var(--border-thin) solid var(--color-border-strong);
-    box-shadow: var(--shadow-print-sm);
   }
-  .toolbar__group {
-    display: flex;
-    gap: var(--space-1);
+  @media (max-width: 39.99rem) {
+    .bar {
+      position: sticky;
+      top: var(--topbar-h);
+      z-index: var(--layer-sticky);
+      padding-left: var(--space-3);
+    }
   }
-  .toolbar__group + .toolbar__group {
-    padding-left: var(--space-3);
-    border-left: var(--border-thin) solid var(--color-divider);
-  }
-  .toolbar__file {
-    flex: 1 1 8rem;
+  .bar__file {
+    display: grid;
+    flex: 1 1 9rem;
     min-width: 0;
+    line-height: var(--leading-snug);
+  }
+  .bar__name {
     overflow: hidden;
     text-overflow: ellipsis;
     white-space: nowrap;
-    color: var(--color-text-muted);
+    font-weight: var(--weight-semibold);
     font-size: var(--text-sm);
-    text-align: right;
   }
-  :global(.btn.is-active),
-  .mark-list__item.is-active {
-    background: var(--color-accent-tint);
-    border-color: var(--color-accent);
-    color: var(--color-accent-text);
+  .bar__meta {
+    font-size: var(--text-xs);
+    color: var(--color-text-muted);
   }
-  .studio__body {
+  .bar__group {
+    display: flex;
+    align-items: center;
+    gap: var(--space-0-5);
+    padding: 0 var(--space-1);
+    border-left: var(--border-thin) solid var(--color-divider);
+  }
+  .bar__end {
+    display: flex;
+    align-items: center;
+    gap: var(--space-1);
+    margin-left: auto;
+  }
+  @media (max-width: 39.99rem) {
+    .bar__zoom {
+      display: none;
+    }
+    .bar__group {
+      border-left: 0;
+    }
+  }
+
+  .work {
+    position: relative;
     display: grid;
-    gap: var(--space-4);
     grid-template-columns: minmax(0, 1fr);
-    align-items: start;
+    min-height: 0;
+    min-width: 0;
   }
-  @media (min-width: 64rem) {
-    .studio__body {
-      grid-template-columns: minmax(0, 1fr) 18rem;
+  @media (min-width: 40rem) {
+    .work {
+      grid-template-columns: auto minmax(0, 1fr);
     }
-    .inspector {
+  }
+  @media (min-width: 72rem) {
+    .work {
+      grid-template-columns: auto minmax(0, 1fr) 19rem;
+    }
+  }
+
+  /* ---- Dock: tools. Left column on larger screens, a bottom strip on phones. */
+  .dock {
+    display: flex;
+    gap: var(--space-1);
+    padding: var(--space-2);
+    background: var(--color-chrome);
+    scrollbar-width: none;
+  }
+  @media (min-width: 40rem) {
+    .dock {
+      flex-direction: column;
+      overflow-y: auto;
+    }
+  }
+  @media (max-width: 39.99rem) {
+    .dock {
       position: sticky;
-      top: calc(var(--header-h) + 4.5rem);
-      max-height: calc(100vh - var(--header-h) - 6rem);
-      overflow: auto;
+      bottom: calc(var(--tabbar-h) + var(--space-5) + env(safe-area-inset-bottom));
+      z-index: var(--layer-sticky);
+      order: 2;
+      margin: 0 var(--space-2) var(--space-2);
+      border-radius: var(--radius-lg);
+      overflow-x: auto;
+      box-shadow: var(--shadow-float);
     }
   }
+  .dock__tool {
+    position: relative;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    gap: var(--space-0-5);
+    flex: none;
+    min-width: 3.5rem;
+    min-height: 3.25rem;
+    padding: var(--space-1);
+    border: 0;
+    border-radius: var(--radius-sm);
+    background: transparent;
+    color: var(--color-on-chrome-muted);
+    cursor: pointer;
+    transition: background var(--duration-fast), color var(--duration-fast);
+    -webkit-tap-highlight-color: transparent;
+  }
+  .dock__tool:hover {
+    background: var(--color-chrome-raised);
+    color: var(--color-on-chrome);
+  }
+  .dock__tool.is-active {
+    background: var(--color-brass);
+    color: var(--color-on-brass);
+  }
+  .dock__label {
+    font-size: var(--text-2xs);
+    font-weight: var(--weight-semibold);
+    line-height: 1.1;
+    white-space: nowrap;
+  }
+  .dock__options {
+    margin-top: auto;
+  }
+  @media (max-width: 39.99rem) {
+    .dock__options {
+      margin: 0 0 0 auto;
+    }
+    .dock--solo {
+      justify-self: end;
+      width: max-content;
+      padding: var(--space-1);
+      border-radius: var(--radius-pill);
+    }
+    .dock--solo .dock__tool {
+      flex-direction: row;
+      gap: var(--space-2);
+      min-height: var(--size-control-md);
+      padding-inline: var(--space-4);
+      border-radius: var(--radius-pill);
+    }
+    .dock--solo .dock__label {
+      font-size: var(--text-sm);
+    }
+  }
+  @media (min-width: 72rem) {
+    .dock__options {
+      display: none;
+    }
+  }
+  .dock__dot {
+    position: absolute;
+    top: var(--space-1-5);
+    right: var(--space-2);
+    width: 0.5rem;
+    height: 0.5rem;
+    border-radius: var(--radius-round);
+    background: var(--color-highlight);
+  }
+
+  /* ---- Desk: the pages ------------------------------------------------- */
   .desk {
     display: grid;
     justify-items: center;
+    align-content: start;
     gap: var(--space-6);
-    padding: var(--space-6);
+    min-width: 0;
+    padding: var(--space-3);
     background: var(--color-desk);
-    border: var(--border-thin) solid var(--color-divider);
-    min-height: 60vh;
-    max-height: 80vh;
     overflow: auto;
+    overscroll-behavior: contain;
+  }
+  @media (min-width: 35rem) {
+    .desk {
+      padding: var(--space-6);
+    }
+  }
+  @media (max-width: 39.99rem) {
+    .desk {
+      min-height: 60vh;
+      overflow-x: auto;
+      overflow-y: visible;
+    }
   }
   .desk--grid {
     display: block;
+    justify-items: stretch;
   }
   .desk__page {
     display: grid;
@@ -646,11 +833,99 @@
   .desk__number {
     font-size: var(--text-xs);
     color: var(--color-text-muted);
+    font-variant-numeric: tabular-nums;
   }
+
+  /* ---- Inspector: right column on wide screens, a bottom sheet otherwise. */
   .inspector {
-    padding: var(--space-4);
+    display: grid;
+    align-content: start;
+    gap: var(--space-5);
+    padding: var(--space-4) var(--space-5) var(--space-6);
     background: var(--color-surface);
-    border: var(--border-thin) solid var(--color-border);
+    overflow-y: auto;
+  }
+  @media (min-width: 72rem) {
+    .inspector {
+      border-left: var(--border-thin) solid var(--color-divider);
+    }
+    .inspector__head {
+      display: none;
+    }
+  }
+  @media (max-width: 71.99rem) {
+    .inspector {
+      position: fixed;
+      left: 0;
+      right: 0;
+      bottom: 0;
+      z-index: var(--layer-modal);
+      max-height: min(70dvh, 36rem);
+      padding-bottom: calc(var(--space-6) + env(safe-area-inset-bottom));
+      border-radius: var(--radius-xl) var(--radius-xl) 0 0;
+      box-shadow: var(--shadow-float);
+      transform: translateY(105%);
+      visibility: hidden;
+      transition: transform var(--duration-base) var(--ease-out), visibility 0s linear var(--duration-base);
+    }
+    .inspector--open {
+      transform: none;
+      visibility: visible;
+      transition: transform var(--duration-base) var(--ease-out);
+    }
+  }
+  @media (min-width: 40rem) and (max-width: 71.99rem) {
+    .inspector {
+      left: auto;
+      top: var(--space-3);
+      right: var(--space-3);
+      bottom: var(--space-3);
+      width: 22rem;
+      max-height: none;
+      border-radius: var(--radius-lg);
+      transform: translateX(110%);
+    }
+  }
+  .scrim {
+    position: fixed;
+    inset: 0;
+    z-index: var(--layer-overlay);
+    border: 0;
+    background: color-mix(in srgb, var(--color-chrome) 35%, transparent);
+  }
+  @media (min-width: 72rem) {
+    .scrim {
+      display: none;
+    }
+  }
+  .inspector__head {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+  }
+  .inspector__title {
+    font-size: var(--text-xl);
+  }
+  .inspector__section {
+    display: grid;
+    gap: var(--space-3);
+  }
+  .inspector__section .label {
+    font-family: var(--font-body);
+  }
+  .inspector__hint {
+    display: flex;
+    gap: var(--space-2);
+    align-items: flex-start;
+    padding: var(--space-3);
+    border-radius: var(--radius-sm);
+    background: var(--color-warning-tint);
+    font-size: var(--text-sm);
+  }
+  .inspector__hint :global(.icon) {
+    flex: none;
+    margin-top: 0.1em;
+    color: var(--color-warning);
   }
   .row {
     display: flex;
@@ -658,11 +933,18 @@
     align-items: center;
     gap: var(--space-2);
   }
+  .row .select {
+    flex: 1;
+    width: auto;
+  }
   .inline {
     display: inline-flex;
     align-items: center;
     gap: var(--space-2);
     font-size: var(--text-sm);
+  }
+  .inline--wide {
+    display: flex;
   }
   .size {
     width: 5rem;
@@ -670,10 +952,11 @@
   .swatch {
     width: 3rem;
     padding: var(--space-1);
+    cursor: pointer;
   }
   .dot {
-    width: 1rem;
-    height: 1rem;
+    width: 1.125rem;
+    height: 1.125rem;
     border-radius: var(--radius-round);
     border: var(--border-thin) solid var(--color-border);
   }
@@ -682,6 +965,7 @@
     max-width: 100%;
     justify-self: start;
     padding: var(--space-2);
+    border-radius: var(--radius-sm);
     background: var(--color-document);
     border: var(--border-thin) solid var(--color-divider);
   }
@@ -690,12 +974,15 @@
     max-height: 14rem;
     overflow: auto;
     border: var(--border-thin) solid var(--color-divider);
+    border-radius: var(--radius-sm);
   }
   .mark-list__item {
     width: 100%;
     display: flex;
     gap: var(--space-2);
-    padding: var(--space-1-5) var(--space-2);
+    min-height: var(--size-control-sm);
+    align-items: center;
+    padding: var(--space-1) var(--space-3);
     border: 0;
     border-bottom: var(--border-thin) solid var(--color-divider);
     background: transparent;
@@ -705,7 +992,17 @@
     text-align: left;
     cursor: pointer;
   }
+  .mark-list li:last-child .mark-list__item {
+    border-bottom: 0;
+  }
   .mark-list__item:hover {
     background: var(--color-sunken);
+  }
+  .mark-list__item.is-active {
+    background: var(--color-brass-tint);
+  }
+  .mark-list__page {
+    color: var(--color-text-muted);
+    font-variant-numeric: tabular-nums;
   }
 </style>

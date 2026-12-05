@@ -67,7 +67,7 @@
     {:else if field.type === "range"}
       <div class="range">
         <input {id} type="range" min={field.min} max={field.max} step={field.step} value={value as number} aria-describedby={helpId} oninput={(e) => (value = e.currentTarget.valueAsNumber)} />
-        <output for={id} class="mono">{fmt(Number(value))}</output>
+        <output for={id} class="tabular">{fmt(Number(value))}</output>
       </div>
     {:else if field.type === "select"}
       <select class="select" {id} aria-describedby={helpId} onchange={(e) => (value = field.options.find((o) => String(o.value) === e.currentTarget.value)?.value)}>
@@ -122,12 +122,17 @@
   }
   .range output {
     min-width: 3.5rem;
-    text-align: right;
+    padding: var(--space-1) var(--space-2);
+    border-radius: var(--radius-sm);
+    background: var(--color-sunken);
+    text-align: center;
     font-size: var(--text-sm);
+    font-weight: var(--weight-semibold);
   }
   .color {
     padding: var(--space-1);
     width: 5rem;
+    cursor: pointer;
   }
   .checks {
     display: flex;
@@ -149,19 +154,24 @@
     position: relative;
     display: grid;
     gap: var(--space-1);
-    padding: var(--space-3);
-    border: var(--border-thin) solid var(--color-border);
+    padding: var(--space-3) var(--space-4);
+    border: var(--border-thin) solid var(--color-divider);
+    border-radius: var(--radius-md);
     background: var(--color-surface);
     cursor: pointer;
+    transition: border-color var(--duration-fast), background var(--duration-fast);
+  }
+  .choice-card:hover {
+    border-color: var(--color-border);
   }
   .choice-card input {
     position: absolute;
     opacity: 0;
   }
   .choice-card:has(input:checked) {
-    border-color: var(--color-accent);
-    box-shadow: inset 0 0 0 1px var(--color-accent);
-    background: var(--color-accent-tint);
+    border-color: var(--color-brass);
+    box-shadow: inset 0 0 0 1px var(--color-brass);
+    background: var(--color-brass-tint);
   }
   .choice-card:has(input:focus-visible) {
     outline: var(--border-thick) solid var(--color-focus);

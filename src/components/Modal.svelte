@@ -23,32 +23,79 @@
 <style>
   .modal {
     width: min(32rem, calc(100vw - 2 * var(--space-4)));
+    max-height: calc(100dvh - 2 * var(--space-6));
     padding: 0;
-    border: var(--border-thin) solid var(--color-border-strong);
+    border: 0;
+    border-radius: var(--radius-lg);
     background: var(--color-surface);
     color: var(--color-text);
     box-shadow: var(--shadow-float);
   }
+  .modal[open] {
+    animation: modal-in var(--duration-base) var(--ease-out);
+  }
   .modal::backdrop {
-    background: color-mix(in srgb, var(--color-inverse) 45%, transparent);
+    background: color-mix(in srgb, var(--color-chrome) 50%, transparent);
+    backdrop-filter: blur(2px);
   }
   .modal__head {
     display: flex;
     align-items: center;
     justify-content: space-between;
-    padding: var(--space-3) var(--space-3) var(--space-3) var(--space-5);
-    border-bottom: var(--border-thin) solid var(--color-divider);
+    gap: var(--space-3);
+    padding: var(--space-4) var(--space-3) var(--space-2) var(--space-6);
   }
   .modal__head h2 {
-    font-size: var(--text-lg);
+    font-size: var(--text-2xl);
   }
   .modal__body {
-    padding: var(--space-5);
+    padding: var(--space-2) var(--space-6) var(--space-6);
   }
   .modal__foot {
     display: flex;
     justify-content: flex-end;
     gap: var(--space-2);
-    padding: var(--space-3) var(--space-5) var(--space-5);
+    padding: 0 var(--space-6) var(--space-6);
+  }
+  /* Phones: a sheet that slides up from the bottom edge. */
+  @media (max-width: 39.99rem) {
+    .modal {
+      width: 100vw;
+      max-width: 100vw;
+      margin: auto 0 0;
+      border-radius: var(--radius-xl) var(--radius-xl) 0 0;
+      padding-bottom: env(safe-area-inset-bottom);
+    }
+    .modal[open] {
+      animation: sheet-up var(--duration-base) var(--ease-out);
+    }
+    .modal__head::before {
+      content: "";
+      position: absolute;
+      top: var(--space-2);
+      left: 50%;
+      width: 2.5rem;
+      height: 0.25rem;
+      margin-left: -1.25rem;
+      border-radius: var(--radius-pill);
+      background: var(--color-sunken-strong);
+    }
+    .modal__head {
+      padding-left: var(--space-5);
+    }
+    .modal__body {
+      padding-inline: var(--space-5);
+    }
+  }
+  @keyframes modal-in {
+    from {
+      opacity: 0;
+      transform: translateY(8px) scale(0.98);
+    }
+  }
+  @keyframes sheet-up {
+    from {
+      transform: translateY(100%);
+    }
   }
 </style>

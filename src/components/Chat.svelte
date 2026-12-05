@@ -128,10 +128,12 @@
     <Dropzone accept=".pdf,application/pdf" label="Choose a PDF" hint="Text is indexed on this device. Only the passages relevant to each question are sent to Workers AI." {onfiles} />
   {:else}
     <header class="chat__head">
-      <Icon name="file" />
-      <span class="chat__file" title={file.name}>{file.name}</span>
-      {#if indexing}<span class="tag"><span class="tag__dot"></span>Indexing…</span>
-      {:else if index}<span class="tag tag--success"><span class="tag__dot"></span>{index.chunks.length} passages · {index.pages} pages</span>{/if}
+      <span class="chat__fileicon"><Icon name="file" size={18} /></span>
+      <span class="chat__meta">
+        <span class="chat__file" title={file.name}>{file.name}</span>
+        {#if indexing}<span class="tag"><span class="tag__dot"></span>Reading the document…</span>
+        {:else if index}<span class="tag tag--success"><span class="tag__dot"></span>{index.pages} pages, {index.chunks.length} passages</span>{/if}
+      </span>
       <span class="chat__tools">
         {#if messages.length}<button class="btn btn--quiet btn--sm" type="button" onclick={transcript}><Icon name="download" size={16} /> Transcript</button>{/if}
         <button class="btn btn--quiet btn--sm" type="button" onclick={() => ((file = null), (index = null), (messages = []))}>Change file</button>
@@ -141,15 +143,15 @@
     <div class="chat__log" bind:this={log} aria-live="polite" aria-busy={streaming}>
       {#if !messages.length && index}
         <div class="starters">
-          <span class="label">Try asking</span>
+          <p class="label">Try asking</p>
           {#each STARTERS as s}
-            <button class="btn btn--sm starter" type="button" onclick={() => send(s)}>{s}</button>
+            <button class="starter" type="button" onclick={() => send(s)}><Icon name="spark" size={16} /> {s}</button>
           {/each}
         </div>
       {/if}
       {#each messages as m, i (i)}
         <article class={["msg", `msg--${m.role}`, m.error && "msg--error"]}>
-          <span class="label">{m.role === "user" ? "You" : m.local ? "From the document (AI unavailable)" : "PaperLab"}</span>
+          <span class="msg__who">{m.role === "user" ? "You" : m.local ? "From the document (AI unavailable)" : "PaperLab"}</span>
           {#if m.role === "assistant" && !m.content && streaming}
             <span class="typing" aria-label="Thinking"><span></span><span></span><span></span></span>
           {:else}
@@ -187,7 +189,7 @@
       {#if streaming}
         <button class="btn" type="button" onclick={() => controller?.abort()}>Stop</button>
       {:else}
-        <button class="btn btn--primary" type="submit" disabled={!index || !question.trim()}><Icon name="arrow" /> Ask</button>
+        <button class="btn btn--primary chat__send" type="submit" disabled={!index || !question.trim()} aria-label="Ask"><Icon name="arrow" /> <span>Ask</span></button>
       {/if}
     </form>
   {/if}
@@ -223,15 +225,31 @@
     align-items: center;
     gap: var(--space-2) var(--space-3);
   }
+  .chat__fileicon {
+    display: grid;
+    place-items: center;
+    flex: none;
+    width: 2.5rem;
+    height: 2.5rem;
+    border-radius: var(--radius-sm);
+    background: var(--color-accent-tint);
+    color: var(--color-accent-text);
+  }
+  .chat__meta {
+    display: grid;
+    gap: var(--space-1);
+    justify-items: start;
+    flex: 1 1 12rem;
+    min-width: 0;
+  }
   .chat__file {
+    max-width: 100%;
     font-weight: var(--weight-semibold);
     overflow: hidden;
     text-overflow: ellipsis;
     white-space: nowrap;
-    max-width: 22rem;
   }
   .chat__tools {
-    margin-left: auto;
     display: flex;
     gap: var(--space-1);
   }
@@ -239,12 +257,22 @@
     display: grid;
     align-content: start;
     gap: var(--space-4);
-    min-height: 18rem;
-    max-height: 60vh;
+    min-height: 20rem;
+    max-height: 62vh;
     overflow: auto;
     padding: var(--space-4);
-    border: var(--border-thin) solid var(--color-divider);
+    border-radius: var(--radius-md);
     background: var(--color-sunken);
+    overscroll-behavior: contain;
+  }
+  @media (max-width: 39.99rem) {
+    .chat__log {
+      min-height: 16rem;
+      max-height: none;
+      overflow: visible;
+      margin-inline: calc(-1 * var(--space-2));
+      padding: var(--space-3);
+    }
   }
   .starters {
     display: grid;
@@ -252,35 +280,97 @@
     justify-items: start;
   }
   .starter {
+    display: inline-flex;
+    align-items: flex-start;
+    gap: var(--space-2);
+    max-width: 100%;
+    padding: var(--space-2) var(--space-3);
+    border: var(--border-thin) solid var(--color-divider);
+    border-radius: var(--radius-md);
+    background: var(--color-surface);
+    color: var(--color-text);
+    font: inherit;
+    font-size: var(--text-sm);
+    font-weight: var(--weight-medium);
     text-align: left;
+    cursor: pointer;
+    transition: border-color var(--duration-fast), background var(--duration-fast);
+  }
+  .starter:hover {
+    border-color: var(--color-brass);
+    background: var(--color-brass-tint);
+  }
+  .starter :global(.icon) {
+    margin-top: 0.15em;
+    color: var(--color-brass-text);
   }
   .msg {
     display: grid;
     gap: var(--space-1-5);
-    max-width: 46rem;
+    max-width: min(46rem, 92%);
     padding: var(--space-3) var(--space-4);
+    border-radius: var(--radius-lg) var(--radius-lg) var(--radius-lg) var(--radius-paper);
     background: var(--color-surface);
-    border: var(--border-thin) solid var(--color-border);
+    box-shadow: var(--shadow-sheet);
+    overflow-wrap: anywhere;
   }
   .msg--user {
     justify-self: end;
-    background: var(--color-accent-tint);
-    border-color: var(--color-accent);
+    border-radius: var(--radius-lg) var(--radius-lg) var(--radius-paper) var(--radius-lg);
+    background: var(--color-accent);
+    color: var(--color-on-accent);
+    box-shadow: none;
+  }
+  .msg--user .msg__who {
+    color: inherit;
+    opacity: 0.85;
   }
   .msg--error {
-    border-color: var(--color-danger);
     background: var(--color-danger-tint);
+  }
+  .msg__who {
+    font-size: var(--text-xs);
+    font-weight: var(--weight-bold);
+    color: var(--color-text-muted);
   }
   .msg__sources {
     margin: 0;
-    font: var(--label-font);
-    color: var(--color-text-muted);
+    font-size: var(--text-xs);
+    font-weight: var(--weight-semibold);
+    color: var(--color-accent-text);
   }
   .chat__form {
     display: grid;
-    grid-template-columns: 1fr auto;
+    grid-template-columns: minmax(0, 1fr) auto;
     gap: var(--space-2);
     align-items: end;
+  }
+  .chat__form .textarea {
+    min-height: var(--size-control-lg);
+    border-radius: var(--radius-md);
+    resize: none;
+  }
+  .chat__send {
+    min-height: var(--size-control-lg);
+  }
+  @media (max-width: 39.99rem) {
+    .chat__form {
+      position: sticky;
+      bottom: calc(var(--tabbar-h) + var(--space-5) + env(safe-area-inset-bottom));
+      z-index: var(--layer-sticky);
+      margin-inline: calc(-1 * var(--space-2));
+      padding: var(--space-2);
+      border-radius: var(--radius-lg);
+      background: color-mix(in srgb, var(--color-surface) 90%, transparent);
+      backdrop-filter: blur(10px);
+    }
+    .chat__send span {
+      display: none;
+    }
+    .chat__send {
+      min-width: var(--size-control-lg);
+      padding: 0;
+    }
   }
   .typing {
     display: inline-flex;

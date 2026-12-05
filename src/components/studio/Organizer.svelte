@@ -18,7 +18,10 @@
 
   let dragging = $state<string | null>(null);
   let over = $state<number | null>(null);
-  const THUMB = 150;
+  let gridWidth = $state(800);
+  // Two columns on phones, ~12rem cards elsewhere; the thumbnail fills its card.
+  const columns = $derived(Math.max(2, Math.floor((gridWidth + 16) / (gridWidth < 560 ? 150 : 208))));
+  const THUMB = $derived(Math.min(170, Math.floor((gridWidth - (columns - 1) * 12) / columns) - 20));
 
   function move(from: number, to: number) {
     if (to < 0 || to >= order.length || from === to) return;
@@ -50,7 +53,7 @@
   }
 </script>
 
-<ol class="grid list-plain" aria-label="Pages in their new order">
+<ol class="grid list-plain" aria-label="Pages in their new order" bind:clientWidth={gridWidth} style:--cols={columns}>
   {#each order as slot, i (slot.key)}
     {@const info = pages[slot.source]!}
     {@const aspect = info.height / info.width}
@@ -81,8 +84,8 @@
         </div>
       </div>
       <div class="slot__meta">
-        <span class="mono">{i + 1}</span>
-        {#if slot.source !== i}<span class="muted mono">was {slot.source + 1}</span>{/if}
+        <span class="slot__num">{i + 1}</span>
+        {#if slot.source !== i}<span class="muted">was {slot.source + 1}</span>{/if}
       </div>
       <div class="slot__actions">
         <button class="btn btn--quiet btn--icon btn--sm" type="button" aria-label="Move page {i + 1} earlier" disabled={i === 0} onclick={() => move(i, i - 1)}><Icon name="chevron" size={16} class="flip" /></button>
@@ -98,29 +101,36 @@
 
 <style>
   .grid {
+    width: 100%;
     display: grid;
-    grid-template-columns: repeat(auto-fill, minmax(12rem, 1fr));
-    gap: var(--space-4);
+    grid-template-columns: repeat(var(--cols, 4), minmax(0, 1fr));
+    gap: var(--space-3);
   }
   .slot {
     display: grid;
     gap: var(--space-2);
-    padding: var(--space-3);
+    padding: var(--space-2-5);
+    border: var(--border-thin) solid var(--color-divider);
+    border-radius: var(--radius-md);
     background: var(--color-surface);
-    border: var(--border-thin) solid var(--color-border);
     cursor: grab;
-    transition: border-color var(--duration-fast) var(--ease-out), opacity var(--duration-fast) var(--ease-out);
+    transition: border-color var(--duration-fast) var(--ease-out), opacity var(--duration-fast) var(--ease-out), transform var(--duration-fast) var(--ease-out);
+  }
+  .slot:hover {
+    border-color: var(--color-border);
   }
   .slot--dragging {
     opacity: 0.4;
+    transform: scale(0.97);
   }
   .slot--over {
-    border-color: var(--color-accent);
-    box-shadow: -4px 0 0 var(--color-accent);
+    border-color: var(--color-brass);
+    box-shadow: -4px 0 0 var(--color-brass);
   }
   .slot__thumb {
     display: grid;
     place-items: center;
+    border-radius: var(--radius-sm);
     background: var(--color-desk);
     overflow: hidden;
   }
@@ -129,13 +139,27 @@
   }
   .slot__meta {
     display: flex;
+    align-items: center;
     justify-content: space-between;
-    font-size: var(--text-sm);
+    font-size: var(--text-xs);
+  }
+  .slot__num {
+    font-weight: var(--weight-bold);
+    font-variant-numeric: tabular-nums;
   }
   .slot__actions {
-    display: flex;
-    flex-wrap: wrap;
-    justify-content: space-between;
+    display: grid;
+    grid-template-columns: repeat(6, minmax(0, 1fr));
+    gap: var(--space-0-5);
+  }
+  .slot__actions :global(.btn) {
+    min-width: 0;
+    --button-height: 2rem;
+  }
+  @media (max-width: 39.99rem) {
+    .slot__actions {
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+    }
   }
   .slot__actions :global(.flip) {
     transform: rotate(180deg);

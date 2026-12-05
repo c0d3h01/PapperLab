@@ -3,13 +3,41 @@ import Icon from "~/components/Icon.astro";
 import Base from "~/layouts/Base.astro";
 ---
 <Base title="Page not found" description="This page does not exist.">
-  <section class="shell tool-hero" style="min-height: 50vh">
-    <span class="label">404</span>
-    <h1 class="page-title">That page is not on the bench.</h1>
-    <p class="lede">The address may be mistyped, or the page moved when PaperLab was rebuilt.</p>
-    <div class="hero__actions" style="margin-top: var(--space-6)">
-      <a class="btn btn--primary" href="/tools/">All tools <Icon name="arrow" /></a>
-      <a class="btn" href="/">Home</a>
+  <section class="page lost">
+    <div class="sheet sheet--folded lost__sheet">
+      <p class="lost__code">404</p>
+      <h1 class="page-title">This page isn't on the desk.</h1>
+      <p class="lede">The address may be mistyped, or the page moved when PaperLab was rebuilt. Search for the tool you need instead.</p>
+      <div class="lost__actions">
+        <button class="btn btn--primary btn--lg" type="button" data-palette><Icon name="search" /> Search tools</button>
+        <a class="btn btn--lg" href="/">Go home</a>
+      </div>
     </div>
   </section>
 </Base>
+
+<style>
+  .lost {
+    display: grid;
+    place-items: center;
+    min-height: 60vh;
+    padding-block: var(--space-10);
+  }
+  .lost__sheet {
+    display: grid;
+    gap: var(--space-4);
+    max-width: 36rem;
+    transform: rotate(-1deg);
+  }
+  .lost__code {
+    font-family: var(--font-display);
+    font-size: var(--text-3xl);
+    color: var(--color-brass-text);
+  }
+  .lost__actions {
+    display: flex;
+    flex-wrap: wrap;
+    gap: var(--space-3);
+    margin-top: var(--space-2);
+  }
+</style>

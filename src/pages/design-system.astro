@@ -15,6 +15,7 @@ const groupInks = GROUPS.map((g) => ({ id: g.id, name: g.name }));
 const typeScale = pick("text-");
 const spaceScale = pick("space-").filter((t) => !["space-0", "space-px", "space-section"].includes(t.name));
 const shadows = pick("shadow-");
+const radii = pick("radius-").filter((t) => !["radius-none", "radius-round"].includes(t.name));
 const layers = pick("layer-");
 const motion = [...pick("duration-"), ...pick("ease-")];
 const sample = TOOLS.find((t) => t.id === "compress")!;
@@ -23,6 +24,7 @@ const sections = [
   ["principles", "Principles"],
   ["color", "Colour"],
   ["type", "Type"],
+  ["shell", "App shell"],
   ["space", "Space & shape"],
   ["elevation", "Elevation & layers"],
   ["motion", "Motion"],
@@ -34,14 +36,13 @@ const sections = [
   ["rules", "Rules & enforcement"],
 ];
 ---
-<Base title="Design system" description="PaperLab's design tokens, components and rules — rendered live from the source.">
-  <section class="shell tool-hero">
-    <span class="label">Design system · v2</span>
-    <h1 class="page-title">Print-shop calm, built on tokens.</h1>
-    <p class="lede" style="max-width: 46rem">Cool paper stock, process inks, hard print-offset shadows. Everything on this page is rendered from <code>src/styles/tokens.css</code> and the real components — switch the theme in the header to see both.</p>
-  </section>
+<Base title="Design system" description="PaperLab's design tokens, components and rules, rendered live from the source.">
+  <header class="page page-head">
+    <h1 class="page-title">The Blotter design system</h1>
+    <p class="lede">White sheets on a green desk blotter, with brass for the things you pick. Everything here is rendered from <code>src/styles/tokens.css</code> and the real components. Switch the theme to see both.</p>
+  </header>
 
-  <div class="shell ds">
+  <div class="page ds">
     <nav class="ds__toc" aria-label="On this page">
       <ul class="list-plain">{sections.map(([id, label]) => <li><a href={`#${id}`}>{label}</a></li>)}</ul>
     </nav>
@@ -50,11 +51,12 @@ const sections = [
       <section id="principles" class="ds__section">
         <h2>Principles</h2>
         <ol class="ds__principles">
-          <li><strong>The page is the hero.</strong> Chrome is quiet paper and ink so documents stand out.</li>
+          <li><strong>Documents are sheets, the app is the desk.</strong> Work happens on white paper; navigation lives on the green blotter around it.</li>
+          <li><strong>Brass means chosen.</strong> The current page, a selected option and the focus ring are brass. Green means go.</li>
           <li><strong>Tokens or nothing.</strong> Components use semantic tokens only; raw values live in one file and a linter enforces it.</li>
-          <li><strong>Accessible by construction.</strong> Every text pair meets WCAG 2.2 AA in both themes, controls are 40–44px, type never goes below 12px.</li>
+          <li><strong>Accessible by construction.</strong> Every text pair meets WCAG 2.2 AA in both themes, touch targets are 44px or more, type never goes below 12px.</li>
           <li><strong>Native first.</strong> Real buttons, radios, checkboxes and <code>&lt;dialog&gt;</code> — keyboard and screen-reader behaviour come free.</li>
-          <li><strong>Say where the work happens.</strong> “On device”, “AI” and “Cloud” are always labelled; privacy is part of the interface.</li>
+          <li><strong>Say where the work happens.</strong> “On your device”, “AI” and “Web” are always labelled; privacy is part of the interface.</li>
         </ol>
       </section>
 
@@ -65,7 +67,7 @@ const sections = [
           {colorRoles.map((t) => (
             <figure class="swatch">
               <span class="swatch__chip" style={`background: var(--${t.name})`}></span>
-              <figcaption><code>--{t.name}</code><span class="muted mono">{t.value}</span></figcaption>
+              <figcaption><code>--{t.name}</code><span class="muted tabular">{t.value}</span></figcaption>
             </figure>
           ))}
         </div>
@@ -83,7 +85,7 @@ const sections = [
 
       <section id="type" class="ds__section">
         <h2>Type</h2>
-        <p class="muted">Bricolage Grotesque for display, Instrument Sans for text, IBM Plex Mono for labels and data. Fixed rem steps for UI, fluid clamps for display. Floor: 12px.</p>
+        <p class="muted">Gloock, a high-contrast display serif, for page and section titles only. Hanken Grotesk, a variable sans, for everything else. Labels are sentence case, never all caps. Fixed rem steps for UI, fluid clamps for display. Floor: 12px.</p>
         <div class="type-scale">
           {typeScale.map((t) => (
             <div class="type-row">
@@ -92,15 +94,37 @@ const sections = [
             </div>
           ))}
         </div>
-        <p><span class="label">Label · mono · 12px · tracked</span></p>
+        <p><span class="label">Label: semibold, 12px, sentence case</span></p>
+      </section>
+
+      <section id="shell" class="ds__section">
+        <h2>App shell</h2>
+        <p class="muted">One shell, three postures. Search opens from anywhere with <kbd class="kbd">/</kbd> or <kbd class="kbd">Ctrl</kbd> <kbd class="kbd">K</kbd>.</p>
+        <table class="ds__table">
+          <thead><tr><th>Width</th><th>Navigation</th><th>Panels</th></tr></thead>
+          <tbody>
+            <tr><td>Phone, under 40rem</td><td>Top bar with the logo, floating green tab bar at the bottom</td><td>Bottom sheets; run buttons stick above the tab bar</td></tr>
+            <tr><td>Tablet, 40–64rem</td><td>Icon rail (<code>--rail-w</code>)</td><td>Studio options slide in from the right</td></tr>
+            <tr><td>Desktop, 64rem and up</td><td>Floating green sidebar with tool groups (<code>--sidebar-w</code>)</td><td>Studio options are a column from 72rem</td></tr>
+          </tbody>
+        </table>
       </section>
 
       <section id="space" class="ds__section">
         <h2>Space &amp; shape</h2>
-        <p class="muted">A 4px base: <code>--space-4</code> is 16px. Corners are nearly square (<code>--radius-sm</code> 2px) — paper is cut, not rounded.</p>
+        <p class="muted">A 4px base: <code>--space-4</code> is 16px. Radius follows the object: paper is cut (<code>--radius-paper</code> 3px), controls are soft (<code>--radius-md</code>), chrome floats (<code>--radius-xl</code>), tags are pills.</p>
+        <div class="radii">
+          {radii.map((t) => <div class="radius" style={`border-radius: var(--${t.name})`}><code>--{t.name}</code></div>)}
+        </div>
+        <h3>Sheets</h3>
+        <div class="sheets">
+          <div class="sheet"><code>.sheet</code><p class="muted">A white page on the desk.</p></div>
+          <div class="sheet sheet--folded"><code>.sheet--folded</code><p class="muted">Painted corner, so the shadow survives.</p></div>
+          <div class="sheet sheet--stack"><code>.sheet--stack</code><p class="muted">More than one page underneath.</p></div>
+        </div>
         <div class="space-scale">
           {spaceScale.map((t) => (
-            <div class="space-row"><code>--{t.name}</code><span class="space-bar" style={`width: var(--${t.name})`}></span><span class="muted mono">{t.value}</span></div>
+            <div class="space-row"><code>--{t.name}</code><span class="space-bar" style={`width: var(--${t.name})`}></span><span class="muted tabular">{t.value}</span></div>
           ))}
         </div>
       </section>
@@ -111,13 +135,13 @@ const sections = [
           {shadows.map((t) => <div class="elevation" style={`box-shadow: var(--${t.name})`}><code>--{t.name}</code></div>)}
         </div>
         <p class="muted">Stacking uses named layers only:</p>
-        <p class="mono layers">{layers.map((t) => <span><code>--{t.name}</code> {t.value}</span>)}</p>
+        <p class="layers">{layers.map((t) => <span><code>--{t.name}</code> {t.value}</span>)}</p>
       </section>
 
       <section id="motion" class="ds__section">
         <h2>Motion</h2>
         <p class="muted">Short and functional. All durations collapse to 0 under <code>prefers-reduced-motion</code>.</p>
-        <p class="mono layers">{motion.map((t) => <span><code>--{t.name}</code> {t.value}</span>)}</p>
+        <p class="layers">{motion.map((t) => <span><code>--{t.name}</code> {t.value}</span>)}</p>
       </section>
 
       <section id="buttons" class="ds__section">
@@ -125,6 +149,7 @@ const sections = [
         <div class="demo">
           <button class="btn btn--primary" type="button">Primary</button>
           <button class="btn" type="button">Default</button>
+          <button class="btn btn--brass" type="button">Brass</button>
           <button class="btn btn--ink" type="button">Ink</button>
           <button class="btn btn--ghost" type="button">Ghost</button>
           <button class="btn btn--quiet" type="button">Quiet</button>
@@ -142,12 +167,13 @@ const sections = [
           <tbody>
             <tr><td><code>--primary</code></td><td>The one action that completes the task (Run, Export). One per view.</td></tr>
             <tr><td>default</td><td>Secondary actions next to a primary.</td></tr>
-            <tr><td><code>--ink</code></td><td>High-emphasis on accent-coloured surfaces.</td></tr>
+            <tr><td><code>--brass</code></td><td>A highlight action that is not the main one, such as AI features.</td></tr>
+            <tr><td><code>--ink</code></td><td>High emphasis on green or dark surfaces.</td></tr>
             <tr><td><code>--ghost</code> / <code>--quiet</code></td><td>Toolbar and row actions; quiet has no border.</td></tr>
             <tr><td><code>--danger</code></td><td>Destructive actions (delete a mark, remove a page).</td></tr>
           </tbody>
         </table>
-        <p class="muted">Loading: set <code>aria-busy="true"</code> (adds a spinner). Icon-only buttons need <code>aria-label</code> and are 44px.</p>
+        <p class="muted">Loading: set <code>aria-busy="true"</code> (adds a spinner). Icon-only buttons need <code>aria-label</code> and are 44px. Pressed toggles use <code>aria-pressed</code> and turn brass.</p>
       </section>
 
       <section id="forms" class="ds__section">
@@ -179,14 +205,15 @@ const sections = [
       <section id="cards" class="ds__section">
         <h2>Cards &amp; tags</h2>
         <div class="demo">
-          <span class="tag"><span class="tag__dot"></span>On device</span>
-          <span class="tag tag--accent">Accent</span>
+          <span class="tag"><span class="tag__dot"></span>On your device</span>
+          <span class="tag tag--accent">Web</span>
+          <span class="tag tag--brass">AI</span>
           <span class="tag tag--success"><span class="tag__dot"></span>Done</span>
           <span class="tag tag--warning">Check</span>
           <span class="tag tag--danger">Failed</span>
         </div>
         <div class="tool-grid" style="margin-top: var(--space-5)"><ToolCard tool={sample} /><ToolCard tool={sampleAi} /></div>
-        <div class="card card--registered" style="margin-top: var(--space-6)"><span class="label">card--registered</span><p>Registration marks frame primary surfaces, like a print proof.</p></div>
+        <p class="muted">Tool cards carry a folder tab in their group's colour. Group colours appear on icons, dots and tabs, never as large fills.</p>
       </section>
 
       <section id="icons" class="ds__section">
@@ -203,7 +230,7 @@ const sections = [
           <li><code>npm run check:tokens</code> fails on raw colours, literal font sizes, raw <code>z-index</code> and <code>!important</code> outside <code>tokens.css</code>. Mark a justified exception with <code>token-exempt</code>.</li>
           <li><code>tests/unit/tokens.test.ts</code> resolves both themes and checks every text and control pair against WCAG 2.2 AA.</li>
           <li>Class names are BEM-lite: <code>.block__part--variant</code>; state goes in ARIA attributes first (<code>aria-pressed</code>, <code>aria-busy</code>, <code>aria-invalid</code>), <code>.is-*</code> second.</li>
-          <li>Breakpoints: 40rem, 56rem, 64rem, 72rem. Layers, durations and shadows by name only.</li>
+          <li>Breakpoints: 40rem (rail), 64rem (sidebar), 72rem (side columns). Layers, durations and shadows by name only.</li>
         </ul>
       </section>
     </div>
@@ -214,7 +241,7 @@ const sections = [
   .ds {
     display: grid;
     gap: var(--space-10);
-    padding-bottom: var(--space-section);
+    padding-block: var(--space-6) var(--space-section);
   }
   @media (min-width: 64rem) {
     .ds {
@@ -250,8 +277,6 @@ const sections = [
   }
   .ds__section h2 {
     font-size: var(--text-2xl);
-    padding-bottom: var(--space-2);
-    border-bottom: var(--border-thin) solid var(--color-border-strong);
   }
   .ds__principles {
     display: grid;
@@ -270,6 +295,7 @@ const sections = [
   }
   .swatch__chip {
     height: 3.5rem;
+    border-radius: var(--radius-sm);
     border: var(--border-thin) solid var(--color-divider);
   }
   .swatch figcaption {
@@ -300,7 +326,28 @@ const sections = [
   }
   .space-bar {
     height: 0.75rem;
-    background: var(--color-accent);
+    border-radius: var(--radius-pill);
+    background: var(--color-brass);
+  }
+  .radii,
+  .sheets {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(10rem, 1fr));
+    gap: var(--space-4);
+  }
+  .radius {
+    display: grid;
+    place-items: center;
+    height: 5rem;
+    background: var(--color-surface);
+    border: var(--border-thin) solid var(--color-border);
+    font-size: var(--text-xs);
+  }
+  .sheets .sheet {
+    display: grid;
+    gap: var(--space-1);
+    padding: var(--space-5);
+    font-size: var(--text-sm);
   }
   .elevations {
     display: grid;
@@ -312,6 +359,7 @@ const sections = [
     display: grid;
     place-items: center;
     height: 6rem;
+    border-radius: var(--radius-md);
     background: var(--color-surface);
     border: var(--border-thin) solid var(--color-divider);
     font-size: var(--text-xs);
@@ -349,6 +397,8 @@ const sections = [
     justify-items: center;
     gap: var(--space-2);
     padding: var(--space-3) var(--space-2);
+    border-radius: var(--radius-sm);
+    background: var(--color-surface);
     border: var(--border-thin) solid var(--color-divider);
     font-size: var(--text-xs);
   }
