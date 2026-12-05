@@ -1,8 +1,11 @@
 <script lang="ts">
   import { onMount, tick } from "svelte";
+  import { MediaQuery } from "svelte/reactivity";
   import Icon from "./Icon.svelte";
   import type { GroupId } from "~/catalog/types";
   import { highlight, search, type SearchIndex, type SearchTool } from "~/lib/search";
+
+  const narrow = new MediaQuery("max-width: 39.99rem");
 
   /*
    * Site search: "/" or Ctrl/⌘+K, or any [data-palette] button.
@@ -223,7 +226,7 @@
         bind:value={query}
         class="palette__input"
         type="search"
-        placeholder="Search {total || 41} tools, or describe the job"
+        placeholder={narrow.current ? `Search ${total || 41} tools` : `Search ${total || 41} tools, or describe the job`}
         aria-label="Search tools"
         aria-controls="palette-list"
         aria-activedescendant={flat.length ? `palette-${active}` : undefined}
@@ -234,14 +237,14 @@
         spellcheck="false"
         onkeydown={onkey}
       />
-      <button class="palette__esc" type="button" onclick={hide} aria-label="Close search"><kbd class="kbd">Esc</kbd></button>
+      <button class="palette__esc" type="button" onclick={hide} aria-label="Close search"><kbd class="kbd">Esc</kbd><Icon name="close" size={18} /></button>
     </div>
 
     <div class="palette__body">
       <div class="palette__rail" role="group" aria-label="Filter by category">
         <button class="palette__filter" type="button" aria-pressed={group === null} onclick={() => pick(null)}>
           <Icon name="tools" size={16} />
-          <span>All tools</span>
+          <span>All<span class="palette__wide"> tools</span></span>
           <span class="palette__count">{total || ""}</span>
         </button>
         {#each index?.groups ?? [] as g (g.id)}
@@ -324,7 +327,7 @@
     </div>
 
     <div class="palette__foot">
-      <span class="palette__keys"><kbd class="kbd">↑</kbd><kbd class="kbd">↓</kbd> move <kbd class="kbd">Enter</kbd> open <kbd class="kbd">Esc</kbd> close</span>
+      <span class="palette__keys" aria-hidden="true"><kbd class="kbd">↑</kbd><kbd class="kbd">↓</kbd> move <kbd class="kbd">Enter</kbd> open <kbd class="kbd">Esc</kbd> close</span>
       <span class="palette__status" role="status">{index ? (query.trim() || group ? `${flat.length} result${flat.length === 1 ? "" : "s"}` : "") : ""}</span>
     </div>
   </div>
@@ -384,6 +387,7 @@
 
   .palette__box {
     display: grid;
+    grid-template-columns: minmax(0, 1fr);
     grid-template-rows: auto minmax(0, 1fr) auto;
     max-height: inherit;
   }
@@ -399,7 +403,8 @@
     color: var(--color-text-muted);
   }
   .palette__input {
-    flex: 1;
+    flex: 1 1 0;
+    width: 0;
     min-width: 0;
     min-height: var(--size-control-md);
     border: 0;
@@ -439,6 +444,9 @@
   }
   .palette__esc:hover {
     background: var(--color-sunken-strong);
+  }
+  .palette__esc :global(.icon) {
+    display: none;
   }
 
   /* ---- Body: rail, results, preview -------------------------------------- */
@@ -691,45 +699,82 @@
       display: none;
     }
   }
+  /* Phones keep the same floating box: a narrow tile rail beside the results. */
   @media (max-width: 39.99rem) {
     .palette {
-      width: 100vw;
-      height: 100dvh;
-      max-height: 100dvh;
-      margin: 0;
-      border: 0;
-      border-radius: 0;
+      --_h: calc(100dvh - 2 * var(--topbar-gap) - var(--space-4));
+      width: calc(100vw - 2 * var(--gutter));
+      height: min(40rem, var(--_h));
+      max-height: var(--_h);
     }
     .palette__box {
-      grid-template-rows: auto minmax(0, 1fr);
       height: 100%;
     }
+    .palette__search {
+      padding-left: var(--space-3);
+    }
+    .palette__input {
+      font-size: var(--text-md);
+    }
+    .palette__esc :global(.kbd) {
+      display: none;
+    }
+    .palette__esc :global(.icon) {
+      display: block;
+    }
+    .palette__esc {
+      min-width: var(--size-control-md);
+      min-height: var(--size-control-md);
+    }
     .palette__body {
-      grid-template-columns: minmax(0, 1fr);
-      grid-template-rows: auto minmax(0, 1fr);
+      grid-template-columns: 4.75rem minmax(0, 1fr);
     }
     .palette__rail {
-      display: flex;
-      gap: var(--space-1-5);
-      padding: var(--space-2) var(--space-3);
-      overflow-x: auto;
-      border-right: 0;
-      border-bottom: var(--border-thin) solid var(--color-divider);
+      gap: var(--space-1);
+      padding: var(--space-2) var(--space-1-5);
       scrollbar-width: none;
     }
     .palette__filter {
-      display: inline-flex;
-      width: auto;
-      flex: none;
-      border: var(--border-thin) solid var(--color-border-subtle);
-      border-radius: var(--radius-pill);
-      background: var(--color-surface);
+      grid-template-columns: minmax(0, 1fr);
+      justify-items: center;
+      gap: var(--space-1);
+      min-height: 3.75rem;
+      padding: var(--space-2) var(--space-1);
+      font-size: var(--text-2xs);
+      line-height: var(--leading-tight);
+      text-align: center;
     }
-    .palette__filter[aria-pressed="true"] {
-      border-color: var(--color-text);
+    .palette__filter > span:not(.palette__dot, .palette__count) {
+      max-width: 100%;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+    .palette__wide {
+      display: none;
+    }
+    .palette__count {
+      display: none;
+    }
+    .palette__results {
+      padding-inline: var(--space-1-5);
+    }
+    .palette__item {
+      gap: var(--space-2-5);
+      padding: var(--space-2) var(--space-2);
+    }
+    .palette__icon {
+      width: 2rem;
+      height: 2rem;
     }
     .palette__item :global(.palette__go),
+    .palette__keys {
+      display: none;
+    }
     .palette__foot {
+      justify-content: center;
+      padding-block: var(--space-2);
+    }
+    .palette__foot:has(.palette__status:empty) {
       display: none;
     }
   }
