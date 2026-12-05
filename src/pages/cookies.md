@@ -24,7 +24,6 @@ All three are strictly necessary for features you ask for, which is why they do 
 ## Third parties
 
 - **Cloudflare**, which hosts PaperLab, may set a strictly necessary security cookie if its bot protection needs to check a request. See [Cloudflare's cookie policy](https://www.cloudflare.com/cookie-policy/).
-- **Google** may set cookies in its own sign-in window, but only if you choose to open or save files with Google Drive. See [Google's privacy policy](https://policies.google.com/privacy).
 
 ## Clearing storage
 

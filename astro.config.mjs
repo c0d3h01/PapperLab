@@ -27,19 +27,19 @@ export default defineConfig({
         "form-action 'self'",
         "manifest-src 'self'",
         "font-src 'self' data:",
-        "img-src 'self' data: blob: https://*.googleusercontent.com https://ssl.gstatic.com",
+        "img-src 'self' data: blob:",
         // pdf.js, qpdf and Tesseract run in workers from this origin; Tesseract
-        // language data comes from jsDelivr; Drive (optional) from googleapis.
+        // language data comes from jsDelivr.
         "worker-src 'self' blob:",
-        "connect-src 'self' https://cdn.jsdelivr.net https://www.googleapis.com https://content.googleapis.com",
-        "frame-src https://docs.google.com https://drive.google.com https://accounts.google.com",
+        "connect-src 'self' https://cdn.jsdelivr.net",
+        "frame-src 'none'",
       ],
       scriptDirective: {
-        resources: ["'self'", "'wasm-unsafe-eval'", "https://apis.google.com", "https://accounts.google.com"],
+        resources: ["'self'", "'wasm-unsafe-eval'"],
       },
       styleDirective: {
         // Inline style attributes carry layout values (stack gaps, page sizes).
-        resources: ["'self'", "https://accounts.google.com", { resource: "'unsafe-inline'", kind: "attribute" }],
+        resources: ["'self'", { resource: "'unsafe-inline'", kind: "attribute" }],
       },
     },
   },

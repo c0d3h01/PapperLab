@@ -13,7 +13,7 @@ summary: Our best protection is the design itself. Your files are processed in y
 
 ## Protections in the browser
 
-- **Content Security Policy.** Every page carries a strict, hash-based policy. Scripts can load only from PaperLab itself, plus Google's sign-in scripts for the optional Drive picker. Network requests may go only to PaperLab, jsDelivr (for OCR language data) and Google's Drive APIs. Plugins and embedding by other sites are blocked.
+- **Content Security Policy.** Every page carries a strict, hash-based policy. Scripts can load only from PaperLab itself, and network requests may go only to PaperLab and jsDelivr (for OCR language data). Plugins, frames and embedding by other sites are blocked.
 - **Security headers.** These include HTTPS everywhere with HSTS, `X-Content-Type-Options: nosniff`, a strict referrer policy, a cross-origin opener policy, and a permissions policy that turns off camera, microphone, location, payment and USB access.
 - **Reading untrusted PDFs.** PaperLab never loads PDF.js's scripting sandbox, so JavaScript embedded in a PDF never runs, and the Content Security Policy forbids `eval`. Files are parsed in workers, away from the page.
 - **No tracking.** There are no cookies, no analytics and no third-party advertising scripts. See [Cookies and storage](/cookies/).
@@ -58,7 +58,7 @@ We won't pursue legal action, or ask anyone else to, for security research that:
 - stops as soon as it confirms a problem, and doesn't keep or share any data it reached;
 - gives us reasonable time to fix the problem before you publish anything.
 
-If you're unsure whether something is allowed, ask in a private report first. This safe harbour covers only PaperLab. It cannot authorise testing of Cloudflare, Google or any other company's systems.
+If you're unsure whether something is allowed, ask in a private report first. This safe harbour covers only PaperLab. It cannot authorise testing of Cloudflare, jsDelivr or any other company's systems.
 
 ## Supported versions
 

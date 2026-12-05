@@ -52,16 +52,16 @@
     if (carried.length) await add(carried, "handoff");
   });
 
-  async function onfiles(list: File[], source: "device" | "drive") {
+  async function onfiles(list: File[]) {
     const read: Picked[] = [];
     for (const f of list) {
       try {
-        read.push(await readFile(f, source));
+        read.push(await readFile(f, "device"));
       } catch (e) {
         toast((e as Error).message, "danger");
       }
     }
-    await add(read, source);
+    await add(read, "device");
   }
 
   async function add(list: Picked[], source: Picked["source"]) {

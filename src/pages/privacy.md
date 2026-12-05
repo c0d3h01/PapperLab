@@ -9,7 +9,7 @@ summary: PaperLab is designed so that we never receive your documents. This poli
 
 - **Your files are not uploaded.** Every tool except the AI tools and web capture runs entirely in your browser tab. The file is read from your disk into the tab's memory, processed there and handed back to you as a download.
 - **No accounts, no analytics, no advertising, no cookies.** We do not profile you and we do not sell or share personal information.
-- **Three optional features send data to a service**, only when you use them: the AI tools (extracted text), web capture (a web address or HTML) and Google Drive (files you choose). Each is described below.
+- **Two optional features send data to a service**, only when you use them: the AI tools (extracted text) and web capture (a web address or HTML). Each is described below.
 - **Our hosting provider sees basic request data**, such as your IP address, as any website host does. We use it only to run, protect and rate-limit the service.
 
 ## Who we are
@@ -38,10 +38,6 @@ HTML files you choose are converted on your device. If you enter a web address, 
 
 The first time you use OCR in a language, your browser downloads the language data file from the jsDelivr content delivery network. Your scans are not sent; jsDelivr receives an ordinary request for a public file, including your IP address, under [its own privacy policy](https://www.jsdelivr.com/terms/privacy-policy-jsdelivr-net).
 
-### Google Drive (optional)
-
-If this deployment offers Google Drive and you choose to use it, your browser talks directly to Google to let you pick files or save results. PaperLab requests access only to the files you pick or that PaperLab creates. The access token stays in the tab's memory and is gone when you close the tab. Google's handling of your data is governed by the [Google Privacy Policy](https://policies.google.com/privacy).
-
 ### Hosting and security logs
 
 PaperLab is served by Cloudflare. Like any web host, Cloudflare processes technical information about each request, including your IP address, the time, the address requested, your browser's user-agent string and the response status, in order to deliver the site and protect it from abuse. For PaperLab's API we additionally:
@@ -53,7 +49,7 @@ PaperLab is served by Cloudflare. Like any web host, Cloudflare processes techni
 
 Where the GDPR or UK GDPR applies, we rely on:
 
-- **performing the service you ask for** (Article 6(1)(b)) when you use an AI tool, web capture or Google Drive;
+- **performing the service you ask for** (Article 6(1)(b)) when you use an AI tool or web capture;
 - **our legitimate interests** (Article 6(1)(f)) in operating a secure, reliable service, for hosting and security logs and rate limiting.
 
 We do not make decisions about you based solely on automated processing.
@@ -64,7 +60,6 @@ We do not make decisions about you based solely on automated processing.
 | --- | --- | --- |
 | Cloudflare, Inc. | Request data; extracted text for AI tools; addresses or HTML for web capture | Hosting, security, AI inference and page rendering |
 | jsDelivr | Requests for OCR language files | Delivering public files |
-| Google LLC | Only if you use Google Drive | Opening and saving your Drive files |
 
 We do not sell personal information, share it for cross-context behavioural advertising, or give it to data brokers.
 

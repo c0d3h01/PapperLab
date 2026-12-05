@@ -2,30 +2,16 @@
   import Icon from "./Icon.svelte";
   import RichText from "./RichText.svelte";
   import { TOOL_MAP, toolHref } from "~/catalog/tools";
-  import type { OutputFile, ToolResult } from "~/engine/types";
+  import type { ToolResult } from "~/engine/types";
   import { formatBytes } from "~/engine/util/files";
   import { download, handOff } from "~/lib/files";
-  import { driveAvailable, saveToDrive } from "~/lib/drive";
-  import { toast } from "~/lib/toast.svelte";
 
   let { result, toolId, onreset, resetLabel = "Start over" }: { result: ToolResult; toolId: string; onreset: () => void; resetLabel?: string } = $props();
 
   const NEXT = ["compress", "merge", "sign", "protect", "page-numbers", "watermark", "ocr", "summarize", "pdf-to-word", "organize"];
   const pdfs = $derived(result.files.filter((f) => f.type === "application/pdf"));
   const next = $derived(NEXT.filter((id) => id !== toolId && TOOL_MAP[id]).map((id) => TOOL_MAP[id]!).slice(0, 6));
-  let saving = $state<string | null>(null);
 
-  async function drive(f: OutputFile) {
-    saving = f.name;
-    try {
-      const link = await saveToDrive(f.name, f.bytes, f.type);
-      toast(link ? `Saved “${f.name}” to Google Drive (PaperLab folder).` : "Saved to Google Drive.", "success");
-    } catch (e) {
-      toast((e as Error).message, "danger");
-    } finally {
-      saving = null;
-    }
-  }
   async function continueWith(id: string) {
     const t = TOOL_MAP[id]!;
     try {
@@ -60,9 +46,6 @@
             <span class="download__size">{formatBytes(f.bytes.length)}</span>
           </span>
           <span class="download__actions">
-            {#if driveAvailable()}
-              <button class="btn btn--sm btn--ghost" type="button" onclick={() => drive(f)} aria-busy={saving === f.name} disabled={saving !== null}><Icon name="drive" size={16} /> Drive</button>
-            {/if}
             <button class={["btn", i === 0 ? "btn--primary" : "btn--ghost", "btn--sm"]} type="button" onclick={() => download(f)}><Icon name="download" size={16} /> Download</button>
           </span>
         </li>

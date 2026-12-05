@@ -5,7 +5,7 @@ import { formatBytes } from "~/engine/util/files";
 export interface Picked extends InputFile {
   id: string;
   size: number;
-  source: "device" | "drive" | "handoff";
+  source: "device" | "handoff";
 }
 
 /** Per-file limit. Browsers can handle more, but memory on phones cannot. */
