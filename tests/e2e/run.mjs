@@ -7,11 +7,14 @@
 // features exercise their on-device fallbacks; tools that need the API are
 // expected to report it as unavailable. Screenshots land in test-results/e2e.
 import { spawn } from "node:child_process";
-import { mkdir, writeFile } from "node:fs/promises";
+import { mkdir, readFile, writeFile } from "node:fs/promises";
 import { dirname, join } from "node:path";
 import { fileURLToPath } from "node:url";
 import { chromium } from "playwright";
 import { strToU8, zipSync } from "fflate";
+import { createCanvas } from "@napi-rs/canvas";
+import { PDFDocument } from "@cantoo/pdf-lib";
+import * as pdfjs from "pdfjs-dist/legacy/build/pdf.mjs";
 
 const root = dirname(dirname(dirname(fileURLToPath(import.meta.url))));
 const out = join(root, "test-results", "e2e");
@@ -38,7 +41,22 @@ async function fixtures() {
       "xl/worksheets/sheet1.xml": strToU8(sheet),
     }),
   );
-  return { csv, html, xlsx };
+  // An image-only page, like a scan, so OCR has something to recognise.
+  const scan = join(out, "scan.pdf");
+  const canvas = createCanvas(1700, 2200);
+  const g = canvas.getContext("2d");
+  g.fillStyle = "#fff";
+  g.fillRect(0, 0, 1700, 2200);
+  g.fillStyle = "#111";
+  g.font = "bold 72px sans-serif";
+  g.fillText("Invoice number 48213", 160, 300);
+  g.font = "56px sans-serif";
+  g.fillText("Delivered to the north warehouse", 160, 420);
+  const scanDoc = await PDFDocument.create();
+  const img = await scanDoc.embedPng(await canvas.encode("png"));
+  scanDoc.addPage([612, 792]).drawImage(img, { x: 0, y: 0, width: 612, height: 792 });
+  await writeFile(scan, await scanDoc.save());
+  return { scan, csv, html, xlsx };
 }
 
 /* ---------------------------------------------------------------- cases */
@@ -58,7 +76,7 @@ function cases(fx) {
     booklet: {},
     compress: {},
     repair: {},
-    ocr: { timeout: 240_000 },
+    ocr: { files: [fx.scan], timeout: 240_000, keep: "ocr", expectText: /invoice\s+number\s+48213/i },
     pdfa: {},
     flatten: { files: [form] },
     "jpg-to-pdf": { files: [data("sample-image.png")] },
@@ -216,6 +234,20 @@ async function main() {
               const [download] = await Promise.all([page.waitForEvent("download"), page.locator(".download .btn--primary").first().click()]);
               kept[c.keep] = join(out, `${c.keep}.pdf`);
               await download.saveAs(kept[c.keep]);
+              if (c.expectText) {
+                status = "fail"; // until the text is found
+                const task = pdfjs.getDocument({ data: new Uint8Array(await readFile(kept[c.keep])), verbosity: 0 });
+                const doc = await task.promise;
+                let text = "";
+                for (let n = 1; n <= doc.numPages; n++) text += (await (await doc.getPage(n)).getTextContent()).items.map((it) => it.str).join(" ") + " ";
+                await task.destroy();
+                if (!c.expectText.test(text)) {
+                  detail += ` — text not found: ${text.replace(/\s+/g, " ").trim().slice(0, 80) || "(none)"}`;
+                } else {
+                  status = "ok";
+                  detail += " — text verified";
+                }
+              }
             }
           }
         } else status = detail ? "ok" : "fail";
