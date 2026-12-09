@@ -1,7 +1,13 @@
-PaperLab bundles the following font under the SIL Open Font License 1.1:
+PaperLab bundles the following fonts under the SIL Open Font License 1.1:
 
 Inter
 Copyright 2016 The Inter Project Authors (https://github.com/rsms/inter)
+
+Archivo
+Copyright 2020 The Archivo Project Authors (https://github.com/Omnibus-Type/Archivo)
+
+Caveat
+Copyright 2014 The Caveat Project Authors (https://github.com/googlefonts/caveat)
 
 ---------------------------------------------------------------------------
 
