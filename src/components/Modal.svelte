@@ -33,17 +33,19 @@
     box-shadow: var(--shadow-float);
     /* Enter and exit are CSS transitions on the native open state, so a
        closed dialog is closed at once and never lingers over the page. */
-    --_from: translateY(8px) scale(0.98);
+    --_from: translateY(6px) scale(0.97);
     transition:
       opacity var(--duration-base) var(--ease-out),
       transform var(--duration-base) var(--ease-out),
       overlay var(--duration-base) allow-discrete,
       display var(--duration-base) allow-discrete;
   }
+  /* Leaving is quicker than arriving: the person has already decided. */
   .modal:not([open]) {
     opacity: 0;
     transform: var(--_from);
     pointer-events: none;
+    transition-duration: var(--duration-fast);
   }
   @starting-style {
     .modal[open] {

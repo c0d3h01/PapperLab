@@ -105,7 +105,7 @@
     border-radius: var(--radius-round);
     background: var(--color-success-tint);
     color: var(--color-success);
-    animation: seal-in var(--duration-slow) var(--ease-spring);
+    animation: seal-in var(--duration-slow) var(--ease-out);
   }
   .results__title {
     font-size: var(--text-2xl);
@@ -230,7 +230,7 @@
   }
   @keyframes seal-in {
     from {
-      transform: scale(0.4) rotate(-30deg);
+      transform: scale(0.8) rotate(-20deg);
       opacity: 0;
     }
   }
