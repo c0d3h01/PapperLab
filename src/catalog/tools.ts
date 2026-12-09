@@ -409,7 +409,7 @@ export const TOOLS: Tool[] = [
     icon: "ocr",
     tagline: "Turn scans into searchable text.",
     description: "Recognise text on every page and lay an invisible, selectable text layer over the original. Search, copy and ask questions afterwards.",
-    how: "Tesseract runs as WebAssembly on this device. Language data is downloaded once and cached by your browser.",
+    how: "Tesseract runs as WebAssembly on this device. Language data is served by this site, downloaded once and cached by your browser; no third-party service is involved.",
     accept: PDF_ACCEPT,
     popular: true,
     keywords: ["scan", "searchable", "text layer", "tesseract", "recognize"],

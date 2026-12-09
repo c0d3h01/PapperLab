@@ -34,6 +34,8 @@ const workerFactory: (lang: string, logger: (p: number) => void) => Promise<Tess
   return (await createWorker(lang, 1, {
     workerPath: "/vendor/tesseract/worker.min.js",
     corePath: "/vendor/tesseract/core",
+    // Language models are served from this site (see scripts/vendor.mjs), never a CDN.
+    langPath: "/vendor/tesseract/lang",
     workerBlobURL: false,
     logger: (m) => {
       if (m.status === "recognizing text") logger(m.progress);

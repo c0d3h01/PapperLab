@@ -1,5 +1,5 @@
 // Copies runtime assets that ship inside npm packages (pdf.js worker and
-// data, tesseract core, qpdf wasm, document fonts) into public/vendor so the
+// data, tesseract core and language data, qpdf wasm, document fonts) into public/vendor so the
 // site serves them from its own origin. public/vendor is generated and is
 // not committed.
 import { cp, mkdir, readdir, rm, stat } from "node:fs/promises";
@@ -31,6 +31,14 @@ async function main() {
   const core = pkg("tesseract.js-core");
   for (const file of await readdir(core)) {
     if (file.endsWith(".wasm.js")) await copy(join(core, file), join(out, "tesseract", "core", file));
+  }
+
+  // OCR language data (LSTM "best_int" models, the ones tesseract.js loads
+  // with OEM 1), so recognition never depends on a third-party CDN.
+  const data = join(dirname(pkg("tesseract.js")), "@tesseract.js-data");
+  for (const lang of await readdir(data)) {
+    const file = join(data, lang, "4.0.0_best_int", `${lang}.traineddata.gz`);
+    if (await stat(file).then(() => true, () => false)) await copy(file, join(out, "tesseract", "lang", `${lang}.traineddata.gz`));
   }
 
   const qpdf = pkg("@neslinesli93/qpdf-wasm");
