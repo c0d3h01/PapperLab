@@ -33,6 +33,7 @@
   }}
   ondrop={drop}
 >
+  {#if !compact}<span class="dropzone__sheets" aria-hidden="true"><i></i><i></i><i></i></span>{/if}
   {#if compact}
     <button class="btn btn--ghost dropzone__add" type="button" onclick={() => input.click()}><Icon name="plus" size={18} /> {label}</button>
     <span class="dropzone__hint">or drop files here</span>
@@ -59,45 +60,87 @@
 </div>
 
 <style>
+  /* A small stack of paper on the desk. Holding a file over it fans the
+     sheets apart and marks the top one, so the target is obvious before
+     the drop. Only the sheets' transforms move. */
   .dropzone {
+    position: relative;
+    isolation: isolate;
     display: grid;
     justify-items: center;
     gap: var(--space-4);
     padding: var(--space-10) var(--space-5);
-    border: var(--border-thick) dashed var(--color-border);
-    border-radius: var(--radius-md);
-    background: var(--color-sunken);
     text-align: center;
     color: var(--color-text-muted);
-    transition: border-color var(--duration-fast), background var(--duration-fast), transform var(--duration-base) var(--ease-spring);
   }
-  .dropzone--over {
-    border-color: var(--color-brass);
-    background: var(--color-brass-tint);
-    transform: scale(1.01);
+  .dropzone__sheets,
+  .dropzone__sheets i {
+    position: absolute;
+    inset: 0;
+    border-radius: var(--radius-md);
+    background: var(--color-surface);
+    pointer-events: none;
+  }
+  .dropzone__sheets {
+    z-index: -1;
+    background: none;
+  }
+  .dropzone__sheets i {
+    box-shadow: var(--shadow-sheet);
+    transition: transform var(--duration-base) var(--ease-out), background-color var(--duration-fast) ease;
+  }
+  .dropzone__sheets i:nth-child(1) {
+    transform: rotate(-0.9deg) translate(-3px, 4px);
+  }
+  .dropzone__sheets i:nth-child(2) {
+    transform: rotate(0.6deg) translate(3px, 3px);
+  }
+  .dropzone__sheets i:nth-child(3) {
+    box-shadow: var(--shadow-page);
+  }
+  /* The top sheet carries a quiet inner frame that firms up on hover. */
+  .dropzone__sheets i:nth-child(3)::after {
+    content: "";
+    position: absolute;
+    inset: var(--space-2);
+    border: var(--border-thin) dashed var(--color-border-subtle);
+    border-radius: var(--radius-sm);
+    transition: border-color var(--duration-fast) ease;
+  }
+  .dropzone--over .dropzone__sheets i:nth-child(1) {
+    transform: rotate(-2deg) translate(-10px, 8px);
+  }
+  .dropzone--over .dropzone__sheets i:nth-child(2) {
+    transform: rotate(1.4deg) translate(10px, 6px);
+  }
+  .dropzone--over .dropzone__sheets i:nth-child(3) {
+    background: var(--color-accent-tint);
+    transform: translateY(-2px);
+  }
+  .dropzone--over .dropzone__sheets i:nth-child(3)::after {
+    border-color: var(--color-text-muted);
   }
   .dropzone__badge {
     display: grid;
     place-items: center;
     width: 3.5rem;
     height: 3.5rem;
-    border-radius: var(--radius-round);
-    background: var(--color-surface);
-    color: var(--color-accent-text);
-    box-shadow: var(--shadow-sheet);
+    border-radius: var(--radius-lg);
+    background: var(--color-sunken);
+    color: var(--color-text);
+    box-shadow: var(--shadow-xs);
+    transition: background-color var(--duration-fast) ease, transform var(--duration-base) var(--ease-out);
   }
   .dropzone--over .dropzone__badge {
-    color: var(--color-brass-text);
-    animation: dz-bob 0.9s var(--ease-in-out) infinite alternate;
-  }
-  @media (prefers-reduced-motion: reduce) {
-    .dropzone--over .dropzone__badge {
-      animation: none;
-    }
+    background: var(--color-marker);
+    color: var(--color-on-marker);
+    transform: translateY(-3px);
   }
   .dropzone__title {
     font-family: var(--font-display);
     font-size: var(--text-2xl);
+    font-weight: var(--weight-semibold);
+    letter-spacing: var(--tracking-tight);
     line-height: var(--leading-snug);
     color: var(--color-text);
   }
@@ -124,16 +167,17 @@
     justify-items: start;
     gap: var(--space-2) var(--space-3);
     padding: var(--space-2);
-    border-width: var(--border-thin);
     border-radius: var(--radius-md);
+    background: var(--color-sunken);
+    box-shadow: inset 0 0 0 1px var(--color-edge);
     text-align: left;
+    transition: background-color var(--duration-fast) ease, box-shadow var(--duration-fast) ease;
+  }
+  .dropzone--compact.dropzone--over {
+    background: var(--color-accent-tint);
+    box-shadow: inset 0 0 0 1px var(--color-edge-hover);
   }
   .dropzone--compact .dropzone__hint {
     padding-right: var(--space-2);
-  }
-  @keyframes dz-bob {
-    to {
-      transform: translateY(-4px);
-    }
   }
 </style>
