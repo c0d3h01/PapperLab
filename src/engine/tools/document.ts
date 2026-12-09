@@ -13,7 +13,7 @@ import {
 } from "@cantoo/pdf-lib";
 import { ToolError, invalid } from "../errors";
 import { encryptionNote, openPdf, savePdf } from "../pdf/open";
-import { file, named, textFile } from "../util/files";
+import { csvCell, file, named, textFile } from "../util/files";
 import type { InputFile, ToolRun } from "../types";
 
 /* ------------------------------------------------------------- metadata */
@@ -249,11 +249,7 @@ export const exportForm: ToolRun = async ([f], options) => {
   const fields = readForm(doc);
   if (!fields.length) throw new ToolError("empty", "This PDF has no form fields.");
   if (options.format === "csv") {
-    const esc = (v: unknown) => {
-      const s = Array.isArray(v) ? v.join("; ") : v === null || v === undefined ? "" : String(v);
-      return /[",\n]/.test(s) ? `"${s.replace(/"/g, '""')}"` : s;
-    };
-    const csv = ["name,type,value,pages,required", ...fields.map((x) => [x.name, x.type, x.value, x.pages.join(" "), x.required].map(esc).join(","))].join("\n");
+    const csv = ["name,type,value,pages,required", ...fields.map((x) => [x.name, x.type, x.value, x.pages.join(" "), x.required].map(csvCell).join(","))].join("\n");
     return { files: [textFile(named(f!.name, "form-data", "csv"), csv, "csv")], report: [{ label: "Fields", value: String(fields.length) }] };
   }
   const json = { document: f!.name, exportedAt: new Date().toISOString(), fields };

@@ -2,7 +2,7 @@ import { ToolError, throwIfAborted } from "../errors";
 import { writeDocx, writePptx, writeXlsx, type DocxBlock } from "../office/write";
 import { allText, canvasBytes, openPdfjs, pageText, renderPage } from "../pdf/pdfjs";
 import { pagePlainText, structure, tableRows, type Structured } from "../text/structure";
-import { bundle, file, named, stem, textFile } from "../util/files";
+import { bundle, csvCell, file, named, stem, textFile } from "../util/files";
 import { parsePageList, range } from "../util/pages";
 import type { OutputFile, ToolContext, ToolOptions, ToolRun } from "../types";
 import type { PDFDocumentProxy } from "pdfjs-dist";
@@ -129,7 +129,7 @@ export const pdfToExcel: ToolRun = async ([f], options, ctx) => {
     .map((t, i) => ({ name: `Page ${pages[i]! + 1}`, rows: dropEmptyColumns(tableRows(t)) }))
     .filter((s) => s.rows.length);
   if (options.format === "csv") {
-    const csv = (rows: string[][]) => rows.map((r) => r.map((c) => (/[",\n]/.test(c) ? `"${c.replace(/"/g, '""')}"` : c)).join(",")).join("\r\n");
+    const csv = (rows: string[][]) => rows.map((r) => r.map(csvCell).join(",")).join("\r\n");
     const files: OutputFile[] = sheets.map((s) => textFile(`${stem(f!.name)}-${s.name.replace(" ", "-").toLowerCase()}.csv`, csv(s.rows), "csv"));
     return { files: bundle(files, named(f!.name, "csv", "zip")), report: [{ label: "Pages", value: String(sheets.length) }] };
   }
