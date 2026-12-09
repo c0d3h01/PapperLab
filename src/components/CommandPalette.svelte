@@ -244,7 +244,7 @@
       <div class="palette__rail" role="group" aria-label="Filter by category">
         <button class="palette__filter" type="button" aria-pressed={group === null} onclick={() => pick(null)}>
           <Icon name="tools" size={16} />
-          <span>All<span class="palette__wide"> tools</span></span>
+          <span>All<span class="palette__wide">&nbsp;tools</span></span>
           <span class="palette__count">{total || ""}</span>
         </button>
         {#each index?.groups ?? [] as g (g.id)}
