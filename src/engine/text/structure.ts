@@ -314,11 +314,13 @@ export function pagePlainText(page: PageText): string {
 
 /**
  * Turns each page into rows of cells: runs separated by wide gaps become
- * cells, and cell positions are aligned to shared column boundaries.
+ * cells, and cells are assigned to columns found from the x-ranges cells
+ * occupy across rows, so right-aligned numbers and centred values stay in
+ * one column even though their left edges differ.
  */
 export function tableRows(page: PageText): string[][] {
   const lines = linesOf(page);
-  type Cell = { x: number; text: string };
+  type Cell = { x: number; right: number; text: string };
   const rows: Cell[][] = lines.map((l) => {
     const cells: Cell[] = [];
     let cur: Cell | null = null;
@@ -330,26 +332,47 @@ export function tableRows(page: PageText): string[][] {
       }
       const gap = r.x - end;
       if (!cur || gap > Math.max(r.size * 1.2, 8)) {
-        cur = { x: r.x, text: r.text.trim() };
+        cur = { x: r.x, right: r.x + r.w, text: r.text.trim() };
         cells.push(cur);
-      } else cur.text += (gap > r.size * 0.18 ? " " : "") + r.text.trim();
-      end = r.x + r.w;
+      } else {
+        cur.text += (gap > r.size * 0.18 ? " " : "") + r.text.trim();
+        cur.right = Math.max(cur.right, r.x + r.w);
+      }
+      end = Math.max(end, r.x + r.w);
     }
     return cells;
   });
-  // Column anchors: cluster cell starts.
-  const xs = rows.flat().map((c) => c.x).sort((a, b) => a - b);
-  const anchors: number[] = [];
-  for (const x of xs) {
-    if (!anchors.length || x - anchors.at(-1)! > 12) anchors.push(x);
-  }
+  const columns = tableColumns(rows);
   return rows.map((cells) => {
-    const out: string[] = Array(anchors.length).fill("");
+    const out: string[] = Array(columns.length).fill("");
     for (const c of cells) {
+      // The column this cell overlaps most; a cell left of every column goes in the first.
       let best = 0;
-      for (let i = 0; i < anchors.length; i++) if (anchors[i]! <= c.x + 6) best = i;
+      let bestOverlap = -Infinity;
+      columns.forEach((col, i) => {
+        const overlap = Math.min(c.right, col.right) - Math.max(c.x, col.x);
+        if (overlap > bestOverlap) (bestOverlap = overlap), (best = i);
+      });
       out[best] = out[best] ? `${out[best]} ${c.text}` : c.text;
     }
     return out;
   });
+}
+
+/** Column x-ranges: union of the spans of cells from multi-cell rows that overlap. */
+function tableColumns(rows: { x: number; right: number }[][]): { x: number; right: number }[] {
+  const multi = rows.filter((r) => r.length > 1).flat();
+  const all = rows.flat();
+  if (!all.length) return [];
+  const lo = Math.min(...all.map((c) => c.x));
+  const hi = Math.max(...all.map((c) => c.right));
+  // Wide cells (titles, notes) would join every column together; they are placed afterwards.
+  const spans = (multi.length ? multi : all).filter((c) => c.right - c.x < (hi - lo) * 0.45 || !multi.length).sort((a, b) => a.x - b.x);
+  const cols: { x: number; right: number }[] = [];
+  for (const c of spans) {
+    const last = cols.at(-1);
+    if (last && c.x < last.right - 1) last.right = Math.max(last.right, c.right);
+    else cols.push({ x: c.x, right: c.right });
+  }
+  return cols.length ? cols : [{ x: lo, right: hi }];
 }

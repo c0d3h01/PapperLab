@@ -42,3 +42,20 @@ describe("reading order", () => {
     expect(tableRows(page)).toEqual(rows);
   });
 });
+
+describe("table columns", () => {
+  it("keeps right-aligned numbers in one column", () => {
+    const right = (text: string, edge: number, y: number) => ({ ...run(text, 0, y), x: edge - text.length * 5 });
+    const page: PageText = {
+      width: 600,
+      height: 800,
+      runs: [
+        run("Item", 50, 100), right("Amount", 400, 100),
+        run("Paper", 50, 114), right("4.50", 400, 114),
+        run("Ink cartridges", 50, 128), right("1,219.99", 400, 128),
+        run("Staples", 50, 142), right("(100.00)", 400, 142),
+      ],
+    };
+    expect(tableRows(page)).toEqual([["Item", "Amount"], ["Paper", "4.50"], ["Ink cartridges", "1,219.99"], ["Staples", "(100.00)"]]);
+  });
+});
