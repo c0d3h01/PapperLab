@@ -192,15 +192,23 @@ export const pdfToPowerpoint: ToolRun = async ([f], options, ctx) => {
       ctx.progress({ value: i / doc.numPages, label: `Slide ${i + 1} of ${doc.numPages}` });
       const page = await doc.getPage(i + 1);
       const { canvas } = await renderPage(page, dpi);
-      const alt = (await pageText(page)).runs.map((r) => r.text).join(" ").replace(/\s+/g, " ").trim();
-      slides.push({ image: await canvasBytes(canvas, "image/jpeg", 0.88), format: "jpg" as const, alt });
+      const text = await pageText(page);
+      const notes = pagePlainText(text);
+      slides.push({
+        image: await canvasBytes(canvas, "image/jpeg", 0.88),
+        format: "jpg" as const,
+        alt: notes.replace(/\s+/g, " ").trim(),
+        notes,
+        width: text.width,
+        height: text.height,
+      });
       page.cleanup();
     }
     return {
       files: [file(named(f!.name, "", "pptx"), writePptx(slides, { width: size.width, height: size.height }, { title: stem(f!.name) }), "pptx")],
       report: [
         { label: "Slides", value: String(slides.length) },
-        { label: "Layout", value: "Each page is a picture slide; page text is stored as alt text" },
+        { label: "Layout", value: "Each page is a picture slide; its text is in the speaker notes" },
       ],
     };
   } finally {

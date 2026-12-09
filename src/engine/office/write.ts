@@ -186,11 +186,22 @@ export function writeXlsx(sheets: XlsxSheet[], { title = "Workbook" } = {}): Uin
 interface PptxSlide {
   image: Uint8Array;
   format: "png" | "jpg";
-  /** Speaker notes are not written; text goes into the slide's alt text for search. */
+  /** Alt text of the picture, for screen readers and search. */
   alt?: string;
+  /** Speaker notes, one paragraph per line. */
+  notes?: string;
+  /** Page size in points; the picture keeps this shape, centred on the slide. */
+  width?: number;
+  height?: number;
 }
 
-/** One full-bleed picture per slide, slide size taken from the first page. */
+/** Text placeholder for speaker notes, used by the notes master and every notes slide. */
+function notesBody(id: number, paragraphs: string[], xfrm = "") {
+  const ps = paragraphs.length ? paragraphs.map((t) => `<a:p><a:r><a:rPr lang="en-US" dirty="0"/><a:t>${escapeXml(t)}</a:t></a:r></a:p>`).join("") : "<a:p><a:endParaRPr lang=\"en-US\"/></a:p>";
+  return `<p:sp><p:nvSpPr><p:cNvPr id="${id}" name="Notes Placeholder ${id}"/><p:cNvSpPr><a:spLocks noGrp="1"/></p:cNvSpPr><p:nvPr><p:ph type="body" idx="1"/></p:nvPr></p:nvSpPr><p:spPr>${xfrm}</p:spPr><p:txBody><a:bodyPr/><a:lstStyle/>${ps}</p:txBody></p:sp>`;
+}
+
+/** One picture per slide, sized to the first page; other page shapes are fitted without stretching. */
 export function writePptx(slides: PptxSlide[], size: { width: number; height: number }, { title = "Presentation" } = {}): Uint8Array {
   const cx = Math.round(size.width * 12700);
   const cy = Math.round(size.height * 12700);
@@ -200,24 +211,49 @@ export function writePptx(slides: PptxSlide[], size: { width: number; height: nu
     const n = i + 1;
     const ext = s.format === "png" ? "png" : "jpeg";
     files[`ppt/media/slide${n}.${ext}`] = s.image;
-    files[`ppt/slides/slide${n}.xml`] = `${XML}<p:sld ${P}><p:cSld><p:spTree><p:nvGrpSpPr><p:cNvPr id="1" name=""/><p:cNvGrpSpPr/><p:nvPr/></p:nvGrpSpPr><p:grpSpPr/><p:pic><p:nvPicPr><p:cNvPr id="2" name="Page ${n}" descr="${escapeXml((s.alt ?? "").slice(0, 2000))}"/><p:cNvPicPr><a:picLocks noChangeAspect="1"/></p:cNvPicPr><p:nvPr/></p:nvPicPr><p:blipFill><a:blip r:embed="rId2"/><a:stretch><a:fillRect/></a:stretch></p:blipFill><p:spPr><a:xfrm><a:off x="0" y="0"/><a:ext cx="${cx}" cy="${cy}"/></a:xfrm><a:prstGeom prst="rect"><a:avLst/></a:prstGeom></p:spPr></p:pic></p:spTree></p:cSld><p:clrMapOvr><a:masterClrMapping/></p:clrMapOvr></p:sld>`;
+    // Fit the page into the slide, keeping its proportions.
+    const pw = s.width ?? size.width;
+    const ph = s.height ?? size.height;
+    const k = Math.min(size.width / pw, size.height / ph);
+    const w = Math.round(pw * k * 12700);
+    const h = Math.round(ph * k * 12700);
+    const ox = Math.round((cx - w) / 2);
+    const oy = Math.round((cy - h) / 2);
+    const notes = (s.notes ?? "").split(/\n+/).map((t) => t.trim()).filter(Boolean);
+    files[`ppt/slides/slide${n}.xml`] = `${XML}<p:sld ${P}><p:cSld><p:spTree><p:nvGrpSpPr><p:cNvPr id="1" name=""/><p:cNvGrpSpPr/><p:nvPr/></p:nvGrpSpPr><p:grpSpPr/><p:pic><p:nvPicPr><p:cNvPr id="2" name="Page ${n}" descr="${escapeXml((s.alt ?? "").slice(0, 2000))}"/><p:cNvPicPr><a:picLocks noChangeAspect="1"/></p:cNvPicPr><p:nvPr/></p:nvPicPr><p:blipFill><a:blip r:embed="rId2"/><a:stretch><a:fillRect/></a:stretch></p:blipFill><p:spPr><a:xfrm><a:off x="${ox}" y="${oy}"/><a:ext cx="${w}" cy="${h}"/></a:xfrm><a:prstGeom prst="rect"><a:avLst/></a:prstGeom></p:spPr></p:pic></p:spTree></p:cSld><p:clrMapOvr><a:masterClrMapping/></p:clrMapOvr></p:sld>`;
     files[`ppt/slides/_rels/slide${n}.xml.rels`] = rels([
       { id: "rId1", type: "slideLayout", target: "../slideLayouts/slideLayout1.xml" },
       { id: "rId2", type: "image", target: `../media/slide${n}.${ext}` },
+      ...(notes.length ? [{ id: "rId3", type: "notesSlide", target: `../notesSlides/notesSlide${n}.xml` }] : []),
     ]);
+    if (notes.length) {
+      files[`ppt/notesSlides/notesSlide${n}.xml`] = `${XML}<p:notes ${P}><p:cSld><p:spTree><p:nvGrpSpPr><p:cNvPr id="1" name=""/><p:cNvGrpSpPr/><p:nvPr/></p:nvGrpSpPr><p:grpSpPr/>${notesBody(2, notes)}</p:spTree></p:cSld><p:clrMapOvr><a:masterClrMapping/></p:clrMapOvr></p:notes>`;
+      files[`ppt/notesSlides/_rels/notesSlide${n}.xml.rels`] = rels([
+        { id: "rId1", type: "notesMaster", target: "../notesMasters/notesMaster1.xml" },
+        { id: "rId2", type: "slide", target: `../slides/slide${n}.xml` },
+      ]);
+    }
   });
   const theme = `${XML}<a:theme xmlns:a="http://schemas.openxmlformats.org/drawingml/2006/main" name="PaperLab"><a:themeElements><a:clrScheme name="PaperLab"><a:dk1><a:srgbClr val="101316"/></a:dk1><a:lt1><a:srgbClr val="FFFFFF"/></a:lt1><a:dk2><a:srgbClr val="1F2937"/></a:dk2><a:lt2><a:srgbClr val="F3F4F6"/></a:lt2><a:accent1><a:srgbClr val="1F3FE6"/></a:accent1><a:accent2><a:srgbClr val="C2185B"/></a:accent2><a:accent3><a:srgbClr val="B2410F"/></a:accent3><a:accent4><a:srgbClr val="08756A"/></a:accent4><a:accent5><a:srgbClr val="7A5F00"/></a:accent5><a:accent6><a:srgbClr val="5B3DF0"/></a:accent6><a:hlink><a:srgbClr val="1F3FE6"/></a:hlink><a:folHlink><a:srgbClr val="5B3DF0"/></a:folHlink></a:clrScheme><a:fontScheme name="PaperLab"><a:majorFont><a:latin typeface="Calibri"/><a:ea typeface=""/><a:cs typeface=""/></a:majorFont><a:minorFont><a:latin typeface="Calibri"/><a:ea typeface=""/><a:cs typeface=""/></a:minorFont></a:fontScheme><a:fmtScheme name="PaperLab"><a:fillStyleLst><a:solidFill><a:schemeClr val="phClr"/></a:solidFill><a:solidFill><a:schemeClr val="phClr"/></a:solidFill><a:solidFill><a:schemeClr val="phClr"/></a:solidFill></a:fillStyleLst><a:lnStyleLst><a:ln w="6350"><a:solidFill><a:schemeClr val="phClr"/></a:solidFill></a:ln><a:ln w="12700"><a:solidFill><a:schemeClr val="phClr"/></a:solidFill></a:ln><a:ln w="19050"><a:solidFill><a:schemeClr val="phClr"/></a:solidFill></a:ln></a:lnStyleLst><a:effectStyleLst><a:effectStyle><a:effectLst/></a:effectStyle><a:effectStyle><a:effectLst/></a:effectStyle><a:effectStyle><a:effectLst/></a:effectStyle></a:effectStyleLst><a:bgFillStyleLst><a:solidFill><a:schemeClr val="phClr"/></a:solidFill><a:solidFill><a:schemeClr val="phClr"/></a:solidFill><a:solidFill><a:schemeClr val="phClr"/></a:solidFill></a:bgFillStyleLst></a:fmtScheme></a:themeElements></a:theme>`;
+  const hasNotes = Object.keys(files).some((f) => f.startsWith("ppt/notesSlides/"));
+  const notesRel = slides.length + 3;
+  if (hasNotes) {
+    files["ppt/notesMasters/notesMaster1.xml"] = `${XML}<p:notesMaster ${P}><p:cSld><p:spTree><p:nvGrpSpPr><p:cNvPr id="1" name=""/><p:cNvGrpSpPr/><p:nvPr/></p:nvGrpSpPr><p:grpSpPr/>${notesBody(2, [], '<a:xfrm><a:off x="685800" y="4400550"/><a:ext cx="5486400" cy="3600450"/></a:xfrm>')}</p:spTree></p:cSld><p:clrMap bg1="lt1" tx1="dk1" bg2="lt2" tx2="dk2" accent1="accent1" accent2="accent2" accent3="accent3" accent4="accent4" accent5="accent5" accent6="accent6" hlink="hlink" folHlink="folHlink"/></p:notesMaster>`;
+    files["ppt/notesMasters/_rels/notesMaster1.xml.rels"] = rels([{ id: "rId1", type: "theme", target: "../theme/theme2.xml" }]);
+    files["ppt/theme/theme2.xml"] = theme;
+  }
   const emptyTree = '<p:cSld><p:spTree><p:nvGrpSpPr><p:cNvPr id="1" name=""/><p:cNvGrpSpPr/><p:nvPr/></p:nvGrpSpPr><p:grpSpPr/></p:spTree></p:cSld>';
-  const types = `${XML}<Types xmlns="http://schemas.openxmlformats.org/package/2006/content-types"><Default Extension="rels" ContentType="application/vnd.openxmlformats-package.relationships+xml"/><Default Extension="xml" ContentType="application/xml"/><Default Extension="png" ContentType="image/png"/><Default Extension="jpeg" ContentType="image/jpeg"/><Override PartName="/ppt/presentation.xml" ContentType="application/vnd.openxmlformats-officedocument.presentationml.presentation.main+xml"/><Override PartName="/ppt/slideMasters/slideMaster1.xml" ContentType="application/vnd.openxmlformats-officedocument.presentationml.slideMaster+xml"/><Override PartName="/ppt/slideLayouts/slideLayout1.xml" ContentType="application/vnd.openxmlformats-officedocument.presentationml.slideLayout+xml"/><Override PartName="/ppt/theme/theme1.xml" ContentType="application/vnd.openxmlformats-officedocument.theme+xml"/>${slides.map((_, i) => `<Override PartName="/ppt/slides/slide${i + 1}.xml" ContentType="application/vnd.openxmlformats-officedocument.presentationml.slide+xml"/>`).join("")}<Override PartName="/docProps/core.xml" ContentType="application/vnd.openxmlformats-package.core-properties+xml"/></Types>`;
+  const types = `${XML}<Types xmlns="http://schemas.openxmlformats.org/package/2006/content-types"><Default Extension="rels" ContentType="application/vnd.openxmlformats-package.relationships+xml"/><Default Extension="xml" ContentType="application/xml"/><Default Extension="png" ContentType="image/png"/><Default Extension="jpeg" ContentType="image/jpeg"/><Override PartName="/ppt/presentation.xml" ContentType="application/vnd.openxmlformats-officedocument.presentationml.presentation.main+xml"/><Override PartName="/ppt/slideMasters/slideMaster1.xml" ContentType="application/vnd.openxmlformats-officedocument.presentationml.slideMaster+xml"/><Override PartName="/ppt/slideLayouts/slideLayout1.xml" ContentType="application/vnd.openxmlformats-officedocument.presentationml.slideLayout+xml"/><Override PartName="/ppt/theme/theme1.xml" ContentType="application/vnd.openxmlformats-officedocument.theme+xml"/>${slides.map((_, i) => `<Override PartName="/ppt/slides/slide${i + 1}.xml" ContentType="application/vnd.openxmlformats-officedocument.presentationml.slide+xml"/>`).join("")}${hasNotes ? `<Override PartName="/ppt/notesMasters/notesMaster1.xml" ContentType="application/vnd.openxmlformats-officedocument.presentationml.notesMaster+xml"/><Override PartName="/ppt/theme/theme2.xml" ContentType="application/vnd.openxmlformats-officedocument.theme+xml"/>${Object.keys(files).filter((f) => /^ppt\/notesSlides\/notesSlide\d+\.xml$/.test(f)).map((f) => `<Override PartName="/${f}" ContentType="application/vnd.openxmlformats-officedocument.presentationml.notesSlide+xml"/>`).join("")}` : ""}<Override PartName="/docProps/core.xml" ContentType="application/vnd.openxmlformats-package.core-properties+xml"/></Types>`;
   return zip({
     "[Content_Types].xml": types,
     "_rels/.rels": coreRelFix(rels([{ id: "rId1", type: "officeDocument", target: "ppt/presentation.xml" }, CORE_REL])),
     "docProps/core.xml": core(title),
-    "ppt/presentation.xml": `${XML}<p:presentation ${P}><p:sldMasterIdLst><p:sldMasterId id="2147483648" r:id="rId1"/></p:sldMasterIdLst><p:sldIdLst>${slides.map((_, i) => `<p:sldId id="${256 + i}" r:id="rId${i + 3}"/>`).join("")}</p:sldIdLst><p:sldSz cx="${cx}" cy="${cy}"/><p:notesSz cx="6858000" cy="9144000"/></p:presentation>`,
+    "ppt/presentation.xml": `${XML}<p:presentation ${P}><p:sldMasterIdLst><p:sldMasterId id="2147483648" r:id="rId1"/></p:sldMasterIdLst>${hasNotes ? `<p:notesMasterIdLst><p:notesMasterId r:id="rId${notesRel}"/></p:notesMasterIdLst>` : ""}<p:sldIdLst>${slides.map((_, i) => `<p:sldId id="${256 + i}" r:id="rId${i + 3}"/>`).join("")}</p:sldIdLst><p:sldSz cx="${cx}" cy="${cy}"/><p:notesSz cx="6858000" cy="9144000"/></p:presentation>`,
     "ppt/_rels/presentation.xml.rels": rels([
       { id: "rId1", type: "slideMaster", target: "slideMasters/slideMaster1.xml" },
       { id: "rId2", type: "theme", target: "theme/theme1.xml" },
       ...slides.map((_, i) => ({ id: `rId${i + 3}`, type: "slide", target: `slides/slide${i + 1}.xml` })),
+      ...(hasNotes ? [{ id: `rId${notesRel}`, type: "notesMaster", target: "notesMasters/notesMaster1.xml" }] : []),
     ]),
     "ppt/slideMasters/slideMaster1.xml": `${XML}<p:sldMaster ${P}>${emptyTree}<p:clrMap bg1="lt1" tx1="dk1" bg2="lt2" tx2="dk2" accent1="accent1" accent2="accent2" accent3="accent3" accent4="accent4" accent5="accent5" accent6="accent6" hlink="hlink" folHlink="folHlink"/><p:sldLayoutIdLst><p:sldLayoutId id="2147483649" r:id="rId1"/></p:sldLayoutIdLst></p:sldMaster>`,
     "ppt/slideMasters/_rels/slideMaster1.xml.rels": rels([
