@@ -33,16 +33,16 @@
     display: grid;
   }
   .theme-toggle__icon.spin {
-    animation: theme-spin var(--duration-slow) var(--ease-spring);
+    animation: theme-spin var(--duration-base) var(--ease-out);
   }
   @keyframes theme-spin {
     from {
       opacity: 0;
-      transform: rotate(-90deg) scale(0.6);
+      transform: rotate(-60deg) scale(0.85);
     }
   }
   .theme-toggle[aria-pressed="true"] {
     --_bg: transparent;
-    --_border: transparent;
+    --_shadow: none;
   }
 </style>
