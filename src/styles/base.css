@@ -80,7 +80,8 @@
 
   h1, h2 {
     font-family: var(--font-display);
-    font-weight: var(--weight-semibold);
+    font-stretch: var(--stretch-heading);
+    font-weight: var(--weight-bold);
     letter-spacing: var(--tracking-tight);
     line-height: var(--leading-snug);
     text-wrap: balance;

@@ -1,11 +1,15 @@
 /* ==========================================================================
-   PaperLab design tokens — "Ink & Marker"
+   PaperLab design tokens — "Drafting desk"
    --------------------------------------------------------------------------
-   A desk, paper and two pens. Neutral graphite greys for the desk and the
-   chrome, white sheets that lift off it with layered, translucent shadows
-   (no solid borders), graphite ink for every action, and one highlighter
-   yellow that marks what is selected, active or ready to take a file.
-   Inter throughout, set tight and crisp. Motion is fast and ease-out.
+   A drafting desk with three pens on it. Warm paper for the desk, white
+   sheets that lift off it with layered, translucent shadows (no solid
+   borders), and three inks with fixed jobs:
+     graphite   every action and every word you read;
+     highlighter what is selected, active or ready to take a file;
+     blue pen    measurements and margin notes: how the thing works.
+   Archivo, wide and heavy, letters the headlines like a title block; Inter
+   carries everything you read or press; Caveat is the hand that annotates.
+   Motion is fast and ease-out.
 
    Three tiers. Components may only use tiers 2 and 3.
 
@@ -24,13 +28,14 @@
 :root {
   /* ---------- 1. Primitives ---------------------------------------------- */
 
-  /* Neutrals (light): true graphite greys, no tint */
+  /* Neutrals (light): paper greys, the faintest warm cast so white sheets
+     read as paper on a desk rather than boxes on a screen. */
   --pl-white: #ffffff;
-  --pl-grey-25: #fafafa;
-  --pl-grey-50: #f3f3f4;
-  --pl-grey-100: #ebebed;
-  --pl-grey-150: #e2e2e5;
-  --pl-grey-200: #d6d6da;
+  --pl-grey-25: #fcfbf8;
+  --pl-grey-50: #f5f4ef;
+  --pl-grey-100: #ecebe4;
+  --pl-grey-150: #e2e0d8;
+  --pl-grey-200: #d5d3ca;
   --pl-grey-400: #8a8a93;
   --pl-grey-500: #6b6b74;
   --pl-grey-600: #54545c;
@@ -78,6 +83,10 @@
   --pl-amber-night: #f7b85f;
   --pl-blue: #2459e0;
   --pl-blue-night: #8fb2ff;
+  /* Blue pen: drafting lines and margin notes. */
+  --pl-pen: #2459e0;
+  --pl-pen-wash: #e8eefc;
+  --pl-pen-night: #8fb2ff;
 
   /* Tool groups (fill / text / night) */
   --pl-tab-green: #12936a;
@@ -160,6 +169,10 @@
   --color-marker-soft: var(--pl-marker-soft);
   --color-on-marker: var(--pl-grey-900);
   --color-focus: var(--pl-blue);
+  /* Blue pen: dimension lines, callouts and handwritten notes. Text-safe
+     on page and surface. */
+  --color-pen: var(--pl-pen);
+  --color-pen-wash: var(--pl-pen-wash);
   --color-selection: color-mix(in srgb, var(--pl-marker) 55%, transparent);
   --color-link: var(--pl-grey-900);
 
@@ -203,7 +216,11 @@
 
   /* Inter with optical sizing: tight display cuts at large sizes, open text
      cuts at small ones, from a single variable file. */
-  --font-display: "Inter", system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+  --font-display: "Archivo", "Inter", system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+  --font-hand: "Caveat", "Segoe Print", "Bradley Hand", cursive;
+  /* Archivo's width axis: headlines run wide, like stencilled lettering. */
+  --stretch-display: 118%;
+  --stretch-heading: 108%;
   --font-body: "Inter", system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
   --font-mono: ui-monospace, "SFMono-Regular", "Cascadia Code", Menlo, monospace;
 
@@ -220,6 +237,9 @@
   --text-3xl: clamp(1.75rem, 1.45rem + 1.3vw, 2.25rem);  /* 28 → 36  */
   --text-4xl: clamp(2rem, 1.5rem + 2.2vw, 3rem);         /* 32 → 48  */
   --text-5xl: clamp(2.375rem, 1.6rem + 3.4vw, 4rem);     /* 38 → 64  */
+  --text-6xl: clamp(2.75rem, 1.4rem + 5.6vw, 5.75rem);   /* 44 → 92  */
+  /* Handwriting runs large: Caveat has a small x-height. */
+  --text-hand: clamp(1.25rem, 1.1rem + 0.6vw, 1.625rem);
 
   --leading-tight: 1.04;
   --leading-snug: 1.25;
@@ -227,6 +247,7 @@
   --leading-relaxed: 1.65;
 
   --tracking-display: -0.035em;
+  --tracking-poster: -0.045em;
   --tracking-tight: -0.018em;
   --tracking-normal: 0;
   --tracking-wide: 0.01em;
@@ -235,6 +256,7 @@
   --weight-medium: 500;
   --weight-semibold: 600;
   --weight-bold: 700;
+  --weight-heavy: 800;
 
   /* ---------- 2. Semantic: space, size, shape ---------------------------- */
 
@@ -423,6 +445,8 @@
   --color-brass-tint: color-mix(in srgb, var(--pl-marker-night) 12%, var(--pl-night-1));
   --color-marker-soft: color-mix(in srgb, var(--pl-marker-night) 22%, var(--pl-night-1));
   --color-focus: var(--pl-blue-night);
+  --color-pen: var(--pl-pen-night);
+  --color-pen-wash: color-mix(in srgb, var(--pl-pen-night) 12%, var(--pl-night-1));
   --color-selection: color-mix(in srgb, var(--pl-marker-night) 38%, transparent);
   --color-link: var(--pl-night-text-1);
   --mark-band: linear-gradient(transparent 86%, var(--pl-marker-night) 86% 93%, transparent 93%);
