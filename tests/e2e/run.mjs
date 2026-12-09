@@ -56,7 +56,21 @@ async function fixtures() {
   const img = await scanDoc.embedPng(await canvas.encode("png"));
   scanDoc.addPage([612, 792]).drawImage(img, { x: 0, y: 0, width: 612, height: 792 });
   await writeFile(scan, await scanDoc.save());
-  return { scan, csv, html, xlsx };
+
+  // A large photo drawn small, so Compress has real work: about 2.9 MB of
+  // pixels placed in a 2-inch box.
+  const photo = join(out, "photo.pdf");
+  const big = createCanvas(1800, 1800);
+  const pg = big.getContext("2d");
+  for (let y = 0; y < 1800; y += 6) for (let x = 0; x < 1800; x += 6) {
+    pg.fillStyle = `rgb(${(x * 7 + y) % 256},${(y * 3) % 256},${(x ^ y) % 256})`;
+    pg.fillRect(x, y, 6, 6);
+  }
+  const photoDoc = await PDFDocument.create();
+  const photoImg = await photoDoc.embedPng(await big.encode("png"));
+  photoDoc.addPage([612, 792]).drawImage(photoImg, { x: 72, y: 500, width: 144, height: 144 });
+  await writeFile(photo, await photoDoc.save());
+  return { scan, photo, csv, html, xlsx };
 }
 
 /* ---------------------------------------------------------------- cases */
@@ -74,7 +88,8 @@ function cases(fx) {
     rotate: {},
     "n-up": {},
     booklet: {},
-    compress: {},
+    // 144 pt drawn at 150 dpi needs 300 px, not 1800: the image should shrink to well under a third.
+    compress: { files: [fx.photo], keep: "compressed", maxRatio: 0.3 },
     repair: {},
     ocr: { files: [fx.scan], timeout: 240_000, keep: "ocr", expectText: /invoice\s+number\s+48213/i },
     pdfa: {},
@@ -234,6 +249,11 @@ async function main() {
               const [download] = await Promise.all([page.waitForEvent("download"), page.locator(".download .btn--primary").first().click()]);
               kept[c.keep] = join(out, `${c.keep}.pdf`);
               await download.saveAs(kept[c.keep]);
+              if (c.maxRatio) {
+                const ratio = (await readFile(kept[c.keep])).length / (await readFile(c.files[0])).length;
+                detail += ` — ${(ratio * 100).toFixed(1)}% of input`;
+                if (ratio > c.maxRatio) status = "fail";
+              }
               if (c.expectText) {
                 status = "fail"; // until the text is found
                 const task = pdfjs.getDocument({ data: new Uint8Array(await readFile(kept[c.keep])), verbosity: 0 });
