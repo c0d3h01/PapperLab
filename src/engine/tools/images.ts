@@ -1,7 +1,8 @@
-import { PDFDocument, PDFName, PDFNumber, type PDFRawStream } from "@cantoo/pdf-lib";
+import { PDFDocument, PDFName, PDFNumber, PDFRawStream } from "@cantoo/pdf-lib";
 import UPNG from "@cantoo/pdf-lib/upng";
 import { ToolError, invalid, throwIfAborted } from "../errors";
-import { decodeImage, findImages, collectGarbage } from "../pdf/images";
+import { imageDrawSizes } from "../pdf/content";
+import { collectGarbage, decodeImage, dedupeStreams, findImages } from "../pdf/images";
 import { encryptionNote, openPdf, savePdf } from "../pdf/open";
 import { paperSize } from "../pdf/paper";
 import { bundle, file, formatBytes, named, pct, stem } from "../util/files";
@@ -202,19 +203,22 @@ const LEVELS = {
   extreme: { dpi: 72, quality: 0.5 },
 } as const;
 
-/** Largest size (in points) at which each image is drawn, from page content streams. */
-function drawnSizes(doc: PDFDocument): Map<string, number> {
-  // Approximation without a content-stream interpreter: an image cannot be
-  // drawn larger than the page it sits on, so use the page's longest edge.
-  const sizes = new Map<string, number>();
-  const images = findImages(doc, doc.getPageIndices());
-  for (const img of images) {
+/**
+ * Largest size (in points) at which each image is drawn, read from the page
+ * content streams. Images that are not drawn by page content (patterns,
+ * annotations) fall back to the size of the largest page that uses them.
+ */
+function drawnSizes(doc: PDFDocument): Map<string, { width: number; height: number }> {
+  const sizes = imageDrawSizes(doc);
+  for (const img of findImages(doc, doc.getPageIndices())) {
+    const key = img.ref.toString();
+    if (sizes.has(key)) continue;
     let edge = 0;
     for (const p of img.pages) {
       const { width, height } = doc.getPage(p).getSize();
       edge = Math.max(edge, width, height);
     }
-    sizes.set(img.ref.toString(), edge);
+    sizes.set(key, { width: edge, height: edge });
   }
   return sizes;
 }
@@ -222,18 +226,23 @@ function drawnSizes(doc: PDFDocument): Map<string, number> {
 async function recompress(
   stream: PDFRawStream,
   doc: PDFDocument,
-  maxEdgePx: number,
+  target: { width: number; height: number },
   quality: number,
   grayscale: boolean,
 ): Promise<{ bytes: Uint8Array; width: number; height: number } | null> {
   const d = stream.dict;
-  if (d.get(PDFName.of("ImageMask")) || d.get(PDFName.of("SMask")) || d.get(PDFName.of("Mask"))) return null;
+  // Stencil masks and colour-key masks depend on exact pixel values, which JPEG does not keep.
+  if (d.get(PDFName.of("ImageMask")) || d.get(PDFName.of("Mask"))) return null;
+  // A soft mask stays as it is and keeps working with a resized image, unless it is premultiplied (/Matte).
+  const smask = doc.context.lookup(d.get(PDFName.of("SMask")));
+  if (smask instanceof PDFRawStream && smask.dict.get(PDFName.of("Matte"))) return null;
   const bpc = d.get(PDFName.of("BitsPerComponent"));
   if (bpc instanceof PDFNumber && bpc.asNumber() === 1) return null; // bilevel scans compress better as they are
   const decoded = decodeImage(stream, doc);
   if (!decoded) return null;
   const { width, height } = decoded;
-  const scale = Math.min(1, maxEdgePx / Math.max(width, height));
+  // Keep enough pixels for the larger of the two drawn dimensions, never upscale.
+  const scale = Math.min(1, Math.max(target.width / width, target.height / height));
   const w = Math.max(1, Math.round(width * scale));
   const h = Math.max(1, Math.round(height * scale));
   let source: ImageBitmap;
@@ -243,7 +252,8 @@ async function recompress(
     if (decoded.components === 4) return null; // CMYK JPEGs decode inconsistently in browsers
     source = await createImageBitmap(new Blob([decoded.bytes as BlobPart], { type: "image/jpeg" }));
   } else {
-    if (decoded.hasAlpha) return null;
+    // The alpha comes from the soft mask, which is kept separately; encode the colour only.
+    if (decoded.hasAlpha) for (let p = 3; p < decoded.data.length; p += 4) decoded.data[p] = 255;
     const pixels = new ImageData(new Uint8ClampedArray(decoded.data.buffer as ArrayBuffer, decoded.data.byteOffset, decoded.data.byteLength), width, height);
     source = await createImageBitmap(pixels);
   }
@@ -272,11 +282,11 @@ export const compress: ToolRun = async ([f], options, ctx) => {
     for (const [i, img] of images.entries()) {
       throwIfAborted(ctx.signal);
       ctx.progress({ value: (i / Math.max(1, images.length)) * 0.9, label: `Image ${i + 1} of ${images.length}` });
-      const edgePt = sizes.get(img.ref.toString()) ?? 842;
-      const maxEdge = Math.round((edgePt / 72) * level.dpi);
+      const drawn = sizes.get(img.ref.toString()) ?? { width: 842, height: 842 };
+      const target = { width: (drawn.width / 72) * level.dpi, height: (drawn.height / 72) * level.dpi };
       let result: Awaited<ReturnType<typeof recompress>> = null;
       try {
-        result = await recompress(img.stream, doc, maxEdge, level.quality, grayscale);
+        result = await recompress(img.stream, doc, target, level.quality, grayscale);
       } catch {
         result = null; // keep the original image when a codec fails
       }
@@ -291,13 +301,16 @@ export const compress: ToolRun = async ([f], options, ctx) => {
         BitsPerComponent: 8,
         Filter: "DCTDecode",
       });
-      const interp = img.stream.dict.get(PDFName.of("Interpolate"));
-      if (interp) dict.set(PDFName.of("Interpolate"), interp);
+      for (const key of ["Interpolate", "SMask", "Intent"]) {
+        const v = img.stream.dict.get(PDFName.of(key));
+        if (v) dict.set(PDFName.of(key), v);
+      }
       doc.context.assign(img.ref, doc.context.stream(result.bytes, dict as never));
       recompressed++;
     }
   }
   ctx.progress({ value: 0.95, label: "Packing objects" });
+  const duplicates = dedupeStreams(doc);
   const removed = collectGarbage(doc);
   doc.catalog.delete(PDFName.of("PieceInfo"));
   const bytes = await savePdf(doc);
@@ -310,6 +323,7 @@ export const compress: ToolRun = async ([f], options, ctx) => {
       { label: "After", value: formatBytes(result.length) },
       { label: "Change", value: smaller ? pct(f!.bytes.length, bytes.length) : "Already optimal — original kept", tone: smaller ? "good" : "neutral" },
       { label: "Images recompressed", value: String(recompressed) },
+      ...(duplicates ? [{ label: "Duplicate images and fonts merged", value: String(duplicates) }] : []),
       ...(removed ? [{ label: "Unused objects removed", value: String(removed) }] : []),
       ...(!canEncode ? [{ label: "Images", value: "Left as they are (no image encoder available)", tone: "warn" as const }] : []),
       ...encryptionNote(doc),
