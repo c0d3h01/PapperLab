@@ -17,7 +17,9 @@ describe("redaction matching", () => {
   it("finds terms case-insensitively, across runs, with boxes", () => {
     const m = findMatches(page, 0, ["jane doe"], []);
     expect(m).toHaveLength(1);
-    expect(m[0]!.boxes[0]!.x).toBeCloseTo(50 + 8 * 5);
+    // Box starts just after "Contact " (proportional widths, so not exactly 8 × 5 pt).
+    expect(m[0]!.boxes[0]!.x).toBeGreaterThan(85);
+    expect(m[0]!.boxes[0]!.x).toBeLessThan(90);
   });
   it("finds emails and only Luhn-valid card numbers", () => {
     const m = findMatches(page, 0, [], ["email", "card"]);
