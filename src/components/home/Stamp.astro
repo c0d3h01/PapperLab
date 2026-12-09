@@ -1,0 +1,52 @@
+---
+// A rubber stamp in blue pen ink, pressed slightly crooked onto the desk.
+// Decoration only: the same promise is in the page's text.
+interface Props {
+  class?: string;
+}
+const { class: className } = Astro.props;
+const id = "stamp-ring";
+---
+<svg class:list={["stamp", className]} viewBox="0 0 120 120" aria-hidden="true" focusable="false">
+  <defs>
+    <path id={id} d="M60 60m-43 0a43 43 0 1 1 86 0a43 43 0 1 1 -86 0" />
+  </defs>
+  <circle cx="60" cy="60" r="56" class="stamp__ring" />
+  <circle cx="60" cy="60" r="31" class="stamp__ring stamp__ring--inner" />
+  <text class="stamp__text"><textPath href={`#${id}`} startOffset="0">ON YOUR DEVICE ✶ NOTHING UPLOADED ✶</textPath></text>
+  <path d="M46 61l9 9 19-20" class="stamp__tick" />
+</svg>
+
+<style>
+  .stamp {
+    display: block;
+    width: 7.5rem;
+    height: 7.5rem;
+    color: var(--color-pen);
+    rotate: -12deg;
+  }
+  .stamp__ring {
+    fill: none;
+    stroke: currentColor;
+    stroke-width: 2.5;
+  }
+  .stamp__ring--inner {
+    stroke-width: 1.5;
+    stroke-dasharray: 3 3;
+  }
+  .stamp__text {
+    fill: currentColor;
+    font-family: var(--font-display);
+    font-size: 9.6px; /* token-exempt: SVG user units, scales with the stamp */
+    font-weight: var(--weight-heavy);
+    font-stretch: var(--stretch-display);
+    letter-spacing: 0.06em;
+  }
+  .stamp__tick {
+    fill: none;
+    stroke: currentColor;
+    stroke-width: 5;
+    stroke-linecap: round;
+    stroke-linejoin: round;
+  }
+</style>
