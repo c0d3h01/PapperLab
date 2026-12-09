@@ -23,35 +23,148 @@ export type Structured =
   | { kind: "list"; ordered: boolean; items: string[] }
   | { kind: "pagebreak"; page: number };
 
-/** Groups runs into lines (same baseline), left to right, inserting spaces at gaps. */
-function linesOf(page: PageText): Line[] {
-  const runs = [...page.runs].filter((r) => r.text.trim() || r.text === " ").sort((a, b) => a.y - b.y || a.x - b.x);
-  const lines: Line[] = [];
-  for (const r of runs) {
-    const tol = Math.max(2, r.size * 0.45);
-    const line = lines.find((l) => Math.abs(l.y - r.y) < tol && r.x >= l.x - r.size * 30);
-    if (line) line.runs.push(r);
-    else lines.push({ text: "", x: r.x, y: r.y, right: r.x + r.w, size: r.size, bold: r.bold, italic: r.italic, runs: [r] });
+/** Builds a line from runs on one baseline, inserting spaces at visible gaps. */
+function makeLine(runs: TextRun[]): Line {
+  const sorted = [...runs].sort((a, b) => a.x - b.x);
+  let text = "";
+  let end = -Infinity;
+  for (const r of sorted) {
+    const gap = r.x - end;
+    if (text && gap > r.size * 0.18 && !text.endsWith(" ") && !r.text.startsWith(" ")) text += " ";
+    text += r.text;
+    end = Math.max(end, r.x + r.w);
   }
-  for (const l of lines) {
-    l.runs.sort((a, b) => a.x - b.x);
-    let text = "";
+  const chars = sorted.reduce((s, r) => s + r.text.length, 0) || 1;
+  return {
+    text: text.replace(/\s+/g, " ").trim(),
+    x: sorted[0]!.x,
+    y: sorted.reduce((s, r) => s + r.y * r.text.length, 0) / chars,
+    right: end,
+    size: sorted.reduce((s, r) => s + r.size * r.text.length, 0) / chars,
+    bold: sorted.filter((r) => r.bold).reduce((s, r) => s + r.text.length, 0) / chars > 0.6,
+    italic: sorted.filter((r) => r.italic).reduce((s, r) => s + r.text.length, 0) / chars > 0.6,
+    runs: sorted,
+  };
+}
+
+/** Runs grouped by baseline (tolerating small jitter), top to bottom. */
+function baselines(page: PageText): TextRun[][] {
+  const runs = [...page.runs].filter((r) => r.text.trim() || r.text === " ").sort((a, b) => a.y - b.y || a.x - b.x);
+  const groups: { y: number; size: number; runs: TextRun[] }[] = [];
+  for (const r of runs) {
+    const g = groups.find((l) => Math.abs(l.y - r.y) < Math.max(2, Math.min(l.size, r.size) * 0.45));
+    if (g) g.runs.push(r);
+    else groups.push({ y: r.y, size: r.size, runs: [r] });
+  }
+  return groups.map((g) => g.runs.sort((a, b) => a.x - b.x));
+}
+
+/** Pieces of a baseline separated by gaps wider than about one em: column text or table cells. */
+function segmentsOf(page: PageText): Line[] {
+  const out: Line[] = [];
+  for (const runs of baselines(page)) {
+    let cur: TextRun[] = [];
     let end = -Infinity;
-    for (const r of l.runs) {
-      const gap = r.x - end;
-      if (text && gap > r.size * 0.18 && !text.endsWith(" ") && !r.text.startsWith(" ")) text += " ";
-      text += r.text;
+    for (const r of runs) {
+      if (cur.length && r.x - end > Math.max(6, r.size * 1.0)) {
+        out.push(makeLine(cur));
+        cur = [];
+      }
+      cur.push(r);
       end = Math.max(end, r.x + r.w);
     }
-    const chars = l.runs.reduce((s, r) => s + r.text.length, 0) || 1;
-    l.text = text.replace(/\s+/g, " ").trim();
-    l.x = l.runs[0]!.x;
-    l.right = end;
-    l.size = l.runs.reduce((s, r) => s + r.size * r.text.length, 0) / chars;
-    l.bold = l.runs.filter((r) => r.bold).reduce((s, r) => s + r.text.length, 0) / chars > 0.6;
-    l.italic = l.runs.filter((r) => r.italic).reduce((s, r) => s + r.text.length, 0) / chars > 0.6;
+    if (cur.length) out.push(makeLine(cur));
   }
-  return lines.filter((l) => l.text).sort((a, b) => a.y - b.y || a.x - b.x);
+  return out.filter((l) => l.text);
+}
+
+const median = (xs: number[]) => {
+  if (!xs.length) return 0;
+  const s = [...xs].sort((a, b) => a - b);
+  return s[Math.floor(s.length / 2)]!;
+};
+
+/**
+ * Finds a vertical gutter between columns of running text: an x interval that
+ * almost no segment crosses, with enough prose on each side, side by side.
+ * Tables are left alone, because their cells are short.
+ */
+function findGutter(segs: Line[]): { left: number; right: number } | null {
+  if (segs.length < 6) return null;
+  const lo = Math.floor(Math.min(...segs.map((s) => s.x)));
+  const hi = Math.ceil(Math.max(...segs.map((s) => s.right)));
+  if (hi - lo < 60) return null;
+  const cover = new Uint16Array(hi - lo + 1);
+  // Lines wider than most of the text area (titles, captions, footers) are read in place and do not hide a gutter.
+  const narrow = segs.filter((s) => s.right - s.x < (hi - lo) * 0.6);
+  for (const s of narrow) for (let x = Math.max(lo, Math.floor(s.x)); x <= Math.min(hi, Math.ceil(s.right)); x++) cover[x - lo]!++;
+  const size = median(segs.map((s) => s.size)) || 10;
+  // A few lines may cross the gutter (headings, captions); they are read in place.
+  const allowed = Math.floor(narrow.length * 0.08);
+  let best: { left: number; right: number; score: number } | null = null;
+  let start = -1;
+  for (let i = 0; i <= cover.length; i++) {
+    const free = i < cover.length && cover[i]! <= allowed;
+    if (free && start < 0) start = i;
+    if (!free && start >= 0) {
+      const left = lo + start;
+      const right = lo + i - 1;
+      const width = right - left;
+      if (start > 0 && i < cover.length && width >= Math.max(8, size * 0.8)) {
+        const l = segs.filter((s) => s.right <= left + 1);
+        const r = segs.filter((s) => s.x >= right - 1);
+        const prose = (side: Line[]) => side.length >= 3 && median(side.map((s) => s.text.length)) >= 14;
+        const top = (side: Line[]) => Math.min(...side.map((s) => s.y));
+        const bottom = (side: Line[]) => Math.max(...side.map((s) => s.y));
+        const overlap = l.length && r.length ? Math.min(bottom(l), bottom(r)) - Math.max(top(l), top(r)) : -1;
+        const span = l.length && r.length ? Math.min(bottom(l) - top(l), bottom(r) - top(r)) : 0;
+        if (prose(l) && prose(r) && overlap > 0 && overlap >= span * 0.3 && (!best || width > best.score)) best = { left, right, score: width };
+      }
+      start = -1;
+    }
+  }
+  return best ? { left: best.left, right: best.right } : null;
+}
+
+/** Segments in reading order: columns top to bottom, left to right, with full-width lines in between. */
+function readingOrder(segs: Line[], depth = 0): Line[][] {
+  const byY = [...segs].sort((a, b) => a.y - b.y || a.x - b.x);
+  const gutter = depth < 4 ? findGutter(byY) : null;
+  if (!gutter) return [byY];
+  const blocks: Line[][] = [];
+  let region: Line[] = [];
+  const flushRegion = () => {
+    if (!region.length) return;
+    const left = region.filter((s) => s.x < gutter.left);
+    const right = region.filter((s) => s.x >= gutter.left);
+    blocks.push(...readingOrder(left, depth + 1), ...readingOrder(right, depth + 1));
+    region = [];
+  };
+  for (const s of byY) {
+    const crosses = s.x < gutter.left && s.right > gutter.right;
+    if (crosses) {
+      flushRegion();
+      blocks.push([s]);
+    } else region.push(s);
+  }
+  flushRegion();
+  return blocks.filter((b) => b.length);
+}
+
+/** Lines in reading order. Multi-column pages are read column by column. */
+function linesOf(page: PageText): Line[] {
+  const out: Line[] = [];
+  for (const block of readingOrder(segmentsOf(page))) {
+    // Within a block, pieces on the same baseline form one line again.
+    const rows: Line[][] = [];
+    for (const s of block) {
+      const row = rows.find((r) => Math.abs(r[0]!.y - s.y) < Math.max(2, Math.min(r[0]!.size, s.size) * 0.45));
+      if (row) row.push(s);
+      else rows.push([s]);
+    }
+    for (const row of rows.sort((a, b) => a[0]!.y - b[0]!.y)) out.push(makeLine(row.flatMap((s) => s.runs)));
+  }
+  return out.filter((l) => l.text);
 }
 
 /** Lines repeated at the same place on most pages: running headers, footers, page numbers. */
