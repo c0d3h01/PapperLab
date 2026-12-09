@@ -724,6 +724,9 @@
   }
   .site-footer h2 {
     margin-bottom: var(--space-3);
+    font-family: var(--font-body);
+    font-stretch: normal;
+    letter-spacing: var(--tracking-normal);
     font-size: var(--text-sm);
     font-weight: var(--weight-semibold);
   }
@@ -748,6 +751,20 @@
     padding-top: var(--space-6);
     border-top: var(--border-thin) solid var(--color-divider);
     color: var(--color-text-muted);
+  }
+  /* The name lettered across the foot of the sheet, like a drawing's title. */
+  .site-footer__mark {
+    margin: 0 0 calc(-1 * var(--space-4));
+    overflow: hidden;
+    color: var(--color-sunken-strong);
+    font-family: var(--font-display);
+    font-size: clamp(3rem, 0.5rem + 12.4vw, 13.25rem);
+    font-weight: var(--weight-heavy);
+    font-stretch: 125%;
+    letter-spacing: var(--tracking-poster);
+    line-height: 0.8;
+    white-space: nowrap;
+    user-select: none;
   }
   .site-footer__social {
     display: flex;
@@ -780,6 +797,8 @@
   }
   .page-title {
     font-size: var(--text-4xl);
+    font-weight: var(--weight-heavy);
+    font-stretch: var(--stretch-display);
     letter-spacing: var(--tracking-display);
     line-height: var(--leading-tight);
   }
@@ -807,13 +826,19 @@
     max-width: none;
   }
   .section-title {
-    font-size: var(--text-3xl);
+    font-size: var(--text-4xl);
+    font-weight: var(--weight-heavy);
+    font-stretch: var(--stretch-display);
     letter-spacing: var(--tracking-display);
+    line-height: 1.02;
   }
+  /* Eyebrows are margin notes: written in blue pen, not set in caps. */
   .eyebrow {
-    font-size: var(--text-sm);
-    font-weight: var(--weight-semibold);
-    color: var(--color-accent-text);
+    color: var(--color-pen);
+    font-family: var(--font-hand);
+    font-size: var(--text-hand);
+    font-weight: var(--weight-bold);
+    line-height: 1;
   }
   .breadcrumb {
     display: flex;
@@ -869,8 +894,21 @@
     color: inherit;
     text-decoration: none;
   }
-  .tool-card:hover {
-    box-shadow: var(--shadow-hover);
+  @media (hover: hover) and (pointer: fine) {
+    .tool-card:hover {
+      box-shadow: var(--shadow-hover);
+    }
+  }
+  /* An index-card tab in the tool's group colour. */
+  .tool-card::before {
+    content: "";
+    position: absolute;
+    top: 0;
+    left: var(--space-4);
+    width: 1.75rem;
+    height: 0.25rem;
+    border-radius: 0 0 var(--radius-sm) var(--radius-sm);
+    background: var(--_fill);
   }
   .tool-card[hidden] {
     display: none;
@@ -1016,6 +1054,8 @@
   }
   .tool-head h1 {
     font-size: var(--text-4xl);
+    font-weight: var(--weight-heavy);
+    font-stretch: var(--stretch-display);
     letter-spacing: var(--tracking-display);
     line-height: var(--leading-tight);
   }
@@ -1112,5 +1152,113 @@
   }
   .runtime-badge {
     justify-self: start;
+  }
+
+  /* ---- Desk props ---------------------------------------------------------
+     Shared by the homepage and the about pages. All decoration: anything a
+     prop says is also said in the page's text. */
+
+  /* Balloon: the numbered circle a drawing uses to call out a part. */
+  .balloon {
+    display: inline-grid;
+    place-items: center;
+    flex: none;
+    width: 1.625rem;
+    height: 1.625rem;
+    border-radius: var(--radius-round);
+    background: var(--color-surface);
+    box-shadow: inset 0 0 0 1.5px var(--color-pen);
+    color: var(--color-pen);
+    font-family: var(--font-display);
+    font-size: var(--text-2xs);
+    font-weight: var(--weight-heavy);
+    font-stretch: var(--stretch-heading);
+    font-variant-numeric: tabular-nums;
+    line-height: 1;
+  }
+  .balloon--lg {
+    width: 2.5rem;
+    height: 2.5rem;
+    font-size: var(--text-md);
+  }
+
+  /* Tape: a strip of translucent masking tape across a corner. */
+  .tape {
+    position: absolute;
+    z-index: var(--layer-raised);
+    width: 5.5rem;
+    height: 1.375rem;
+    background: color-mix(in srgb, var(--color-marker) 42%, transparent);
+    box-shadow: 0 1px 1px var(--color-shade-soft);
+    mask-image: linear-gradient(90deg, transparent 0 2px, var(--color-surface) 2px calc(100% - 2px), transparent calc(100% - 2px));
+    pointer-events: none;
+  }
+  .tape--tl {
+    top: -0.625rem;
+    left: -1.25rem;
+    rotate: -32deg;
+  }
+  .tape--tr {
+    top: -0.625rem;
+    right: -1.25rem;
+    rotate: 32deg;
+  }
+  .tape--br {
+    bottom: -0.625rem;
+    right: -1.25rem;
+    rotate: -32deg;
+  }
+
+  /* Note: a square of highlighter-yellow sticky paper with a handwritten line. */
+  .note {
+    width: max-content;
+    max-width: 12rem;
+    padding: var(--space-3) var(--space-4);
+    background: var(--color-marker);
+    box-shadow: 0 1px 1px var(--color-shade-soft), 0 10px 18px -12px var(--color-shade);
+    color: var(--color-on-marker);
+    font-family: var(--font-hand);
+    font-size: var(--text-hand);
+    font-weight: var(--weight-semibold);
+    line-height: 1.05;
+  }
+
+  /* File tag: a small file with a folded corner, labelled with a format. */
+  .filetag {
+    position: relative;
+    display: inline-flex;
+    align-items: end;
+    width: 4rem;
+    height: 4.75rem;
+    padding: var(--space-2);
+    border-radius: 3px;
+    background: var(--color-surface);
+    clip-path: polygon(0 0, calc(100% - 1rem) 0, 100% 1rem, 100% 100%, 0 100%);
+    color: var(--color-text);
+    font-family: var(--font-display);
+    font-size: var(--text-xs);
+    font-weight: var(--weight-heavy);
+    font-stretch: var(--stretch-heading);
+  }
+  .filetag::after {
+    content: "";
+    position: absolute;
+    top: 0;
+    right: 0;
+    width: 1rem;
+    height: 1rem;
+    background: linear-gradient(225deg, transparent 50%, var(--color-sunken-strong) 50%);
+  }
+  .filetag::before {
+    content: "";
+    position: absolute;
+    top: var(--space-3);
+    left: var(--space-2);
+    width: 2rem;
+    height: 1.5rem;
+    background:
+      linear-gradient(var(--color-divider), var(--color-divider)) 0 0 / 100% 2px no-repeat,
+      linear-gradient(var(--color-divider), var(--color-divider)) 0 0.5rem / 80% 2px no-repeat,
+      linear-gradient(var(--color-divider), var(--color-divider)) 0 1rem / 90% 2px no-repeat;
   }
 }
