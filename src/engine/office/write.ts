@@ -109,6 +109,30 @@ interface XlsxSheet {
 
 const NUMERIC = /^-?(\d{1,3}(,\d{3})+|\d+)(\.\d+)?$/;
 
+/**
+ * Reads a cell as a number when it clearly is one: 1,234.50, -12, (1,200)
+ * for a negative amount, a leading or trailing currency sign, or a percentage.
+ * Returns the value and whether it was a percentage, or null for text.
+ */
+export function parseNumber(text: string): { value: number; percent: boolean } | null {
+  let t = text.trim().replace(/\u00a0/g, " ");
+  if (!t || t.length > 32) return null;
+  let negative = false;
+  const paren = /^\((.*)\)$/.exec(t);
+  if (paren) (negative = true), (t = paren[1]!.trim());
+  if (/^[-−–]/.test(t)) (negative = !negative), (t = t.slice(1).trim());
+  t = t.replace(/^[$€£¥₹]\s?/, "").replace(/\s?[$€£¥₹]$/, "");
+  if (/^[-−–]/.test(t)) (negative = !negative), (t = t.slice(1).trim());
+  const percent = t.endsWith("%");
+  if (percent) t = t.slice(0, -1).trim();
+  if (!NUMERIC.test(t)) return null;
+  // Keep identifiers such as ZIP codes or account numbers with leading zeros as text.
+  if (/^0\d/.test(t)) return null;
+  const n = Number(t.replace(/,/g, "")) * (negative ? -1 : 1);
+  if (!Number.isFinite(n)) return null;
+  return { value: percent ? n / 100 : n, percent };
+}
+
 /** Writes cells as numbers when they look numeric, otherwise as inline strings. */
 export function writeXlsx(sheets: XlsxSheet[], { title = "Workbook" } = {}): Uint8Array {
   const used = new Set<string>();
@@ -131,7 +155,8 @@ export function writeXlsx(sheets: XlsxSheet[], { title = "Workbook" } = {}): Uin
             if (!v) return "";
             const ref = `${columnName(c)}${r + 1}`;
             const t = v.trim();
-            if (NUMERIC.test(t)) return `<c r="${ref}"><v>${t.replace(/,/g, "")}</v></c>`;
+            const num = parseNumber(t);
+            if (num) return `<c r="${ref}"${num.percent ? ' s="2"' : ""}><v>${num.value}</v></c>`;
             return `<c r="${ref}" t="inlineStr"${r === 0 ? ' s="1"' : ""}><is><t xml:space="preserve">${escapeXml(v)}</t></is></c>`;
           })
           .join("");
@@ -151,7 +176,7 @@ export function writeXlsx(sheets: XlsxSheet[], { title = "Workbook" } = {}): Uin
     "docProps/core.xml": core(title),
     "xl/workbook.xml": `${XML}<workbook xmlns="http://schemas.openxmlformats.org/spreadsheetml/2006/main" xmlns:r="${REL}"><sheets>${wbSheets.join("")}</sheets></workbook>`,
     "xl/_rels/workbook.xml.rels": rels(wbRels),
-    "xl/styles.xml": `${XML}<styleSheet xmlns="http://schemas.openxmlformats.org/spreadsheetml/2006/main"><fonts count="2"><font><sz val="11"/><name val="Calibri"/></font><font><b/><sz val="11"/><name val="Calibri"/></font></fonts><fills count="2"><fill><patternFill patternType="none"/></fill><fill><patternFill patternType="gray125"/></fill></fills><borders count="1"><border><left/><right/><top/><bottom/><diagonal/></border></borders><cellStyleXfs count="1"><xf numFmtId="0" fontId="0" fillId="0" borderId="0"/></cellStyleXfs><cellXfs count="2"><xf numFmtId="0" fontId="0" fillId="0" borderId="0" xfId="0"/><xf numFmtId="0" fontId="1" fillId="0" borderId="0" xfId="0" applyFont="1"/></cellXfs></styleSheet>`,
+    "xl/styles.xml": `${XML}<styleSheet xmlns="http://schemas.openxmlformats.org/spreadsheetml/2006/main"><fonts count="2"><font><sz val="11"/><name val="Calibri"/></font><font><b/><sz val="11"/><name val="Calibri"/></font></fonts><fills count="2"><fill><patternFill patternType="none"/></fill><fill><patternFill patternType="gray125"/></fill></fills><borders count="1"><border><left/><right/><top/><bottom/><diagonal/></border></borders><cellStyleXfs count="1"><xf numFmtId="0" fontId="0" fillId="0" borderId="0"/></cellStyleXfs><cellXfs count="3"><xf numFmtId="0" fontId="0" fillId="0" borderId="0" xfId="0"/><xf numFmtId="0" fontId="1" fillId="0" borderId="0" xfId="0" applyFont="1"/><xf numFmtId="10" fontId="0" fillId="0" borderId="0" xfId="0" applyNumberFormat="1"/></cellXfs></styleSheet>`,
     ...files,
   });
 }

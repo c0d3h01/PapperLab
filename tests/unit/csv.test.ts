@@ -17,3 +17,21 @@ describe("csvCell", () => {
     expect(csvCell(true)).toBe("true");
   });
 });
+
+import { parseNumber } from "~/engine/office/write";
+
+describe("parseNumber", () => {
+  it("reads amounts, negatives in parentheses, currency and percentages", () => {
+    expect(parseNumber("1,234.50")).toEqual({ value: 1234.5, percent: false });
+    expect(parseNumber("(1,200)")).toEqual({ value: -1200, percent: false });
+    expect(parseNumber("$19.99")).toEqual({ value: 19.99, percent: false });
+    expect(parseNumber("-€5")).toEqual({ value: -5, percent: false });
+    expect(parseNumber("12.5%")).toEqual({ value: 0.125, percent: true });
+  });
+  it("leaves codes and words as text", () => {
+    expect(parseNumber("00501")).toBeNull();
+    expect(parseNumber("12 apples")).toBeNull();
+    expect(parseNumber("1.2.3")).toBeNull();
+    expect(parseNumber("")).toBeNull();
+  });
+});
