@@ -51,6 +51,14 @@ const ogImage = new URL("/og.png", Astro.site).toString();
         const dark = saved ? saved === "dark" : matchMedia("(prefers-color-scheme: dark)").matches;
         document.documentElement.dataset.theme = dark ? "dark" : "light";
       } catch {}
+      // A cross-page fade can be skipped by the browser (a fast second click,
+      // a busy page). The page still loads; swallow the expected rejections.
+      const quiet = (e) => {
+        e.viewTransition?.ready.catch(() => {});
+        e.viewTransition?.finished.catch(() => {});
+      };
+      addEventListener("pageswap", quiet);
+      addEventListener("pagereveal", quiet);
     </script>
   </head>
   <body>

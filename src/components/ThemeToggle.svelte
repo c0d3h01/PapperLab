@@ -16,8 +16,12 @@
   // person has asked for less motion.
   function toggle() {
     const still = matchMedia("(prefers-reduced-motion: reduce)").matches;
-    if (!still && document.startViewTransition) document.startViewTransition(apply);
-    else apply();
+    if (still || !document.startViewTransition) return apply();
+    // The browser aborts the cross-fade if the page is busy or navigating;
+    // the theme still changes, so the rejected promises are expected.
+    const fade = document.startViewTransition(apply);
+    fade.ready.catch(() => {});
+    fade.finished.catch(() => {});
   }
 </script>
 
