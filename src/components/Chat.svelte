@@ -325,6 +325,14 @@
     background: var(--color-surface);
     box-shadow: var(--shadow-sheet);
     overflow-wrap: anywhere;
+    /* A new message settles in; the streamed text inside it never animates. */
+    transition:
+      opacity var(--duration-fast) var(--ease-out),
+      transform var(--motion-snappy);
+    @starting-style {
+      opacity: 0;
+      transform: translateY(4px);
+    }
   }
   .msg--user {
     justify-self: end;
