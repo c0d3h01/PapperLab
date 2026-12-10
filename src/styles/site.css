@@ -441,7 +441,7 @@
       border-radius: var(--radius-lg);
       box-shadow: var(--shadow-float), var(--material-sheen);
       overflow: hidden;
-      transform: translate(-50%, -6px) scale(0.99);
+      transform: translate(-50%, -6px) scale(0.97);
       transform-origin: top center;
     }
     .drawer[data-state="open"] .drawer__panel {
