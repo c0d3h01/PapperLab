@@ -22,6 +22,7 @@
     const fade = document.startViewTransition(apply);
     fade.ready.catch(() => {});
     fade.finished.catch(() => {});
+    fade.updateCallbackDone.catch(() => {});
   }
 </script>
 

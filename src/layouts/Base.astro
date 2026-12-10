@@ -57,6 +57,7 @@ const ogImage = new URL("/og.png", Astro.site).toString();
       const quiet = (e) => {
         e.viewTransition?.ready.catch(() => {});
         e.viewTransition?.finished.catch(() => {});
+        e.viewTransition?.updateCallbackDone?.catch(() => {});
       };
       addEventListener("pageswap", quiet);
       addEventListener("pagereveal", quiet);
