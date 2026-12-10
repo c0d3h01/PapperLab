@@ -17,7 +17,7 @@ Tools stores a small amount of information in your browser, on your device. It i
 | --- | --- | --- | --- |
 | `paperlab-theme` | Local storage | Remembers whether you chose the light or dark theme | Until you clear your browser data |
 | `paperlab-handoff` | Session storage | Marks that a file is waiting to be passed to the next tool | Until it is read, or the tab is closed |
-| `paperlab` (database) | IndexedDB | Holds a file you are passing from one tool to the next, such as a result you send to the Studio | Deleted when read; anything older than ten minutes is ignored and deleted |
+| `paperlab` (database) | IndexedDB | Holds a file you are passing from one tool to the next | Deleted when read; anything older than ten minutes is ignored and deleted |
 
 All three are strictly necessary for features you ask for, which is why they do not need consent under the EU and UK ePrivacy rules.
 

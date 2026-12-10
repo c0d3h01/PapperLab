@@ -13,7 +13,7 @@ If you use the Service on behalf of an organisation, you confirm that you are al
 
 ## 2. The Service
 
-Tools provides tools to merge, split, convert, edit, sign, redact and otherwise work with documents. Most tools run entirely in your browser. A few optional features use online services, as described in the [Privacy policy](/privacy/).
+Tools provides tools to merge, split, convert, stamp, redact and otherwise work with documents. Most tools run entirely in your browser. A few optional features use online services, as described in the [Privacy policy](/privacy/).
 
 The Service is free. We may add, change or remove features, and we may suspend or stop the hosted Service at any time, for example for maintenance or if it becomes impractical to run. Because the code is open source, you can always run your own copy.
 

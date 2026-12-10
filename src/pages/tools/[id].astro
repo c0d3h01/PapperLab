@@ -1,7 +1,6 @@
 ---
 import Chat from "~/components/Chat.svelte";
 import Icon from "~/components/Icon.astro";
-import Studio from "~/components/studio/Studio.svelte";
 import ToolRunner from "~/components/ToolRunner.svelte";
 import { GROUP_MAP, TOOLS, toolHref, toolsByGroup } from "~/catalog/tools";
 import type { Tool } from "~/catalog/types";
@@ -46,16 +45,15 @@ const jsonLd = [
     ],
   },
 ];
-const wide = Boolean(tool.studio && ["edit", "sign", "redact", "organize", "crop"].includes(tool.studio));
 ---
 <Base title={tool.name} description={`${tool.tagline} ${tool.description}`.slice(0, 300)} jsonLd={jsonLd}>
   <div class="page">
-    <header class:list={["tool-head", wide && "tool-head--compact"]} data-group={tool.group} data-current-group={tool.group}>
+    <header class="tool-head" data-group={tool.group} data-current-group={tool.group}>
       <nav class="breadcrumb" aria-label="Breadcrumb">
         <a href="/tools/">Tools</a><Icon name="chevron" size={14} /><a href={`/tools/#${group.id}`}>{group.name}</a>
       </nav>
       <div class="tool-head__title">
-        <span class="tool-head__icon"><Icon name={tool.icon} size={wide ? 22 : 26} /></span>
+        <span class="tool-head__icon"><Icon name={tool.icon} size={26} /></span>
         <div>
           <h1>{tool.name}</h1>
           <p class="lede">{tool.tagline}</p>
@@ -64,12 +62,6 @@ const wide = Boolean(tool.studio && ["edit", "sign", "redact", "organize", "crop
     </header>
   </div>
 
-  {
-    wide ? (
-      <div class="page studio-host">
-        <Studio client:load mode={tool.studio!} fixed />
-      </div>
-    ) : (
       <div class="page workbench">
         <section class="panel tool-panel" aria-label={tool.name}>
           {tool.special === "chat" ? <Chat client:load /> : <ToolRunner client:load tool={tool} />}
@@ -100,24 +92,6 @@ const wide = Boolean(tool.studio && ["edit", "sign", "redact", "organize", "crop
           )}
         </aside>
       </div>
-    )
-  }
-
-  {wide && (
-    <section class="page studio-about" aria-label="About this tool">
-      <div class="about about--row">
-        <div>
-          <h2>What it does</h2>
-          <p>{tool.description}</p>
-        </div>
-        <div>
-          <h2>Private by design</h2>
-          <p>{privacy}</p>
-          <p class="how">{tool.how}</p>
-        </div>
-      </div>
-    </section>
-  )}
 
   {related.length > 0 && (
     <section class="page section related" data-group={tool.group}>
@@ -140,12 +114,6 @@ const wide = Boolean(tool.studio && ["edit", "sign", "redact", "organize", "crop
       margin-inline: calc(-1 * var(--gutter) + var(--space-2));
       padding: var(--space-4);
     }
-  }
-  .studio-about {
-    padding-top: var(--space-10);
-  }
-  .about--row {
-    grid-template-columns: repeat(auto-fit, minmax(min(100%, 18rem), 1fr));
   }
   .related__title {
     font-size: var(--text-lg);

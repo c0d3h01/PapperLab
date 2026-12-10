@@ -9,7 +9,7 @@ Pick the group a person would look in first, not the one that matches the code:
 | Group | Holds |
 | --- | --- |
 | Organize | Changing which pages there are and in what order |
-| Edit & sign | Writing on pages, signing, numbering, forms |
+| Edit | Writing on pages: numbers, stamps, forms, details |
 | Convert | Changing a file from one format to another |
 | Images | Working on pictures themselves |
 | Optimize | Making a PDF smaller, sturdier or searchable |

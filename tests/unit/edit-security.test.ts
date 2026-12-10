@@ -1,5 +1,4 @@
 import { describe, expect, it } from "vitest";
-import { edit, sign } from "~/engine/tools/annotate";
 import { exportForm, fillForm, inspectForm, inspectMetadata, metadata, protect, unlock } from "~/engine/tools/document";
 import { rotate } from "~/engine/tools/organize";
 import { pageLabel, pageNumbers, roman, watermark } from "~/engine/tools/stamp";
@@ -36,30 +35,6 @@ describe("stamps", () => {
     const img = await watermark([sample()], { kind: "image", scale: 0.3 }, ctx({ image: PNG }));
     expect(pdfOf(img).bytes.length).toBeGreaterThan(sample().bytes.length);
     await expect(watermark([sample()], { kind: "image" }, ctx())).rejects.toThrow(/Choose an image/);
-  });
-});
-
-describe("studio marks", () => {
-  it("bakes text, shapes and ink into the page", async () => {
-    const marks = [
-      { type: "text", page: 0, x: 0.1, y: 0.1, w: 0.5, h: 0.05, text: "Approved by Tools", size: 14, color: "#2547ff", font: "sans" },
-      { type: "rect", page: 0, x: 0.1, y: 0.2, w: 0.2, h: 0.1, stroke: "#ff0000", fill: null, strokeWidth: 2 },
-      { type: "ink", page: 1, points: [[0.1, 0.1], [0.2, 0.2], [0.3, 0.15]], color: "#000000", width: 2 },
-      { type: "arrow", page: 1, x1: 0.5, y1: 0.5, x2: 0.7, y2: 0.6, color: "#000000", width: 2 },
-    ];
-    const r = await edit([sample()], { marks }, ctx());
-    expect((await pageTexts(pdfOf(r).bytes))[0]).toContain("Approved by Tools");
-  });
-
-  it("signs with a certificate page and audit trail", async () => {
-    const src = `data:image/png;base64,${Buffer.from(PNG.bytes).toString("base64")}`;
-    const r = await sign([sample()], { marks: [{ type: "signature", page: 0, x: 0.6, y: 0.8, w: 0.25, h: 0.08, src }], signer: "Asha Rao", certificate: true }, ctx());
-    const doc = await load(pdfOf(r).bytes);
-    expect(doc.getPageCount()).toBe(5);
-    const audit = JSON.parse(new TextDecoder().decode(r.files.find((f) => f.name.endsWith(".json"))!.bytes));
-    expect(audit.signer).toBe("Asha Rao");
-    expect(audit.sha256.original).toMatch(/^[0-9a-f]{64}$/);
-    expect((await pageTexts(pdfOf(r).bytes))[4]).toContain(audit.sha256.original);
   });
 });
 

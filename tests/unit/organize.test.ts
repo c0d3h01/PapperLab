@@ -1,7 +1,7 @@
 import { unzipSync } from "fflate";
 import { describe, expect, it } from "vitest";
 import { readOutline } from "~/engine/pdf/outline";
-import { booklet, bookletOrder, crop, extractPages, merge, nUp, organize, removePages, rotate, split } from "~/engine/tools/organize";
+import { booklet, bookletOrder, crop, extractPages, merge, nUp, removePages, rotate, split } from "~/engine/tools/organize";
 import { asInput, ctx, fixture, load, pageTexts, pdfOf } from "./helpers";
 
 const sample = () => fixture("sample.pdf");
@@ -46,15 +46,11 @@ describe("organize tools", () => {
     await expect(removePages([sample()], { pages: "1-4" }, ctx())).rejects.toThrow(/every page/);
   });
 
-  it("rotates selected pages and reorders with rotation", async () => {
+  it("rotates selected pages", async () => {
     const r = await rotate([sample()], { angle: 90, pages: "1" }, ctx());
     const doc = await load(pdfOf(r).bytes);
     expect(doc.getPage(0).getRotation().angle).toBe(90);
     expect(doc.getPage(1).getRotation().angle).toBe(0);
-    const o = await organize([sample()], { order: [{ source: 3 }, { source: 0, rotate: 180 }, { source: 0 }] }, ctx());
-    const od = await load(pdfOf(o).bytes);
-    expect(od.getPageCount()).toBe(3);
-    expect(od.getPage(1).getRotation().angle).toBe(180);
   });
 
   it("crops by margins inside the page box", async () => {

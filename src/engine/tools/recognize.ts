@@ -396,9 +396,7 @@ export const redact: ToolRun = async ([f], options, ctx) => {
     .map((t) => t.trim())
     .filter(Boolean);
   const patterns = Array.isArray(options.patterns) ? (options.patterns as string[]) : [];
-  // Boxes drawn in the Studio: fractions of the displayed page.
-  const drawn = (Array.isArray(options.boxes) ? options.boxes : []) as RedactionBox[];
-  if (!terms.length && !patterns.length && !drawn.length) throw invalid("Enter words to redact, pick a pattern, or draw boxes in the Studio.");
+  if (!terms.length && !patterns.length) throw invalid("Enter words to redact, or pick a pattern.");
   const doc = await openPdf(f!, options.password);
   const { doc: pdf, close } = await openPdfjs(f!, options.password);
   const byPage = new Map<number, RedactionBox[]>();
@@ -413,7 +411,6 @@ export const redact: ToolRun = async ([f], options, ctx) => {
       const found = findMatches(text, i, terms, patterns);
       matches.push(...found);
       const boxes = found.flatMap((m) => m.boxes);
-      for (const d of drawn.filter((b) => b.page === i)) boxes.push({ page: i, x: d.x * text.width, y: d.y * text.height, w: d.w * text.width, h: d.h * text.height });
       if (boxes.length) byPage.set(i, boxes);
     }
   } finally {
@@ -449,7 +446,6 @@ export const redact: ToolRun = async ([f], options, ctx) => {
     redactedAt: new Date().toISOString(),
     pages: rebuilt.map((p) => p + 1),
     matches: matches.map((m) => ({ page: m.page + 1, kind: m.kind, length: m.text.length, preview: m.text.length > 4 ? `${m.text.slice(0, 2)}…${m.text.slice(-1)}` : "…" })),
-    drawnBoxes: drawn.length,
     outsidePages: scrubbed,
     verified: true,
   };

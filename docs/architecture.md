@@ -23,7 +23,7 @@ Tools is a static Astro site with Svelte islands. All document and image work ha
 - what it accepts: `accept`, `multiple`, `minFiles`, `maxFiles`;
 - the form: `fields`, each with a type (`toggle`, `range`, `segment`, `cards`, `select`, `pages`, `number`, `text`, `color`, `asset`...), a default, and optional `when` to show it only for certain values;
 - where it runs: `runtime` (`device`, `ai` or `cloud`);
-- special UI: `studio` opens the visual editor, `special` mounts a dedicated panel.
+- special UI: `special` mounts a dedicated panel.
 
 The tool pages (`src/pages/tools/[id].astro`), the tools index, the header menu, the command palette, `search-index.json` and the sitemap are all generated from it. `ToolRunner.svelte` builds the form from `fields`, so most tools need no UI code.
 

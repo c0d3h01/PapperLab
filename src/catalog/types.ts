@@ -68,8 +68,6 @@ export interface Tool {
   outputs: string[];
   runtime: Runtime;
   popular?: boolean;
-  /** Opens the Studio in this mode instead of a form. */
-  studio?: "edit" | "sign" | "organize" | "redact" | "crop";
   /** A dedicated interactive panel replaces or augments the generic form. */
   special?: "metadata" | "fill-form" | "chat";
   tips?: string[];

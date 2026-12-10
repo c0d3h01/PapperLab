@@ -15,16 +15,15 @@ We aim to meet the [Web Content Accessibility Guidelines (WCAG) 2.2](https://www
 - **Screen readers.** Pages use landmarks and a logical heading order. Controls have accessible names, and progress, results and errors are announced through live regions.
 - **Colour and contrast.** Text and controls meet WCAG AA contrast in both the light and dark themes. Automated tests check every text and background pair before each release. Colour is never the only way information is shown.
 - **Text and zoom.** Text uses relative sizes and can be zoomed to 200% without loss of content. Layouts reflow down to a 320-pixel-wide screen without scrolling sideways, except in the document viewer, where a wide page can scroll.
-- **Touch.** Touch targets are at least 24 by 24 pixels, and most are 40 pixels or more. Nothing requires a complex gesture: every drag action, such as moving a mark or reordering pages, also has buttons.
+- **Touch.** Touch targets are at least 24 by 24 pixels, and most are 40 pixels or more. Nothing requires a complex gesture: every drag action, such as reordering files, also has buttons.
 - **Motion.** If you ask your system for reduced motion, animations and smooth scrolling are turned off.
 - **Theme.** Tools follows your system's light or dark setting, and you can change it with the theme button.
 
 ## Known limitations
 
 - **Drawn signatures need a pointer.** Drawing a signature needs a mouse, pen or finger. You can type your name or upload an image of your signature instead.
-- **Placing marks precisely.** Placing a mark in the Studio is easiest with a pointer. Once a mark is placed, you can move it with the arrow keys.
 - **PDFs you create aren't tagged.** Files made by Tools don't include the tag structure that screen readers use to read PDFs. Text in them can still be selected and read aloud, except on pages rebuilt as images by redaction or flattening.
-- **Page previews.** The page thumbnails in the Organizer and Studio are images. They're labelled with the page number, not the page's content.
+- **Page previews.** Result previews are images. They're labelled with the file name, not the page's content.
 - **Scanned documents.** A scanned PDF is a set of images until you run OCR on it. OCR results can contain errors, so check important text.
 
 We're working on these. If one of them stops you from doing something, please tell us, as it helps us decide what to fix first.
