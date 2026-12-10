@@ -609,9 +609,22 @@
   .studio__sheet {
     max-width: 52rem;
   }
+  /* Opening holds the editor's place: on wide screens the frame's exact
+     height, on phones at least the rest of the screen, which the pages fill
+     once they render. A short bar here pulled the footer up, then the
+     editor pushed it back down. */
   .loading {
     display: grid;
+    align-content: start;
     gap: var(--space-3);
+    max-width: none;
+    min-height: calc(100svh - var(--topbar-h) - var(--space-6));
+  }
+  @media (min-width: 40rem) {
+    .loading {
+      height: calc(100dvh - var(--topbar-h) - var(--space-6));
+      min-height: 32rem;
+    }
   }
 
   /* ---- Frame: bar on top, then dock | desk | inspector ----------------- */
