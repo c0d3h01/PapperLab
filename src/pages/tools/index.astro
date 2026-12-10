@@ -1,64 +1,29 @@
 ---
-import ToolCard from "~/components/ToolCard.astro";
-import ToolFilter from "~/components/ToolFilter.svelte";
-import { GROUPS, TOOLS, toolsByGroup } from "~/catalog/tools";
+import ToolIndex from "~/components/ToolIndex.astro";
+import { TOOLS } from "~/catalog/tools";
 import Base from "~/layouts/Base.astro";
 ---
 <Base title="All tools" description={`All ${TOOLS.length} PaperLab tools for PDFs and images: organize, edit, convert, compress, secure and ask questions, in your browser.`}>
-  <section class="page page-head">
-    <h1 class="page-title">All {TOOLS.length} tools</h1>
-    <p class="lede">Every tool runs on this device. Tools marked AI send extracted text to Workers AI; tools marked Web capture public pages with Cloudflare Browser Run.</p>
-  </section>
-
-  <div class="filterbar">
-    <div class="page filterbar__inner">
-      <ToolFilter client:load />
-      <nav class="chips" aria-label="Jump to a group">
-        {GROUPS.map((g) => <a class="chip" href={`#${g.id}`} data-group={g.id}><span class="chip__dot" aria-hidden="true"></span>{g.name}</a>)}
-      </nav>
-    </div>
-  </div>
-
-  <div class="page">
-    {GROUPS.map((g) => (
-      <section class="group-section" id={g.id} data-group={g.id} data-section aria-labelledby={`${g.id}-title`}>
-        <div class="group-heading">
-          <h2 id={`${g.id}-title`}>{g.name}</h2>
-          <p>{g.blurb}</p>
-        </div>
-        <div class="tool-grid">{toolsByGroup(g.id).map((t) => <ToolCard tool={t} />)}</div>
-      </section>
-    ))}
-    <p id="no-results" class="notice empty" hidden>No tool matches that search. Try a file type, like “word”, “jpg” or “excel”.</p>
+  <div class="page page--column tools-page">
+    <header class="tools-page__head">
+      <h1 class="page-title">All {TOOLS.length} tools</h1>
+      <p class="lede">Everything runs on this device. Tools marked AI send extracted text to Workers AI; tools marked Web capture public pages with Cloudflare Browser Run.</p>
+    </header>
+    <ToolIndex autofocus />
   </div>
 </Base>
 
 <style>
-  .filterbar {
-    position: sticky;
-    top: var(--topbar-h);
-    z-index: var(--layer-sticky);
-    padding-block: var(--space-2) var(--space-3);
-    background: color-mix(in srgb, var(--color-page) 90%, transparent);
-    backdrop-filter: blur(14px);
+  .tools-page {
+    display: grid;
+    gap: var(--space-8);
+    padding-block: var(--space-12) var(--space-20);
   }
-  .filterbar__inner {
+  .tools-page__head {
     display: grid;
     gap: var(--space-3);
   }
-  @media (min-width: 64rem) {
-    .filterbar__inner {
-      grid-template-columns: minmax(16rem, 22rem) minmax(0, 1fr);
-      align-items: center;
-    }
-  }
-  @media (max-width: 39.99rem) {
-    .filterbar .chips {
-      margin-inline: calc(-1 * var(--gutter));
-      padding-inline: var(--gutter);
-    }
-  }
-  .empty {
-    margin-top: var(--space-8);
+  .tools-page__head .lede {
+    margin: 0;
   }
 </style>

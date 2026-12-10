@@ -1,28 +1,27 @@
 ---
-import Icon from "~/components/Icon.astro";
 import QuickDrop from "~/components/QuickDrop.svelte";
-import ToolCard from "~/components/ToolCard.astro";
-import PrivacyDiagram from "~/components/PrivacyDiagram.astro";
-import ProductShot from "~/components/ProductShot.astro";
-import Stamp from "~/components/home/Stamp.astro";
-import { GROUPS, POPULAR_TOOLS, TOOLS, toolHref, toolsByGroup } from "~/catalog/tools";
+import ToolIndex from "~/components/ToolIndex.astro";
+import { TOOLS } from "~/catalog/tools";
 import { SITE } from "~/lib/site";
 import Base from "~/layouts/Base.astro";
-import studioShot from "~/assets/screens/studio-edit.png";
-import organizeShot from "~/assets/screens/organize.png";
-import chatShot from "~/assets/screens/chat.png";
 
 const deviceCount = TOOLS.filter((t) => t.runtime === "device").length;
+const facts = [
+  ["Files", "Processed in this tab. Never uploaded."],
+  ["AI tools", "Send extracted text only, and say so."],
+  ["Account", "None."],
+  ["Price", "Free. No watermark, no size paywall."],
+  ["Code", "Open source, Apache 2.0."],
+];
 const faqs = [
   {
     q: "Are my files uploaded anywhere?",
     a: `No. ${deviceCount} of the ${TOOLS.length} tools run entirely in your browser tab: the file is read into memory, processed there and handed back as a download. The AI tools send extracted text, never the file, and they are labelled “AI” wherever they appear.`,
   },
-  { q: "Is PaperLab really free?", a: "Yes. There is no account, no trial, no watermark and no file-size paywall. PaperLab is open source under the Apache 2.0 licence and is funded by sponsors." },
-  { q: "Does it work offline?", a: "Partly. Once a tool has loaded and run, processing needs no connection. You still need one to open the site, and OCR downloads a language file the first time you use each language." },
+  { q: "Is it really free?", a: "Yes. There is no account, no trial, no watermark and no file-size paywall. PaperLab is open source under the Apache 2.0 licence and is funded by sponsors." },
+  { q: "Does it work offline?", a: "Partly. Once a tool has loaded, processing needs no connection. You still need one to open the site, and OCR fetches its language data the first time you use each language." },
   { q: "How large a file can it handle?", a: "As large as your device's memory allows. Hundreds of pages are fine on a laptop; very large scans are best handled on a desktop rather than a phone." },
-  { q: "Can I use it at work?", a: "Yes. Because documents never leave the device, PaperLab avoids the main risk of online PDF services. Check your organisation's own rules, and avoid the AI tools for text you can't share." },
-  { q: "How is PaperLab different from other online PDF tools?", a: "Most online PDF services upload your document to their servers to process it. PaperLab sends the software to your browser instead, so there is no copy of your file anywhere but your device." },
+  { q: "Can I use it at work?", a: "Yes. Documents never leave the device, which avoids the main risk of online PDF services. Check your organisation's own rules, and avoid the AI tools for text you can't share." },
 ];
 const jsonLd = [
   {
@@ -31,7 +30,7 @@ const jsonLd = [
     name: "PaperLab",
     applicationCategory: "UtilitiesApplication",
     operatingSystem: "Any (web browser)",
-    description: "Free PDF tools that run in your browser: merge, split, compress, convert, edit, sign, redact, OCR and more.",
+    description: "Free PDF and image tools that run in your browser: merge, split, compress, convert, edit, sign, redact, OCR, resize and clean photos.",
     offers: { "@type": "Offer", price: "0", priceCurrency: "USD" },
     isAccessibleForFree: true,
     license: "https://www.apache.org/licenses/LICENSE-2.0",
@@ -43,905 +42,153 @@ const jsonLd = [
     mainEntity: faqs.map((f) => ({ "@type": "Question", name: f.q, acceptedAnswer: { "@type": "Answer", text: f.a } })),
   },
 ];
-const popular = POPULAR_TOOLS.slice(0, 8);
-const groupTiles = GROUPS.map((g) => ({ ...g, tools: toolsByGroup(g.id) }));
-// Formats the tools read or write, shown on the moving strip under the hero.
-const formats = ["PDF", "PDF/A", "DOCX", "PPTX", "XLSX", "CSV", "JPG", "PNG", "WebP", "TIFF", "AVIF", "HTML", "MD", "TXT"];
-const steps = [
-  { title: "Drop the file", text: "Choose a PDF, an Office file, an image or a web page. It is read into this tab, not sent anywhere." },
-  { title: "Pick the job", text: "PaperLab suggests the tools that fit the file. Set the options and watch the work happen in a background thread." },
-  { title: "Save the result", text: "The finished file is created on your device and handed back as a download. Close the tab and nothing is left behind." },
-];
-const stories = [
-  {
-    id: "studio",
-    eyebrow: "Studio",
-    title: "Edit the page, not a form about the page",
-    text: "Type, draw, sign, black out and trim directly on a rendered page. Undo anything, nudge with the arrow keys, and export a clean PDF when you are done.",
-    href: "/studio/",
-    cta: "Open the Studio",
-    image: studioShot,
-    alt: "The PaperLab Studio editing a report: a tool dock on the left, the page in the middle and an options panel on the right.",
-    url: "/studio/",
-    notes: [
-      { x: 12.5, y: 37, label: "Tool dock: text, shapes, highlight, ink, images and signatures" },
-      { x: 64, y: 60, label: "Marks sit on the real page and move, resize and undo" },
-      { x: 73.5, y: 65, label: "Every change listed by page, so nothing hides" },
-    ],
-  },
-  {
-    id: "organize",
-    eyebrow: "Organize",
-    title: "See every page at once",
-    text: "Drag pages into order, rotate the sideways scan, duplicate or delete, then export a rebuilt document in one pass. Keyboard controls make every move possible without a mouse.",
-    href: "/tools/organize/",
-    cta: "Organize a PDF",
-    image: organizeShot,
-    alt: "The Organize view showing page thumbnails in a grid with rotate, duplicate and delete controls under each page.",
-    url: "/tools/organize/",
-    notes: [
-      { x: 21, y: 41, label: "Drag a page, or move it with the arrow buttons" },
-      { x: 5, y: 69, label: "Rotate, duplicate or remove each page" },
-      { x: 86, y: 35, label: "One export rebuilds the whole file" },
-    ],
-  },
-  {
-    id: "ask",
-    eyebrow: "Read and ask",
-    title: "Ask a document a direct question",
-    text: "PaperLab indexes the text on your device and sends only the passages that match your question to the model. Every answer cites the pages it came from.",
-    href: "/tools/ask-pdf/",
-    cta: "Ask a PDF",
-    image: chatShot,
-    alt: "Ask a PDF: a question about a loaded report, and an answer that cites the pages it came from.",
-    url: "/tools/ask-pdf/",
-    notes: [
-      { x: 8, y: 43, label: "The text is indexed in this tab" },
-      { x: 40, y: 53, label: "Your question, in your words" },
-      { x: 6, y: 75, label: "Answers cite the pages they came from" },
-    ],
-  },
-];
 ---
-<Base title="PaperLab" description={`${TOOLS.length} free PDF tools that run entirely in your browser. Merge, split, compress, convert, sign, redact and OCR. Your files never leave your device.`} jsonLd={jsonLd}>
-  <section class="hero" aria-labelledby="hero-title">
-    <div class="page hero__inner">
-      <div class="hero__copy">
-        <a class="hero__badge" href={SITE.repo} rel="noopener"><Icon name="github" size={16} /> Open source under Apache 2.0</a>
-        <h1 class="hero__title" id="hero-title">PDF tools that never upload your files</h1>
-        <p class="lede hero__lede">Merge, compress, convert, edit, sign and redact PDFs in your browser. PaperLab brings the software to your document, so your document stays on your device.</p>
-        <div class="hero__actions">
-          <a class="btn btn--primary btn--lg" href="/tools/">Browse {TOOLS.length} tools</a>
-          <a class="btn btn--lg" href="/studio/"><Icon name="studio" /> Open the Studio</a>
-        </div>
-      </div>
-
-      <div class="board">
-        <!-- Drafting marks: decoration that measures the drop zone. -->
-        <div class="board__dim board__dim--x" aria-hidden="true"><span>any size your device can hold</span></div>
-        <div class="board__dim board__dim--y" aria-hidden="true"><span>1 file or 100</span></div>
-        <span class="board__reg board__reg--tl" aria-hidden="true"></span>
-        <span class="board__reg board__reg--br" aria-hidden="true"></span>
-        <div class="board__sheet">
-          <span class="tape tape--tl" aria-hidden="true"></span>
-          <span class="tape tape--tr" aria-hidden="true"></span>
-          <QuickDrop client:visible />
-        </div>
-        <p class="note board__note" aria-hidden="true">No account.<br />No watermark.<br />No upload.</p>
-        <Stamp class="board__stamp" />
-      </div>
-    </div>
-
-    <div class="page">
-      <dl class="titleblock">
-        <div><dt>Tools</dt><dd>{TOOLS.length}</dd></div>
-        <div><dt>Run in your tab</dt><dd>{deviceCount}</dd></div>
-        <div><dt>Files uploaded</dt><dd>None</dd></div>
-        <div><dt>Account</dt><dd>Not needed</dd></div>
-        <div><dt>Price</dt><dd>Free</dd></div>
-        <div><dt>Licence</dt><dd>Apache 2.0</dd></div>
-      </dl>
-    </div>
-  </section>
-
-  <section class="formats" aria-label="File formats">
-    <p class="visually-hidden">PaperLab reads and writes {formats.join(", ")}.</p>
-    <div class="formats__track" aria-hidden="true">
-      {[0, 1].map(() => (
-        <ul class="formats__run list-plain">
-          {formats.map((f) => <li class="filetag"><span>{f}</span></li>)}
-        </ul>
-      ))}
-    </div>
-  </section>
-
-  <section class="page section" aria-labelledby="popular-title">
-    <div class="section-head section-head--row">
-      <div class="section-head">
-        <h2 class="section-title" id="popular-title">Popular tools</h2>
-        <p class="muted">The jobs people come back for. Every one runs in this tab.</p>
-      </div>
-      <a class="btn btn--ghost" href="/tools/">See all {TOOLS.length} tools <Icon name="arrow" size={16} /></a>
-    </div>
-    <div class="tool-grid">{popular.map((t) => <ToolCard tool={t} />)}</div>
-  </section>
-
-  <section class="band" aria-labelledby="steps-title">
-    <div class="page">
-    <div class="section-head">
-      <h2 class="section-title" id="steps-title">Three moves, and the file never leaves</h2>
-    </div>
-    <ol class="steps list-plain">
-      {steps.map((s, i) => (
-        <li class="step">
-          <span class="balloon balloon--lg" aria-hidden="true">{i + 1}</span>
-          <h3>{s.title}</h3>
-          <p class="muted">{s.text}</p>
-        </li>
-      ))}
-    </ol>
-    </div>
-  </section>
-
-  {stories.map((s, i) => (
-    <section class:list={["page section story", i % 2 === 1 && "story--flip"]} aria-labelledby={`${s.id}-title`}>
-      <div class="story__copy">
-        <p class="eyebrow">{s.eyebrow}</p>
-        <h2 class="section-title" id={`${s.id}-title`}>{s.title}</h2>
-        <p class="muted">{s.text}</p>
-        <ol class="legend list-plain">
-          {s.notes.map((n, j) => (
-            <li><span class="balloon" aria-hidden="true">{j + 1}</span>{n.label}</li>
-          ))}
-        </ol>
-        <a class="btn" href={s.href}>{s.cta} <Icon name="arrow" size={16} /></a>
-      </div>
-      <div class="story__shot">
-        <span class="tape tape--tl" aria-hidden="true"></span>
-        <span class="tape tape--br" aria-hidden="true"></span>
-        <ProductShot image={s.image} alt={s.alt} url={s.url} priority={i === 0} />
-        {s.notes.map((n, j) => (
-          <span class="balloon story__pin" style={`--x:${n.x}%;--y:${n.y}%`} aria-hidden="true">{j + 1}</span>
-        ))}
-      </div>
+<Base title="PaperLab" description={`${TOOLS.length} free PDF and image tools that run in your browser. Merge, compress, convert, sign and redact PDFs, or shrink and clean photos, without uploading anything.`} {jsonLd}>
+  <div class="page page--column home">
+    <section class="home__intro reveal" aria-labelledby="home-title">
+      <h1 class="home__title" id="home-title">PDF and image tools that never upload your files.</h1>
+      <p class="home__lede">
+        {TOOLS.length} free tools that run in your browser. Merge, compress, convert, sign and redact PDFs, or shrink, crop and clean photos. No account, no watermark.
+      </p>
     </section>
-  ))}
 
-  <section class="band" aria-labelledby="jobs-title">
-    <div class="page">
-    <div class="section-head section-head--row">
-      <div class="section-head">
-        <h2 class="section-title" id="jobs-title">Every tool, filed by the job it does</h2>
-        <p class="band__lede">Seven drawers, {TOOLS.length} tools. Open one and take what you need.</p>
-      </div>
-    </div>
-    <div class="bento">
-      {groupTiles.map((g) => (
-        <div class="drawer" data-group={g.id}>
-          <div class="drawer__head">
-            <h3><a href={`/tools/#${g.id}`}>{g.name}</a></h3>
-            <span class="drawer__count">{g.tools.length} tools</span>
-          </div>
-          <p class="muted">{g.blurb}</p>
-          <ul class="list-plain drawer__tools">
-            {g.tools.map((t) => <li><a href={toolHref(t.id)}>{t.short}</a></li>)}
-          </ul>
-        </div>
-      ))}
-    </div>
-    </div>
-  </section>
+    <section class="home__drop reveal" aria-label="Start with a file">
+      <QuickDrop client:visible />
+    </section>
 
-  <section class="page section" aria-labelledby="privacy-title">
-    <div class="blueprint">
-      <div class="blueprint__copy">
-        <p class="eyebrow">How it works</p>
-        <h2 class="section-title" id="privacy-title">Your document never leaves the tab</h2>
-        <p>Opening a tool downloads code, not your file. The PDF engine runs inside your browser, in a background thread, and the result is created on your device. Close the tab and nothing is left behind.</p>
-        <a class="btn" href="/privacy/">Read the privacy policy</a>
-      </div>
-      <PrivacyDiagram />
-    </div>
-  </section>
+    <section class="home__tools reveal" aria-label="All tools">
+      <ToolIndex />
+    </section>
 
-  <section class="page section" aria-labelledby="oss-title">
-    <div class="oss">
-      <div>
-        <h2 class="section-title" id="oss-title">Built in the open, funded by people who use it</h2>
-        <p>Every line of PaperLab is public. Read the code, check what runs on your device, report a problem or send a fix. Sponsorships pay for the AI and hosting costs that keep the service free.</p>
-      </div>
-      <div class="oss__actions">
-        <a class="btn btn--lg btn--sponsor" href="/sponsor/"><Icon name="heart" /> Sponsor PaperLab</a>
-        <a class="btn btn--lg btn--ink" href={SITE.repo} rel="noopener"><Icon name="github" /> Star on GitHub</a>
-      </div>
-    </div>
-  </section>
+    <section class="home__section" aria-labelledby="private-title">
+      <h2 class="home__h2" id="private-title">Private by design</h2>
+      <p>Opening a tool downloads code, not your file. The engine runs in your browser, in a background thread, and the result is created on your device. Close the tab and nothing is left behind.</p>
+      <dl class="facts">
+        {facts.map(([k, v]) => <div class="facts__row"><dt>{k}</dt><dd>{v}</dd></div>)}
+      </dl>
+    </section>
 
-  <section class="page section" aria-labelledby="faq-title">
-    <div class="faq">
-      <h2 class="section-title" id="faq-title">Questions</h2>
-      <div class="faq__list">
+    <section class="home__section" aria-labelledby="faq-title">
+      <h2 class="home__h2" id="faq-title">Questions</h2>
+      <div class="faq">
         {faqs.map((f) => (
           <details class="faq__item">
-            <summary>{f.q}<span class="faq__toggle" aria-hidden="true"><Icon name="plus" size={16} /></span></summary>
+            <summary>{f.q}</summary>
             <p>{f.a}</p>
           </details>
         ))}
       </div>
-    </div>
-  </section>
-
-  <section class="band band--closing" aria-labelledby="closing-title">
-    <div class="page closing">
-      <h2 class="closing__title" id="closing-title">Put a PDF on the desk</h2>
-      <p class="band__lede">It stays on your device from the moment you drop it to the moment you save.</p>
-      <div class="hero__actions closing__actions">
-        <a class="btn btn--ink btn--lg" href="/tools/">Browse {TOOLS.length} tools</a>
-        <a class="btn btn--lg" href="/studio/"><Icon name="studio" /> Open the Studio</a>
-      </div>
-      <p class="note closing__note" aria-hidden="true">Yours, start to finish</p>
-    </div>
-  </section>
+    </section>
+  </div>
 </Base>
 
 <style>
-  /* ---------- Hero: a drafting board ------------------------------------ */
-  /* The hero runs up behind the floating header so the bar sits on it. A
-     faint blue-pen grid fades out from the board, like a cutting mat. */
-  .hero {
-    position: relative;
-    margin-top: calc(-1 * var(--topbar-h));
-    padding-top: var(--topbar-h);
-    isolation: isolate;
-  }
-  .hero::before {
-    content: "";
-    position: absolute;
-    inset: 0;
-    z-index: -1;
-    background-image:
-      linear-gradient(var(--_grid) 1px, transparent 1px),
-      linear-gradient(90deg, var(--_grid) 1px, transparent 1px);
-    background-size: 24px 24px;
-    background-position: center top;
-    mask-image: radial-gradient(ellipse 70% 80% at 72% 40%, var(--color-text) 20%, transparent 75%);
-    --_grid: color-mix(in srgb, var(--color-pen) 9%, transparent);
-    pointer-events: none;
-  }
-  .hero__inner {
+  .home {
     display: grid;
     gap: var(--space-12);
-    align-items: center;
-    padding-block: var(--space-10) var(--space-12);
+    padding-block: var(--space-16) var(--space-20);
   }
-  @media (min-width: 64rem) {
-    .hero__inner {
-      grid-template-columns: minmax(0, 1.15fr) minmax(0, 0.85fr);
-      gap: var(--space-16);
-      padding-block: var(--space-16) var(--space-16);
-    }
-  }
-  .hero__copy {
-    display: grid;
-    gap: var(--space-6);
-    justify-items: start;
-  }
-  .hero__badge {
-    display: inline-flex;
-    align-items: center;
-    gap: var(--space-2);
-    padding: var(--space-1) var(--space-3);
-    border-radius: var(--radius-pill);
-    background: var(--color-surface);
-    box-shadow: var(--shadow-xs);
-    color: var(--color-text-soft);
-    font-size: var(--text-sm);
-    font-weight: var(--weight-medium);
-    text-decoration: none;
-    transition: box-shadow var(--duration-fast) ease, color var(--duration-fast) ease;
-  }
-  @media (hover: hover) and (pointer: fine) {
-    .hero__badge:hover {
-      box-shadow: 0 0 0 1px var(--color-edge-hover);
-      color: var(--color-text);
-    }
-  }
-  .hero__title {
-    font-size: var(--text-6xl);
-    font-weight: var(--weight-heavy);
+  .home__title {
+    margin: 0;
+    max-width: 18ch;
+    font-size: var(--text-5xl);
+    line-height: 1.04;
     letter-spacing: var(--tracking-poster);
-    line-height: 0.94;
-    max-width: 11ch;
     text-wrap: balance;
   }
-  .hero__lede {
-    max-width: 34rem;
-  }
-  .hero__actions {
-    display: flex;
-    flex-wrap: wrap;
-    gap: var(--space-3);
-  }
-  @media (max-width: 39.99rem) {
-    .hero__actions .btn {
-      flex: 1 1 100%;
-    }
-  }
-
-  /* The board: the drop zone taped to the desk, measured in blue pen. */
-  .board {
-    position: relative;
-    padding: var(--space-10) var(--space-6) var(--space-8);
-  }
-  @media (min-width: 40rem) {
-    .board {
-      padding: var(--space-12) var(--space-16) var(--space-12) var(--space-12);
-    }
-  }
-  .board__sheet {
-    position: relative;
-    padding: var(--space-6);
-    border-radius: var(--radius-paper);
-    background: var(--color-surface);
-    box-shadow: var(--shadow-page);
-    rotate: -1deg;
-  }
-  @media (min-width: 40rem) {
-    .board__sheet {
-      padding: var(--space-8);
-    }
-  }
-  /* Dimension lines: a hairline with end ticks and a handwritten label. */
-  .board__dim {
-    position: absolute;
-    display: none;
-    color: var(--color-pen);
-    font: var(--label-caps);
-    letter-spacing: var(--tracking-caps);
-    text-transform: uppercase;
-    white-space: nowrap;
-  }
-  @media (min-width: 40rem) {
-    .board__dim {
-      display: block;
-    }
-  }
-  .board__dim::before {
-    content: "";
-    position: absolute;
-    border: 0 solid currentColor;
-  }
-  .board__dim--x {
-    top: var(--space-4);
-    left: var(--space-12);
-    right: var(--space-16);
-    height: 0.75rem;
-  }
-  .board__dim--x::before {
-    inset: 0;
-    border-width: 0 1.5px;
-    background: linear-gradient(currentColor, currentColor) center / 100% 1.5px no-repeat;
-  }
-  .board__dim--x span {
-    position: absolute;
-    left: 50%;
-    bottom: 0.9rem;
-    translate: -50% 0;
-    padding-inline: var(--space-2);
-  }
-  .board__dim--y {
-    top: var(--space-12);
-    bottom: var(--space-12);
-    right: var(--space-6);
-    width: 0.75rem;
-  }
-  .board__dim--y::before {
-    inset: 0;
-    border-width: 1.5px 0;
-    background: linear-gradient(currentColor, currentColor) center / 1.5px 100% no-repeat;
-  }
-  .board__dim--y span {
-    position: absolute;
-    top: 50%;
-    left: 1.25rem;
-    writing-mode: vertical-rl;
-    translate: 0 -50%;
-  }
-  /* Registration marks at two corners: a crosshair in a circle. */
-  .board__reg {
-    position: absolute;
-    width: 1.25rem;
-    height: 1.25rem;
-    border-radius: var(--radius-round);
-    box-shadow: inset 0 0 0 1.5px var(--color-pen);
-    background:
-      linear-gradient(var(--color-pen), var(--color-pen)) center / 1.5px 160% no-repeat,
-      linear-gradient(var(--color-pen), var(--color-pen)) center / 160% 1.5px no-repeat;
-    opacity: 0.7;
-  }
-  .board__reg--tl {
-    top: var(--space-2);
-    left: var(--space-2);
-  }
-  .board__reg--br {
-    bottom: var(--space-2);
-    right: var(--space-2);
-  }
-  .board__note {
-    position: absolute;
-    left: calc(-1 * var(--space-4));
-    bottom: calc(-1 * var(--space-6));
-    rotate: -4deg;
-  }
-  .board :global(.board__stamp) {
-    position: absolute;
-    right: calc(-1 * var(--space-2));
-    top: calc(-1 * var(--space-6));
-  }
-  @media (max-width: 39.99rem) {
-    .board__note {
-      display: none;
-    }
-    .board :global(.board__stamp) {
-      width: 5.5rem;
-      height: 5.5rem;
-      top: calc(-1 * var(--space-10));
-    }
-  }
-
-  /* Title block: the facts of the drawing, in the corner of the sheet. */
-  .titleblock {
-    display: grid;
-    grid-template-columns: repeat(2, minmax(0, 1fr));
-    margin: 0 0 var(--space-12);
-    border-radius: var(--radius-md);
-    background: var(--color-surface);
-    box-shadow: var(--shadow-sheet);
-    overflow: hidden;
-  }
-  @media (min-width: 40rem) {
-    .titleblock {
-      grid-template-columns: repeat(3, minmax(0, 1fr));
-    }
-  }
-  @media (min-width: 64rem) {
-    .titleblock {
-      grid-template-columns: repeat(6, minmax(0, 1fr));
-    }
-  }
-  .titleblock > div {
-    display: grid;
-    gap: var(--space-1);
-    padding: var(--space-3) var(--space-4);
-    box-shadow: inset -1px -1px 0 var(--color-edge);
-  }
-  .titleblock dt {
-    color: var(--color-text-muted);
-    font-size: var(--text-2xs);
-    font-weight: var(--weight-medium);
-  }
-  .titleblock dd {
-    margin: 0;
-    font-family: var(--font-display);
-    font-size: var(--text-xl);
-    font-weight: var(--weight-bold);
-    letter-spacing: var(--tracking-tight);
-    font-variant-numeric: tabular-nums;
-  }
-
-  /* ---------- Formats strip --------------------------------------------- */
-  /* Constant motion, so linear; it stops for a pointer and for anyone who
-     asks for less motion, where it becomes a wrapped row. */
-  .formats {
-    overflow: hidden;
-    padding-block: var(--space-4);
-    background: var(--color-band);
-    mask-image: linear-gradient(90deg, transparent, var(--color-text) 8%, var(--color-text) 92%, transparent);
-  }
-  .formats__track {
-    display: flex;
-    width: max-content;
-    animation: formats-run 48s linear infinite;
-  }
-  @media (hover: hover) and (pointer: fine) {
-    .formats:hover .formats__track {
-      animation-play-state: paused;
-    }
-  }
-  .formats__run {
-    display: flex;
-    gap: var(--space-3);
-    padding-right: var(--space-3);
-  }
-  @keyframes formats-run {
-    to {
-      transform: translateX(-50%);
-    }
-  }
-  @media (prefers-reduced-motion: reduce) {
-    .formats {
-      mask-image: none;
-    }
-    .formats__track {
-      width: auto;
-      animation: none;
-      justify-content: center;
-    }
-    .formats__run {
-      flex-wrap: wrap;
-      justify-content: center;
-      padding: 0 var(--gutter);
-    }
-    .formats__run + .formats__run {
-      display: none;
-    }
-  }
-
-  /* ---------- Bands ------------------------------------------------------ */
-  /* Full-bleed burnt-orange sections alternate with the cream page. Text on
-     a band is solid white (4.56:1); anything quieter sits on a white card. */
-  .band {
-    margin-top: var(--space-section);
-    padding-block: var(--space-section);
-    background: var(--color-band);
-    color: var(--color-on-band);
-  }
-  .band .section-title,
-  .band__lede {
-    color: var(--color-on-band);
-  }
-  .band__lede {
+  .home__lede {
+    margin: var(--space-5) 0 0;
+    max-width: 52ch;
     font-size: var(--text-lg);
-    max-width: 40rem;
+    line-height: var(--leading-normal);
+    color: var(--color-text-muted);
   }
-  .band .step,
-  .band .drawer {
-    color: var(--color-text);
-    box-shadow: 0 1px 0 var(--color-band-strong), 0 12px 24px -16px var(--color-shade);
+  .home__drop {
+    margin-top: calc(-1 * var(--space-4));
   }
-
-  /* ---------- Steps ------------------------------------------------------ */
-  .steps {
+  .home__section {
     display: grid;
     gap: var(--space-4);
-    counter-reset: step;
+    padding-top: var(--space-8);
+    border-top: var(--border-thin) solid var(--color-divider);
   }
-  @media (min-width: 64rem) {
-    .steps {
-      grid-template-columns: repeat(3, minmax(0, 1fr));
-    }
+  .home__section > p {
+    margin: 0;
+    max-width: 62ch;
+    color: var(--color-text-soft);
   }
-  .step {
-    position: relative;
-    display: grid;
-    gap: var(--space-3);
-    align-content: start;
-    padding: var(--space-6);
-    border-radius: var(--radius-lg);
-    background: var(--color-surface);
-    box-shadow: var(--shadow-sheet);
-  }
-  .step h3 {
-    font-family: var(--font-display);
+  .home__h2 {
+    margin: 0;
     font-size: var(--text-xl);
-    font-weight: var(--weight-bold);
     letter-spacing: var(--tracking-tight);
   }
-  /* A blue-pen leader runs from each step to the next on wide screens. */
-  @media (min-width: 64rem) {
-    .step:not(:last-child)::after {
-      content: "";
-      position: absolute;
-      top: calc(var(--space-6) + 1.25rem);
-      left: calc(100% - var(--space-2));
-      width: calc(var(--space-4) + var(--space-4));
-      height: 1.5px;
-      background: var(--color-on-band);
-    }
-  }
 
-  /* ---------- Stories ---------------------------------------------------- */
-  .story {
-    /* Tape may hang past the gutter on a phone; never let it scroll the page. */
-    overflow-x: clip;
+  .facts {
     display: grid;
-    gap: var(--space-10);
-    align-items: center;
+    margin: 0;
   }
-  @media (min-width: 64rem) {
-    .story {
-      grid-template-columns: minmax(0, 0.8fr) minmax(0, 1.2fr);
-      gap: var(--space-16);
-    }
-    .story--flip {
-      grid-template-columns: minmax(0, 1.2fr) minmax(0, 0.8fr);
-    }
-    .story--flip .story__copy {
-      order: 2;
-    }
-  }
-  .story__copy {
+  .facts__row {
     display: grid;
+    grid-template-columns: 7rem 1fr;
     gap: var(--space-4);
-    justify-items: start;
+    padding-block: var(--space-2-5);
+    border-bottom: var(--border-thin) solid var(--color-divider);
   }
-  .legend {
-    display: grid;
-    gap: var(--space-2-5);
-    margin-block: var(--space-1) var(--space-2);
-    font-size: var(--text-sm);
-    color: var(--color-text-soft);
+  .facts dt {
+    color: var(--color-text-muted);
   }
-  .legend li {
-    display: flex;
-    align-items: center;
-    gap: var(--space-3);
-  }
-  .story__shot {
-    position: relative;
-    rotate: 0.6deg;
-  }
-  .story--flip .story__shot {
-    rotate: -0.6deg;
-  }
-  .story__pin {
-    position: absolute;
-    left: var(--x);
-    top: var(--y);
-    translate: -50% -50%;
-    box-shadow: 0 0 0 3px var(--color-surface), var(--shadow-xs);
+  .facts dd {
+    margin: 0;
   }
 
-  /* ---------- Bento of drawers ------------------------------------------ */
-  .bento {
-    display: grid;
-    gap: var(--space-3);
-  }
-  @media (min-width: 40rem) {
-    .bento {
-      grid-template-columns: repeat(2, minmax(0, 1fr));
-    }
-  }
-  @media (min-width: 64rem) {
-    .bento {
-      grid-template-columns: repeat(4, minmax(0, 1fr));
-    }
-    /* Organize, Edit | Convert, Images, Optimize | Secure, Read & ask:
-       the widest drawers hold the most tools, and every row fills. */
-    .drawer:is(:nth-child(1), :nth-child(2), :nth-child(3), :nth-child(6), :nth-child(7)) {
-      grid-column: span 2;
-    }
-  }
-  .drawer {
-    position: relative;
-    display: grid;
-    gap: var(--space-2);
-    align-content: start;
-    padding: var(--space-6) var(--space-5) var(--space-5);
-    border-radius: var(--radius-lg);
-    background: var(--color-surface);
-    box-shadow: var(--shadow-sheet);
-  }
-  /* The drawer's label tab, in the group's colour. */
-  .drawer::before {
-    content: "";
-    position: absolute;
-    top: 0;
-    left: var(--space-5);
-    width: 2.5rem;
-    height: 0.3125rem;
-    border-radius: 0 0 var(--radius-sm) var(--radius-sm);
-    background: var(--_fill);
-  }
-  .drawer__head {
-    display: flex;
-    align-items: baseline;
-    justify-content: space-between;
-    gap: var(--space-3);
-  }
-  .drawer h3 {
-    font-family: var(--font-display);
-    font-size: var(--text-2xl);
-    font-weight: var(--weight-heavy);
-    letter-spacing: var(--tracking-display);
-  }
-  .drawer h3 a {
-    color: inherit;
-    text-decoration: none;
-  }
-  @media (hover: hover) and (pointer: fine) {
-    .drawer h3 a:hover {
-      text-decoration: underline;
-      text-decoration-thickness: 2px;
-      text-underline-offset: 0.15em;
-    }
-  }
-  .drawer__count {
-    flex: none;
-    color: var(--_ink);
-    font-size: var(--text-xs);
-    font-weight: var(--weight-semibold);
-    font-variant-numeric: tabular-nums;
-  }
-  .drawer > p {
-    font-size: var(--text-sm);
-    max-width: 44ch;
-  }
-  .drawer__tools {
-    display: flex;
-    flex-wrap: wrap;
-    gap: var(--space-1-5);
-    margin-top: var(--space-2);
-  }
-  .drawer__tools a {
-    display: inline-flex;
-    align-items: center;
-    min-height: 1.875rem;
-    padding: 0 var(--space-2-5);
-    border-radius: var(--radius-sm);
-    background: var(--color-sunken-strong);
-    color: var(--color-text);
-    font-size: var(--text-xs);
-    font-weight: var(--weight-medium);
-    text-decoration: none;
-    transition: background-color var(--duration-fast) ease, color var(--duration-fast) ease;
-  }
-  @media (hover: hover) and (pointer: fine) {
-    .drawer__tools a:hover {
-      background: color-mix(in srgb, var(--_fill) 16%, var(--color-surface));
-      color: var(--_ink);
-    }
-  }
-
-  /* ---------- Blueprint -------------------------------------------------- */
-  .blueprint {
-    display: grid;
-    gap: var(--space-8);
-    align-items: center;
-    padding: var(--sheet-padding);
-    border-radius: var(--radius-xl);
-    background-color: var(--color-pen-wash);
-    background-image:
-      linear-gradient(var(--_grid) 1px, transparent 1px),
-      linear-gradient(90deg, var(--_grid) 1px, transparent 1px);
-    background-size: 20px 20px;
-    box-shadow: inset 0 0 0 1px color-mix(in srgb, var(--color-pen) 18%, transparent);
-    --_grid: color-mix(in srgb, var(--color-pen) 8%, transparent);
-  }
-  @media (min-width: 64rem) {
-    .blueprint {
-      grid-template-columns: minmax(0, 0.8fr) minmax(0, 1.2fr);
-      gap: var(--space-12);
-      padding: var(--space-12);
-    }
-  }
-  .blueprint__copy {
-    display: grid;
-    gap: var(--space-4);
-    justify-items: start;
-  }
-  .blueprint__copy p:not(.eyebrow) {
-    color: var(--color-text-soft);
-  }
-
-  /* ---------- Open source ----------------------------------------------- */
-  .oss {
-    display: grid;
-    gap: var(--space-6);
-    align-items: center;
-    padding: var(--space-10) var(--sheet-padding);
-    border-radius: var(--radius-xl);
-    background: var(--color-inverse);
-    color: var(--color-on-inverse);
-  }
-  @media (min-width: 64rem) {
-    .oss {
-      grid-template-columns: minmax(0, 1.3fr) auto;
-      padding: var(--space-12);
-    }
-  }
-  .oss p {
-    margin-top: var(--space-3);
-    max-width: 44rem;
-    color: color-mix(in srgb, var(--color-on-inverse) 78%, transparent);
-  }
-  .oss__actions {
-    display: flex;
-    flex-wrap: wrap;
-    gap: var(--space-3);
-  }
-  .oss .btn--ink {
-    --_bg: var(--color-on-inverse);
-    --_fg: var(--color-inverse);
-    --_border: var(--color-on-inverse);
-  }
-
-  /* ---------- FAQ -------------------------------------------------------- */
   .faq {
     display: grid;
-    gap: var(--space-6);
-  }
-  @media (min-width: 64rem) {
-    .faq {
-      grid-template-columns: minmax(0, 0.6fr) minmax(0, 1.4fr);
-      gap: var(--space-12);
-    }
-  }
-  .faq__list {
-    display: grid;
-    gap: var(--space-2);
   }
   .faq__item {
-    border-radius: var(--radius-lg);
-    background: var(--color-surface);
-    box-shadow: var(--shadow-sheet);
+    border-bottom: var(--border-thin) solid var(--color-divider);
   }
   .faq__item summary {
     display: flex;
-    align-items: center;
     justify-content: space-between;
     gap: var(--space-4);
+    padding-block: var(--space-3);
     min-height: var(--size-hit);
-    padding: var(--space-4) var(--space-5);
-    font-weight: var(--weight-semibold);
+    align-items: center;
+    font-weight: var(--weight-medium);
     cursor: pointer;
     list-style: none;
   }
   .faq__item summary::-webkit-details-marker {
     display: none;
   }
-  .faq__toggle {
-    display: grid;
-    place-items: center;
+  .faq__item summary::after {
+    content: "+";
     flex: none;
-    width: 1.75rem;
-    height: 1.75rem;
-    border-radius: var(--radius-round);
-    background: var(--color-sunken-strong);
-    color: var(--color-text-soft);
-    transition: rotate var(--duration-base) var(--ease-out), background-color var(--duration-fast) ease;
+    color: var(--color-text-muted);
+    font-family: var(--font-mono);
+    transition: transform var(--duration-fast) var(--ease-out);
   }
-  .faq__item[open] .faq__toggle {
-    rotate: 45deg;
-    background: var(--color-marker);
-    color: var(--color-on-marker);
+  .faq__item[open] summary::after {
+    transform: rotate(45deg);
   }
   .faq__item p {
-    padding: 0 var(--space-5) var(--space-5);
-    color: var(--color-text-soft);
+    margin: 0 0 var(--space-4);
     max-width: 62ch;
+    color: var(--color-text-soft);
   }
-
-  /* ---------- Closing ---------------------------------------------------- */
-  .band--closing {
-    margin-bottom: calc(-1 * var(--space-section));
-  }
-  .closing {
-    position: relative;
-    display: grid;
-    justify-items: center;
-    gap: var(--space-5);
-    padding-block: var(--space-8);
-    text-align: center;
-  }
-  .closing__title {
-    font-size: var(--text-6xl);
-    font-weight: var(--weight-heavy);
-    letter-spacing: var(--tracking-poster);
-    line-height: 0.94;
-    max-width: 12ch;
-  }
-  .closing__actions {
-    justify-content: center;
-  }
-  .closing__note {
-    rotate: 3deg;
-  }
-  @media (min-width: 64rem) {
-    .closing__note {
-      position: absolute;
-      right: 8%;
-      top: 22%;
+  @supports (interpolate-size: allow-keywords) {
+    .faq__item {
+      interpolate-size: allow-keywords;
+    }
+    .faq__item::details-content {
+      height: 0;
+      overflow: clip;
+      opacity: 0;
+      transition: height var(--duration-base) var(--ease-out), opacity var(--duration-base) var(--ease-out), content-visibility var(--duration-base) allow-discrete;
+    }
+    .faq__item[open]::details-content {
+      height: auto;
+      opacity: 1;
     }
   }
 </style>
