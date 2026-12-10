@@ -168,7 +168,7 @@ export const sign: ToolRun = async ([f], options) => {
       para("SHA-256 of the original document", { size: 9, bold: true, spaceAfter: 2 }),
       para(inputHash, { size: 9, family: "mono", spaceAfter: 16 }),
       para(
-        "This is an electronic signature applied in the browser with PaperLab. It records intent and the original document's fingerprint; it is not a certificate-based digital signature.",
+        "This is an electronic signature applied in the browser with Tools (tools.harshalsawant.com). It records intent and the original document's fingerprint; it is not a certificate-based digital signature.",
         { size: 9, color: [0.35, 0.38, 0.4] },
       ),
     ]);
@@ -176,7 +176,7 @@ export const sign: ToolRun = async ([f], options) => {
   doc.setModificationDate(signedAt);
   const bytes = await savePdf(doc);
   const audit = {
-    tool: "paperlab.sign",
+    tool: "tools.sign",
     version: 2,
     document: f!.name,
     signer: signer || null,

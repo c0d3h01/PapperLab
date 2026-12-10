@@ -5,8 +5,31 @@
   import type { ToolResult } from "~/engine/types";
   import { formatBytes } from "~/engine/util/files";
   import { download, handOff } from "~/lib/files";
+  import { toast } from "~/lib/toast.svelte";
 
   let { result, toolId, onreset, resetLabel = "Start over" }: { result: ToolResult; toolId: string; onreset: () => void; resetLabel?: string } = $props();
+
+  // A look at the first picture made, so a QR code or favicon can be checked before downloading.
+  const previewFile = $derived(result.files.find((f) => /^image\/(png|jpeg|webp|svg\+xml)$/.test(f.type) && f.bytes.length < 8 * 1024 * 1024));
+  let previewUrl = $state("");
+  $effect(() => {
+    if (!previewFile) return;
+    const url = URL.createObjectURL(new Blob([previewFile.bytes as BlobPart], { type: previewFile.type }));
+    previewUrl = url;
+    return () => URL.revokeObjectURL(url);
+  });
+
+  let copied = $state(-1);
+  async function copy(value: string, i: number) {
+    try {
+      await navigator.clipboard.writeText(value);
+      copied = i;
+      setTimeout(() => copied === i && (copied = -1), 1600);
+    } catch {
+      toast("Copying is blocked here. Select the text and copy it instead.", "warning");
+    }
+  }
+
 
   const NEXT = ["compress", "merge", "sign", "protect", "page-numbers", "watermark", "ocr", "summarize", "pdf-to-word", "organize"];
   const pdfs = $derived(result.files.filter((f) => f.type === "application/pdf"));
@@ -36,6 +59,12 @@
     </div>
   </div>
 
+  {#if previewFile && previewUrl}
+    <figure class="preview">
+      <img src={previewUrl} alt={`Preview of ${previewFile.name}`} />
+    </figure>
+  {/if}
+
   {#if result.files.length}
     <ul class="downloads list-plain">
       {#each result.files as f, i (f.name + i)}
@@ -55,10 +84,19 @@
 
   {#if result.report?.length}
     <dl class="report">
-      {#each result.report as r}
-        <div class="report__row" data-tone={r.tone ?? "neutral"}>
+      {#each result.report as r, i}
+        <div class="report__row" data-tone={r.tone ?? "neutral"} data-copy={r.copy ? "" : undefined}>
           <dt>{r.label}</dt>
-          <dd>{r.value}</dd>
+          {#if r.copy}
+            <dd class="report__copy">
+              <code class="report__code">{r.value}</code>
+              <button class="btn btn--ghost btn--sm" type="button" onclick={() => copy(r.value, i)} aria-label={`Copy ${r.label}`}>
+                <Icon name={copied === i ? "check" : "copy"} size={16} /> {copied === i ? "Copied" : "Copy"}
+              </button>
+            </dd>
+          {:else}
+            <dd>{r.value}</dd>
+          {/if}
         </div>
       {/each}
     </dl>
@@ -105,7 +143,7 @@
     border-radius: var(--radius-round);
     background: var(--color-success-tint);
     color: var(--color-success);
-    animation: seal-in var(--duration-slow) var(--ease-spring);
+    animation: seal-in var(--duration-slow) var(--ease-out);
   }
   .results__title {
     font-size: var(--text-2xl);
@@ -191,6 +229,46 @@
     overflow-wrap: anywhere;
     font-variant-numeric: tabular-nums;
   }
+  .preview {
+    display: grid;
+    place-items: center;
+    margin: 0;
+    padding: var(--space-4);
+    border-radius: var(--radius-lg);
+    background: var(--color-sunken);
+  }
+  .preview img {
+    max-width: 100%;
+    max-height: 16rem;
+    object-fit: contain;
+  }
+  .report__copy {
+    display: flex;
+    align-items: flex-start;
+    gap: var(--space-3);
+  }
+  .report__code {
+    flex: 1;
+    min-width: 0;
+    max-height: 10rem;
+    overflow: auto;
+    font-family: var(--font-mono);
+    font-size: var(--text-xs);
+    font-weight: var(--weight-regular);
+    line-height: 1.6;
+    white-space: pre-wrap;
+    overflow-wrap: anywhere;
+    user-select: all;
+  }
+  .report__copy .btn {
+    flex: none;
+  }
+  @media (max-width: 40rem) {
+    .report__row[data-copy] {
+      grid-template-columns: 1fr;
+      gap: var(--space-1);
+    }
+  }
   .report__row[data-tone="good"] dd {
     color: var(--color-success);
   }
@@ -230,7 +308,7 @@
   }
   @keyframes seal-in {
     from {
-      transform: scale(0.4) rotate(-30deg);
+      transform: scale(0.8) rotate(-20deg);
       opacity: 0;
     }
   }

@@ -39,9 +39,9 @@ function contrast(a: string, b: string): number {
   return (Math.max(x, y) + 0.05) / (Math.min(x, y) + 0.05);
 }
 
-const TEXT = ["--color-text", "--color-text-soft", "--color-text-muted", "--color-text-subtle", "--color-accent-text", "--color-brass-text", "--color-link", "--color-danger", "--color-success", "--color-warning"];
+const TEXT = ["--color-text", "--color-text-soft", "--color-text-muted", "--color-text-subtle", "--color-accent-text", "--color-brass-text", "--color-link", "--color-danger", "--color-success", "--color-warning", "--color-pen"];
 const SURFACES = ["--color-page", "--color-surface", "--color-sunken"];
-const GROUP_TEXT = ["organize", "optimize", "convert", "edit", "security", "forms", "ai"].map((g) => `--group-${g}-text`);
+const GROUP_TEXT = ["organize", "optimize", "convert", "edit", "security", "images", "files", "ai"].map((g) => `--group-${g}-text`);
 
 describe.each([
   ["light", light],
@@ -64,6 +64,8 @@ describe.each([
     ["--color-on-chrome", "--color-chrome"],
     ["--color-on-chrome-muted", "--color-chrome"],
     ["--color-on-inverse", "--color-inverse"],
+    ["--color-on-danger", "--color-danger"],
+    ["--color-on-band", "--color-band"],
   ])("%s on %s is at least 4.5:1", (fg, bg) => {
     expect(contrast(resolve(theme, fg), resolve(theme, bg))).toBeGreaterThanOrEqual(4.5);
   });

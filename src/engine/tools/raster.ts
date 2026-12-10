@@ -1,4 +1,4 @@
-import { PDFDict, PDFName, PDFNumber, PDFOperator, PDFRawStream, type PDFDocument, type PDFPage } from "@cantoo/pdf-lib";
+import { PDFDict, PDFName, PDFNumber, PDFOperator, PDFRawStream, degrees, type PDFDocument, type PDFPage } from "@cantoo/pdf-lib";
 import { throwIfAborted } from "../errors";
 import { displaySize } from "../pdf/geometry";
 import { encryptionNote, openPdf, savePdf } from "../pdf/open";
@@ -42,12 +42,25 @@ export async function rasterize(
   }
 }
 
+/**
+ * Rewrites a page in place as one image. The page object keeps its identity,
+ * so bookmarks, links and named destinations that point at it still work and
+ * do not keep the old content alive; everything that could carry the old
+ * content (streams, resources, annotations, thumbnail) is dropped.
+ */
 function replaceWithImage(doc: PDFDocument, index: number, image: Awaited<ReturnType<PDFDocument["embedJpg"]>>) {
-  const old = doc.getPage(index);
-  const { width, height } = displaySize(old);
-  const page: PDFPage = doc.insertPage(index, [width, height]);
-  page.drawImage(image, { x: 0, y: 0, width, height });
-  doc.removePage(index + 1);
+  const page: PDFPage = doc.getPage(index);
+  const { width, height } = displaySize(page);
+  const node = page.node;
+  for (const key of ["Contents", "Annots", "Thumb", "PieceInfo", "Metadata", "B", "Group", "AA", "CropBox", "BleedBox", "TrimBox", "ArtBox", "UserUnit", "VP"]) {
+    node.delete(PDFName.of(key));
+  }
+  node.set(PDFName.of("MediaBox"), doc.context.obj([0, 0, width, height]));
+  node.set(PDFName.of("Resources"), doc.context.obj({}));
+  page.setRotation(degrees(0));
+  const name = node.newXObject("PageImage", image.ref);
+  const ops = `q\n${width} 0 0 ${height} 0 0 cm\n${name.toString()} Do\nQ\n`;
+  node.set(PDFName.of("Contents"), doc.context.register(doc.context.flateStream(ops)));
 }
 
 /* -------------------------------------------------------------- flatten */

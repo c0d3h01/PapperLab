@@ -17,7 +17,9 @@ describe("redaction matching", () => {
   it("finds terms case-insensitively, across runs, with boxes", () => {
     const m = findMatches(page, 0, ["jane doe"], []);
     expect(m).toHaveLength(1);
-    expect(m[0]!.boxes[0]!.x).toBeCloseTo(50 + 8 * 5);
+    // Box starts just after "Contact " (proportional widths, so not exactly 8 × 5 pt).
+    expect(m[0]!.boxes[0]!.x).toBeGreaterThan(85);
+    expect(m[0]!.boxes[0]!.x).toBeLessThan(90);
   });
   it("finds emails and only Luhn-valid card numbers", () => {
     const m = findMatches(page, 0, [], ["email", "card"]);
@@ -41,7 +43,7 @@ describe("diffWords", () => {
 
 describe("local AI helpers", () => {
   const text =
-    "PaperLab processes documents inside the browser. Files never leave the device for local tools. The compression tool recompresses photographs at a chosen resolution. Bananas are yellow and grow in bunches on tall plants. Privacy matters because documents often contain personal data. The browser does the work so servers stay cheap and private.";
+    "Tools processes documents inside the browser. Files never leave the device for local tools. The compression tool recompresses photographs at a chosen resolution. Bananas are yellow and grow in bunches on tall plants. Privacy matters because documents often contain personal data. The browser does the work so servers stay cheap and private.";
   it("splits sentences and picks a non-redundant extract in order", () => {
     expect(sentences(text)).toHaveLength(6);
     const s = extractiveSummary(text, 2);

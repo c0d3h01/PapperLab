@@ -761,23 +761,16 @@
     -webkit-tap-highlight-color: transparent;
   }
   .dock__tool:active {
-    transform: scale(0.94);
-  }
-  .dock__tool.is-active :global(.icon) {
-    animation: dock-pick var(--duration-base) var(--ease-spring);
-  }
-  @keyframes dock-pick {
-    from {
-      transform: scale(0.8);
-    }
+    transform: scale(0.96);
   }
   .dock__tool:hover {
     background: var(--color-chrome-raised);
     color: var(--color-on-chrome);
   }
+  /* The chosen tool is marked with the highlighter, on any chrome. */
   .dock__tool.is-active {
-    background: var(--color-brass);
-    color: var(--color-on-brass);
+    background: var(--color-marker);
+    color: var(--color-on-marker);
   }
   .dock__label {
     font-size: var(--text-2xs);

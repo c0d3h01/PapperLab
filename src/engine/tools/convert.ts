@@ -2,7 +2,7 @@ import { ToolError, throwIfAborted } from "../errors";
 import { writeDocx, writePptx, writeXlsx, type DocxBlock } from "../office/write";
 import { allText, canvasBytes, openPdfjs, pageText, renderPage } from "../pdf/pdfjs";
 import { pagePlainText, structure, tableRows, type Structured } from "../text/structure";
-import { bundle, file, named, stem, textFile } from "../util/files";
+import { bundle, csvCell, file, named, stem, textFile } from "../util/files";
 import { parsePageList, range } from "../util/pages";
 import type { OutputFile, ToolContext, ToolOptions, ToolRun } from "../types";
 import type { PDFDocumentProxy } from "pdfjs-dist";
@@ -129,7 +129,7 @@ export const pdfToExcel: ToolRun = async ([f], options, ctx) => {
     .map((t, i) => ({ name: `Page ${pages[i]! + 1}`, rows: dropEmptyColumns(tableRows(t)) }))
     .filter((s) => s.rows.length);
   if (options.format === "csv") {
-    const csv = (rows: string[][]) => rows.map((r) => r.map((c) => (/[",\n]/.test(c) ? `"${c.replace(/"/g, '""')}"` : c)).join(",")).join("\r\n");
+    const csv = (rows: string[][]) => rows.map((r) => r.map(csvCell).join(",")).join("\r\n");
     const files: OutputFile[] = sheets.map((s) => textFile(`${stem(f!.name)}-${s.name.replace(" ", "-").toLowerCase()}.csv`, csv(s.rows), "csv"));
     return { files: bundle(files, named(f!.name, "csv", "zip")), report: [{ label: "Pages", value: String(sheets.length) }] };
   }
@@ -192,15 +192,23 @@ export const pdfToPowerpoint: ToolRun = async ([f], options, ctx) => {
       ctx.progress({ value: i / doc.numPages, label: `Slide ${i + 1} of ${doc.numPages}` });
       const page = await doc.getPage(i + 1);
       const { canvas } = await renderPage(page, dpi);
-      const alt = (await pageText(page)).runs.map((r) => r.text).join(" ").replace(/\s+/g, " ").trim();
-      slides.push({ image: await canvasBytes(canvas, "image/jpeg", 0.88), format: "jpg" as const, alt });
+      const text = await pageText(page);
+      const notes = pagePlainText(text);
+      slides.push({
+        image: await canvasBytes(canvas, "image/jpeg", 0.88),
+        format: "jpg" as const,
+        alt: notes.replace(/\s+/g, " ").trim(),
+        notes,
+        width: text.width,
+        height: text.height,
+      });
       page.cleanup();
     }
     return {
       files: [file(named(f!.name, "", "pptx"), writePptx(slides, { width: size.width, height: size.height }, { title: stem(f!.name) }), "pptx")],
       report: [
         { label: "Slides", value: String(slides.length) },
-        { label: "Layout", value: "Each page is a picture slide; page text is stored as alt text" },
+        { label: "Layout", value: "Each page is a picture slide; its text is in the speaker notes" },
       ],
     };
   } finally {

@@ -79,7 +79,7 @@ function damaged(name: string, error: unknown): ToolError {
 
 /** Saves with object streams, which is smaller for nearly every document. */
 export async function savePdf(doc: PDFDocument, { objectStreams = true } = {}): Promise<Uint8Array> {
-  doc.setProducer("PaperLab (pappers.harshalsawant.com)");
+  doc.setProducer("Tools (tools.harshalsawant.com)");
   doc.setModificationDate(new Date());
   return doc.save({ useObjectStreams: objectStreams, addDefaultPage: false });
 }

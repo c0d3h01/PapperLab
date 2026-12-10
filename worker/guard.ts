@@ -24,7 +24,7 @@ function allowedOrigin(request: Request, configured: string): boolean {
 
 export const originGuard: MiddlewareHandler<AppEnv> = async (c, next) => {
   if (!allowedOrigin(c.req.raw, c.env.ALLOWED_ORIGINS ?? "")) {
-    return fail(c, 403, "origin", "This API only accepts requests from the PaperLab site.");
+    return fail(c, 403, "origin", "This API only accepts requests from the Tools site.");
   }
   const origin = c.req.header("Origin");
   if (origin) {

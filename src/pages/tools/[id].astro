@@ -2,9 +2,8 @@
 import Chat from "~/components/Chat.svelte";
 import Icon from "~/components/Icon.astro";
 import Studio from "~/components/studio/Studio.svelte";
-import ToolCard from "~/components/ToolCard.astro";
 import ToolRunner from "~/components/ToolRunner.svelte";
-import { GROUP_MAP, TOOLS, toolsByGroup } from "~/catalog/tools";
+import { GROUP_MAP, TOOLS, toolHref, toolsByGroup } from "~/catalog/tools";
 import type { Tool } from "~/catalog/types";
 import Base from "~/layouts/Base.astro";
 
@@ -17,7 +16,7 @@ interface Props {
 }
 const { tool } = Astro.props;
 const group = GROUP_MAP[tool.group];
-const related = toolsByGroup(tool.group).filter((t) => t.id !== tool.id).slice(0, 4);
+const related = toolsByGroup(tool.group).filter((t) => t.id !== tool.id).slice(0, 6);
 const site = Astro.site?.origin ?? "";
 
 const privacy =
@@ -31,7 +30,7 @@ const jsonLd = [
   {
     "@context": "https://schema.org",
     "@type": "SoftwareApplication",
-    name: `${tool.name} — PaperLab`,
+    name: `${tool.name} — Tools`,
     applicationCategory: "UtilitiesApplication",
     operatingSystem: "Any (web browser)",
     description: tool.description,
@@ -51,7 +50,7 @@ const wide = Boolean(tool.studio && ["edit", "sign", "redact", "organize", "crop
 ---
 <Base title={tool.name} description={`${tool.tagline} ${tool.description}`.slice(0, 300)} jsonLd={jsonLd}>
   <div class="page">
-    <header class:list={["tool-head", wide && "tool-head--compact"]} data-group={tool.group}>
+    <header class:list={["tool-head", wide && "tool-head--compact"]} data-group={tool.group} data-current-group={tool.group}>
       <nav class="breadcrumb" aria-label="Breadcrumb">
         <a href="/tools/">Tools</a><Icon name="chevron" size={14} /><a href={`/tools/#${group.id}`}>{group.name}</a>
       </nav>
@@ -122,8 +121,12 @@ const wide = Boolean(tool.studio && ["edit", "sign", "redact", "organize", "crop
 
   {related.length > 0 && (
     <section class="page section related" data-group={tool.group}>
-      <h2 class="related__title">More {group.name.toLowerCase()} tools</h2>
-      <div class="tool-grid">{related.map((t) => <ToolCard tool={t} />)}</div>
+      <h2 class="related__title">More in {group.name}</h2>
+      <ul class="list-plain related__list">
+        {related.map((t) => (
+          <li><a class="tool-row" href={toolHref(t.id)}><Icon name={t.icon} size={18} /><span class="tool-row__name">{t.name}</span><span class="tool-row__tagline">{t.tagline}</span></a></li>
+        ))}
+      </ul>
     </section>
   )}
 </Base>
@@ -145,7 +148,16 @@ const wide = Boolean(tool.studio && ["edit", "sign", "redact", "organize", "crop
     grid-template-columns: repeat(auto-fit, minmax(min(100%, 18rem), 1fr));
   }
   .related__title {
-    font-size: var(--text-2xl);
-    margin-bottom: var(--space-5);
+    font-size: var(--text-lg);
+    margin: 0 0 var(--space-3);
+  }
+  .related__list {
+    display: grid;
+    gap: 0 var(--space-6);
+  }
+  @media (min-width: 64rem) {
+    .related__list {
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+    }
   }
 </style>

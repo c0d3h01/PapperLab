@@ -54,7 +54,15 @@
     color: var(--color-on-inverse);
     box-shadow: var(--shadow-float);
     font-size: var(--text-sm);
-    animation: toast-in var(--duration-base) var(--ease-spring);
+    /* A transition, not keyframes: toasts arrive in bursts, and a
+       transition retargets where keyframes would restart. */
+    transition:
+      opacity var(--duration-slow) ease,
+      transform var(--duration-slow) ease;
+    @starting-style {
+      opacity: 0;
+      transform: translateY(100%);
+    }
   }
   .toast::before {
     content: "";
@@ -74,11 +82,5 @@
   }
   .toast :global(.btn:hover) {
     --_bg: color-mix(in srgb, var(--color-on-inverse) 12%, transparent);
-  }
-  @keyframes toast-in {
-    from {
-      opacity: 0;
-      transform: translateY(12px);
-    }
   }
 </style>

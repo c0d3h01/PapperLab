@@ -49,6 +49,19 @@ export function textFile(name: string, text: string, ext: "txt" | "md" | "csv" |
   return { name, type: MIME[ext], bytes: new TextEncoder().encode(text) };
 }
 
+/**
+ * One CSV field. Text that a spreadsheet would run as a formula (starting with
+ * = + - @ or a control character) is prefixed with an apostrophe, unless it is
+ * a plain number such as -12.5, so opening an export never executes anything.
+ */
+export function csvCell(value: unknown, delimiter: unknown = ","): string {
+  // Guard against `.map(csvCell)`, which passes the index here.
+  const d = typeof delimiter === "string" && delimiter ? delimiter : ",";
+  let s = Array.isArray(value) ? value.join("; ") : value === null || value === undefined ? "" : String(value);
+  if (/^[=+\-@\t\r]/.test(s) && !/^[+-]?\d+(\.\d+)?$/.test(s.trim())) s = `'${s}`;
+  return /["\n\r]/.test(s) || s.includes(d) ? `"${s.replace(/"/g, '""')}"` : s;
+}
+
 /** Bundles outputs into a ZIP when there is more than one; keeps names unique. */
 export function bundle(files: OutputFile[], zipName: string): OutputFile[] {
   if (files.length <= 1) return files;

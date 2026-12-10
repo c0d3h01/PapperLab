@@ -16,10 +16,13 @@
   }
 
   /* ---- Button ------------------------------------------------------------ */
+  /* Edges are a translucent ring in the shadow, not a border, so a button
+     sits on any surface without a hard outline. The border stays (as
+     transparent) to keep sizes and to show up in forced-colours mode. */
   .btn {
     --_bg: var(--color-surface);
     --_fg: var(--color-text);
-    --_border: var(--color-border-subtle);
+    --_border: transparent;
     --_shadow: var(--shadow-xs);
     display: inline-flex;
     align-items: center;
@@ -33,70 +36,64 @@
     box-shadow: var(--_shadow);
     color: var(--_fg);
     font: var(--button-font);
-    letter-spacing: var(--tracking-normal);
+    letter-spacing: var(--tracking-tight);
     text-decoration: none;
     white-space: nowrap;
     user-select: none;
-    transition:
-      transform var(--duration-fast) var(--ease-out),
-      background var(--duration-fast),
-      border-color var(--duration-fast),
-      color var(--duration-fast);
     -webkit-tap-highlight-color: transparent;
   }
-  .btn:hover:not(:disabled, [aria-disabled="true"]) {
-    --_bg: var(--color-sunken);
-    --_border: var(--color-border);
-  }
-  .btn:active:not(:disabled, [aria-disabled="true"]) {
-    transform: translateY(1px);
+  @media (hover: hover) and (pointer: fine) {
+    .btn:hover:not(:disabled, [aria-disabled="true"]) {
+      --_bg: var(--color-sunken);
+      --_shadow: 0 0 0 1px var(--color-edge-hover), 0 1px 2px var(--color-shade-soft);
+    }
   }
   .btn:disabled,
   .btn[aria-disabled="true"] {
     --_bg: var(--color-sunken);
     --_fg: var(--color-text-subtle);
-    --_border: var(--color-divider);
-    --_shadow: none;
+    --_shadow: var(--shadow-ring);
   }
-  .btn--primary {
+  /* Primary buttons: a solid amber fill with ink text and a faint top sheen,
+     like a key cap. Ink buttons are the same key in ink. */
+  .btn--primary,
+  .btn--brass,
+  .btn--ink {
     --_bg: var(--color-accent);
     --_fg: var(--color-on-accent);
-    --_border: var(--color-accent);
-  }
-  .btn--primary:hover:not(:disabled, [aria-disabled="true"]) {
-    --_bg: var(--color-accent-strong);
-    --_border: var(--color-accent-strong);
-  }
-  .btn--brass {
-    --_bg: var(--color-brass);
-    --_fg: var(--color-on-brass);
-    --_border: var(--color-brass);
-  }
-  .btn--brass:hover:not(:disabled, [aria-disabled="true"]) {
-    --_bg: var(--color-accent-strong);
-    --_border: var(--color-accent-strong);
+    --_shadow: var(--shadow-press), 0 0 0 1px var(--color-accent), 0 1px 2px var(--color-shade);
   }
   .btn--ink {
     --_bg: var(--color-inverse);
     --_fg: var(--color-on-inverse);
-    --_border: var(--color-inverse);
+    --_shadow: var(--shadow-press), 0 0 0 1px var(--color-inverse), 0 1px 2px var(--color-shade);
   }
-  .btn--ink:hover:not(:disabled, [aria-disabled="true"]) {
-    --_bg: var(--color-text-soft);
-    --_border: var(--color-text-soft);
+  @media (hover: hover) and (pointer: fine) {
+    .btn--primary:hover:not(:disabled, [aria-disabled="true"]),
+    .btn--brass:hover:not(:disabled, [aria-disabled="true"]),
+    .btn--ink:hover:not(:disabled, [aria-disabled="true"]) {
+      --_bg: var(--color-accent-strong);
+      --_shadow: var(--shadow-press), 0 0 0 1px var(--color-accent-strong), 0 2px 6px -1px var(--color-shade);
+    }
+    .btn--ink:hover:not(:disabled, [aria-disabled="true"]) {
+      --_bg: color-mix(in srgb, var(--color-inverse) 88%, var(--color-surface));
+      --_shadow: var(--shadow-press), 0 0 0 1px var(--color-inverse), 0 2px 6px -1px var(--color-shade);
+    }
   }
   .btn--ghost {
     --_bg: transparent;
-    --_border: var(--color-border-subtle);
-    --_shadow: none;
+    --_shadow: var(--shadow-ring);
   }
   .btn--quiet {
     --_bg: transparent;
     --_border: transparent;
     --_shadow: none;
   }
-  .btn--quiet:hover:not(:disabled, [aria-disabled="true"]) {
-    --_border: transparent;
+  @media (hover: hover) and (pointer: fine) {
+    .btn--quiet:hover:not(:disabled, [aria-disabled="true"]) {
+      --_bg: var(--color-sunken-strong);
+      --_shadow: none;
+    }
   }
   .btn--quiet:disabled {
     --_bg: transparent;
@@ -104,12 +101,13 @@
   }
   .btn--danger {
     --_bg: var(--color-danger);
-    --_fg: var(--color-on-accent);
-    --_border: var(--color-danger);
+    --_fg: var(--color-on-danger);
+    --_shadow: var(--shadow-press), 0 0 0 1px var(--color-danger);
   }
-  .btn--danger:hover:not(:disabled, [aria-disabled="true"]) {
-    --_bg: color-mix(in srgb, var(--color-danger) 85%, var(--color-text));
-    --_border: var(--_bg);
+  @media (hover: hover) and (pointer: fine) {
+    .btn--danger:hover:not(:disabled, [aria-disabled="true"]) {
+      --_bg: color-mix(in srgb, var(--color-danger) 85%, var(--color-text));
+    }
   }
   .btn--sm {
     --button-height: var(--size-control-sm);
@@ -128,10 +126,11 @@
     min-width: var(--button-height);
     padding: 0;
   }
+  /* Pressed toggles get the marker. */
   .btn.is-active,
   .btn[aria-pressed="true"]:not(.btn--primary) {
-    --_bg: var(--color-brass-tint);
-    --_border: var(--color-brass);
+    --_bg: var(--color-marker-soft);
+    --_shadow: 0 0 0 1px color-mix(in srgb, var(--color-marker) 70%, var(--color-text));
     --_fg: var(--color-text);
   }
   .btn[aria-busy="true"] {
@@ -144,7 +143,7 @@
     border: var(--border-thick) solid currentColor;
     border-right-color: transparent;
     border-radius: var(--radius-round);
-    animation: pl-spin 0.7s linear infinite;
+    animation: pl-spin 0.6s linear infinite;
   }
 
   /* ---- Tag / status badge ----------------------------------------------- */
@@ -185,8 +184,7 @@
     padding: var(--sheet-padding);
   }
   .card--flat {
-    box-shadow: none;
-    border: var(--border-thin) solid var(--color-divider);
+    box-shadow: var(--shadow-ring);
   }
 
   /* ---- Form fields -------------------------------------------------------- */

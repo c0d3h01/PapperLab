@@ -7,11 +7,14 @@
 // features exercise their on-device fallbacks; tools that need the API are
 // expected to report it as unavailable. Screenshots land in test-results/e2e.
 import { spawn } from "node:child_process";
-import { mkdir, writeFile } from "node:fs/promises";
+import { mkdir, readFile, writeFile } from "node:fs/promises";
 import { dirname, join } from "node:path";
 import { fileURLToPath } from "node:url";
 import { chromium } from "playwright";
 import { strToU8, zipSync } from "fflate";
+import { createCanvas } from "@napi-rs/canvas";
+import { PDFDocument } from "@cantoo/pdf-lib";
+import * as pdfjs from "pdfjs-dist/legacy/build/pdf.mjs";
 
 const root = dirname(dirname(dirname(fileURLToPath(import.meta.url))));
 const out = join(root, "test-results", "e2e");
@@ -25,7 +28,7 @@ async function fixtures() {
   const csv = join(out, "sample.csv");
   await writeFile(csv, "Item,Qty,Price\nPaper,10,4.50\nInk,2,19.99\nStaples,100,0.02\n");
   const html = join(out, "sample.html");
-  await writeFile(html, "<!doctype html><title>Sample</title><h1>Quarterly note</h1><p>PaperLab renders <strong>HTML</strong> on the device.</p><ul><li>One</li><li>Two</li></ul><table><tr><th>A</th><th>B</th></tr><tr><td>1</td><td>2</td></tr></table>");
+  await writeFile(html, "<!doctype html><title>Sample</title><h1>Quarterly note</h1><p>Tools renders <strong>HTML</strong> on the device.</p><ul><li>One</li><li>Two</li></ul><table><tr><th>A</th><th>B</th></tr><tr><td>1</td><td>2</td></tr></table>");
   const xlsx = join(out, "sample.xlsx");
   const sheet = `<?xml version="1.0" encoding="UTF-8"?><worksheet xmlns="http://schemas.openxmlformats.org/spreadsheetml/2006/main"><sheetData><row r="1"><c r="A1" t="inlineStr"><is><t>Region</t></is></c><c r="B1" t="inlineStr"><is><t>Sales</t></is></c></row><row r="2"><c r="A2" t="inlineStr"><is><t>North</t></is></c><c r="B2"><v>1200.5</v></c></row></sheetData></worksheet>`;
   await writeFile(
@@ -38,7 +41,58 @@ async function fixtures() {
       "xl/worksheets/sheet1.xml": strToU8(sheet),
     }),
   );
-  return { csv, html, xlsx };
+  // An image-only page, like a scan, so OCR has something to recognise.
+  const scan = join(out, "scan.pdf");
+  const canvas = createCanvas(1700, 2200);
+  const g = canvas.getContext("2d");
+  g.fillStyle = "#fff";
+  g.fillRect(0, 0, 1700, 2200);
+  g.fillStyle = "#111";
+  g.font = "bold 72px sans-serif";
+  g.fillText("Invoice number 48213", 160, 300);
+  g.font = "56px sans-serif";
+  g.fillText("Delivered to the north warehouse", 160, 420);
+  const scanDoc = await PDFDocument.create();
+  const img = await scanDoc.embedPng(await canvas.encode("png"));
+  scanDoc.addPage([612, 792]).drawImage(img, { x: 0, y: 0, width: 612, height: 792 });
+  await writeFile(scan, await scanDoc.save());
+
+  // A large photo drawn small, so Compress has real work: about 2.9 MB of
+  // pixels placed in a 2-inch box.
+  const photo = join(out, "photo.pdf");
+  const big = createCanvas(1800, 1800);
+  const pg = big.getContext("2d");
+  for (let y = 0; y < 1800; y += 6) for (let x = 0; x < 1800; x += 6) {
+    pg.fillStyle = `rgb(${(x * 7 + y) % 256},${(y * 3) % 256},${(x ^ y) % 256})`;
+    pg.fillRect(x, y, 6, 6);
+  }
+  const photoDoc = await PDFDocument.create();
+  const photoImg = await photoDoc.embedPng(await big.encode("png"));
+  photoDoc.addPage([612, 792]).drawImage(photoImg, { x: 72, y: 500, width: 144, height: 144 });
+  await writeFile(photo, await photoDoc.save());
+  // A detailed camera-style JPEG at high quality, for the image tools.
+  const jpg = join(out, "camera.jpg");
+  const cam = createCanvas(1600, 1200);
+  const cg = cam.getContext("2d");
+  const grad = cg.createLinearGradient(0, 0, 1600, 1200);
+  grad.addColorStop(0, "#2a6f97");
+  grad.addColorStop(1, "#f4a261");
+  cg.fillStyle = grad;
+  cg.fillRect(0, 0, 1600, 1200);
+  for (let k = 0; k < 400; k++) {
+    cg.fillStyle = `hsl(${(k * 37) % 360} 60% ${30 + (k % 40)}%)`;
+    cg.beginPath();
+    cg.arc((k * 97) % 1600, (k * 53) % 1200, 6 + (k % 30), 0, Math.PI * 2);
+    cg.fill();
+  }
+  await writeFile(jpg, await cam.encode("jpeg", 97));
+  const json = join(out, "records.json");
+  await writeFile(json, JSON.stringify([{ name: "Ada", address: { city: "London" } }, { name: "Grace", address: { city: "New York" } }]));
+  const zip = join(out, "bundle.zip");
+  await writeFile(zip, zipSync({ "notes/readme.txt": strToU8("Hello from a ZIP"), "data.json": strToU8('{"ok":true}') }));
+  const b64 = join(out, "hello-base64.txt");
+  await writeFile(b64, Buffer.from("%PDF-1.4 not really a pdf").toString("base64"));
+  return { scan, photo, csv, html, xlsx, jpg, json, zip, b64 };
 }
 
 /* ---------------------------------------------------------------- cases */
@@ -56,9 +110,10 @@ function cases(fx) {
     rotate: {},
     "n-up": {},
     booklet: {},
-    compress: {},
+    // 144 pt drawn at 150 dpi needs 300 px, not 1800: the image should shrink to well under a third.
+    compress: { files: [fx.photo], keep: "compressed", maxRatio: 0.3 },
     repair: {},
-    ocr: { timeout: 240_000 },
+    ocr: { files: [fx.scan], timeout: 240_000, keep: "ocr", expectText: /invoice\s+number\s+48213/i },
     pdfa: {},
     flatten: { files: [form] },
     "jpg-to-pdf": { files: [data("sample-image.png")] },
@@ -76,12 +131,27 @@ function cases(fx) {
     "extract-images": { allowEmpty: true },
     "page-numbers": {},
     watermark: {},
-    metadata: { fill: { title: "PaperLab e2e" }, waitFor: "#metadata-title" },
+    metadata: { fill: { title: "Tools e2e" }, waitFor: "#metadata-title" },
     protect: { fill: { userPassword: "s3cret" }, keep: "protected" },
     unlock: { from: "protected", password: "s3cret" },
     compare: { files: [pdf, form] },
     "fill-form": { files: [form], fillForm: true },
     "export-form": { files: [form] },
+    "compress-image": { files: [fx.jpg], keep: "image-compressed", maxRatio: 0.8 },
+    "resize-image": { files: [fx.jpg] },
+    "convert-image": { files: [fx.jpg, data("sample-image.png")] },
+    "crop-image": { files: [fx.jpg] },
+    "rotate-image": { files: [fx.jpg] },
+    "clean-image": { files: [fx.jpg] },
+    "make-favicon": { files: [fx.jpg] },
+    "hash-file": { files: [pdf, form] },
+    "zip-files": { files: [pdf, fx.csv, fx.jpg] },
+    unzip: { files: [fx.zip] },
+    base64: { files: [fx.b64], click: "Decode" },
+    "format-json": { files: [fx.json] },
+    "csv-to-json": { files: [fx.csv] },
+    "json-to-csv": { files: [fx.json] },
+    "qr-code": { files: null, fill: { text: "https://example.com" } },
     summarize: {},
     translate: { expect: "unavailable" },
     edit: { studio: "edit" },
@@ -114,8 +184,9 @@ async function serve() {
 
 async function runForm(page, id, c, kept) {
   const input = page.locator(".dropzone input[type=file]").first();
-  const files = c.from ? [kept[c.from]] : c.files ?? [pdf];
-  await input.setInputFiles(files);
+  const files = c.from ? [kept[c.from]] : c.files === undefined ? [pdf] : c.files;
+  if (files) await input.setInputFiles(files);
+  if (c.click) await page.locator(".runner > form").getByText(c.click, { exact: true }).click();
   if (c.waitFor) await page.waitForFunction((sel) => document.querySelector(sel)?.value, c.waitFor, { timeout: 15_000 }).catch(() => {});
   if (c.fillForm) {
     await page.locator(".form-filler input.input").first().fill("Ada Lovelace", { timeout: 15_000 });
@@ -142,7 +213,7 @@ async function runStudio(page, mode) {
     if (mode === "edit") {
       await page.locator('button[aria-label="Text"]').click();
       await page.mouse.click(...at(0.15, 0.1));
-      await page.keyboard.type("Edited in PaperLab");
+      await page.keyboard.type("Edited in Tools");
       await page.locator('button[aria-label="Rectangle"]').click();
       await page.mouse.move(...at(0.1, 0.3));
       await page.mouse.down();
@@ -216,6 +287,25 @@ async function main() {
               const [download] = await Promise.all([page.waitForEvent("download"), page.locator(".download .btn--primary").first().click()]);
               kept[c.keep] = join(out, `${c.keep}.pdf`);
               await download.saveAs(kept[c.keep]);
+              if (c.maxRatio) {
+                const ratio = (await readFile(kept[c.keep])).length / (await readFile(c.files[0])).length;
+                detail += ` — ${(ratio * 100).toFixed(1)}% of input`;
+                if (ratio > c.maxRatio) status = "fail";
+              }
+              if (c.expectText) {
+                status = "fail"; // until the text is found
+                const task = pdfjs.getDocument({ data: new Uint8Array(await readFile(kept[c.keep])), verbosity: 0 });
+                const doc = await task.promise;
+                let text = "";
+                for (let n = 1; n <= doc.numPages; n++) text += (await (await doc.getPage(n)).getTextContent()).items.map((it) => it.str).join(" ") + " ";
+                await task.destroy();
+                if (!c.expectText.test(text)) {
+                  detail += ` — text not found: ${text.replace(/\s+/g, " ").trim().slice(0, 80) || "(none)"}`;
+                } else {
+                  status = "ok";
+                  detail += " — text verified";
+                }
+              }
             }
           }
         } else status = detail ? "ok" : "fail";

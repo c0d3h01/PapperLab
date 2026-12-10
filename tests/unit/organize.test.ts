@@ -77,3 +77,45 @@ describe("organize tools", () => {
     ]);
   });
 });
+
+describe("forms and bookmarks survive page copies", () => {
+  const form = () => fixture("form.pdf");
+  const fieldNames = async (bytes: Uint8Array) => (await load(bytes)).getForm().getFields().map((f) => f.getName());
+
+  it("merge keeps every form field, renaming clashes so each copy keeps its own value", async () => {
+    const source = await fieldNames(form().bytes);
+    expect(source.length).toBeGreaterThan(0);
+    const r = await merge([form(), { ...form(), name: "again.pdf" }], {}, ctx());
+    const names = await fieldNames(pdfOf(r).bytes);
+    expect(names).toHaveLength(source.length * 2);
+    expect(new Set(names).size).toBe(names.length);
+    expect(names).toEqual(expect.arrayContaining([...source, ...source.map((n) => `${n}_2`)]));
+  });
+
+  it("merged forms can still be filled", async () => {
+    const r = await merge([form(), form()], {}, ctx());
+    const doc = await load(pdfOf(r).bytes);
+    const text = doc.getForm().getFields().find((f) => f.constructor.name === "PDFTextField")!;
+    doc.getForm().getTextField(text.getName()).setText("Filled after merge");
+    const again = await load(await doc.save());
+    expect(again.getForm().getTextField(text.getName()).getText()).toBe("Filled after merge");
+  });
+
+  it("merge nests each file's own bookmarks under its file bookmark", async () => {
+    const withMarks = pdfOf(await merge([sample(), sample()], {}, ctx()));
+    const r = await merge([asInput(withMarks), sample()], {}, ctx());
+    const doc = await load(pdfOf(r).bytes);
+    const marks = readOutline(doc, { depth: 3 });
+    expect(marks.map((m) => m.pageIndex)).toEqual([0, 8]);
+    expect(marks[0]!.children?.map((m) => m.pageIndex)).toEqual([0, 4]);
+  });
+
+  it("extract keeps the fields and bookmarks of the pages it keeps", async () => {
+    const merged = pdfOf(await merge([sample(), sample()], {}, ctx()));
+    const r = await extractPages([asInput(merged)], { pages: "5-8" }, ctx());
+    const doc = await load(pdfOf(r).bytes);
+    expect(readOutline(doc).map((m) => [m.title, m.pageIndex])).toEqual([["sample", 0]]);
+    const f = await extractPages([form()], { pages: "1" }, ctx());
+    expect(await fieldNames(pdfOf(f).bytes)).toEqual(await fieldNames(form().bytes));
+  });
+});

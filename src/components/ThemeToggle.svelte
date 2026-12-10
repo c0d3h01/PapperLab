@@ -16,8 +16,13 @@
   // person has asked for less motion.
   function toggle() {
     const still = matchMedia("(prefers-reduced-motion: reduce)").matches;
-    if (!still && document.startViewTransition) document.startViewTransition(apply);
-    else apply();
+    if (still || !document.startViewTransition) return apply();
+    // The browser aborts the cross-fade if the page is busy or navigating;
+    // the theme still changes, so the rejected promises are expected.
+    const fade = document.startViewTransition(apply);
+    fade.ready.catch(() => {});
+    fade.finished.catch(() => {});
+    fade.updateCallbackDone.catch(() => {});
   }
 </script>
 
@@ -33,16 +38,16 @@
     display: grid;
   }
   .theme-toggle__icon.spin {
-    animation: theme-spin var(--duration-slow) var(--ease-spring);
+    animation: theme-spin var(--duration-base) var(--ease-out);
   }
   @keyframes theme-spin {
     from {
       opacity: 0;
-      transform: rotate(-90deg) scale(0.6);
+      transform: rotate(-60deg) scale(0.85);
     }
   }
   .theme-toggle[aria-pressed="true"] {
     --_bg: transparent;
-    --_border: transparent;
+    --_shadow: none;
   }
 </style>

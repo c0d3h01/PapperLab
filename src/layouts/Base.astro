@@ -3,6 +3,7 @@ import "~/styles/global.css";
 import CommandPalette from "~/components/CommandPalette.svelte";
 import Footer from "~/components/Footer.astro";
 import Header from "~/components/Header.astro";
+import ToolsDrawer from "~/components/ToolsDrawer.astro";
 import Toaster from "~/components/Toaster.svelte";
 
 interface Props {
@@ -14,7 +15,7 @@ interface Props {
   workspace?: boolean;
 }
 const { title, description, jsonLd, workspace = false } = Astro.props;
-const fullTitle = title === "PaperLab" ? "PaperLab · PDF tools that run on your device" : `${title} · PaperLab`;
+const fullTitle = title === "Tools" ? "Tools · PDF, image and file tools that run on your device" : `${title} · Tools`;
 const canonical = new URL(Astro.url.pathname, Astro.site).toString();
 const ogImage = new URL("/og.png", Astro.site).toString();
 ---
@@ -29,19 +30,18 @@ const ogImage = new URL("/og.png", Astro.site).toString();
     <link rel="icon" href="/favicon.svg" type="image/svg+xml" />
     <link rel="apple-touch-icon" href="/apple-touch-icon.png" />
     <link rel="manifest" href="/manifest.webmanifest" />
-    <link rel="preload" href="/fonts/inter-latin-opsz-normal.woff2" as="font" type="font/woff2" crossorigin />
     <meta name="theme-color" content="#ffffff" media="(prefers-color-scheme: light)" />
-    <meta name="theme-color" content="#0c1012" media="(prefers-color-scheme: dark)" />
+    <meta name="theme-color" content="#0a0a0a" media="(prefers-color-scheme: dark)" />
     <meta name="apple-mobile-web-app-capable" content="yes" />
     <meta property="og:type" content="website" />
     <meta property="og:title" content={fullTitle} />
     <meta property="og:description" content={description} />
     <meta property="og:url" content={canonical} />
-    <meta property="og:site_name" content="PaperLab" />
+    <meta property="og:site_name" content="Tools" />
     <meta property="og:image" content={ogImage} />
     <meta property="og:image:width" content="1200" />
     <meta property="og:image:height" content="630" />
-    <meta property="og:image:alt" content="PaperLab: PDF tools that never upload your files, with a screenshot of the Studio editor." />
+    <meta property="og:image:alt" content="Tools: PDF, image and file tools that never upload anything." />
     <meta name="twitter:card" content="summary_large_image" />
     {jsonLd && <script type="application/ld+json" set:html={JSON.stringify(jsonLd)} />}
     <script is:inline>
@@ -51,11 +51,27 @@ const ogImage = new URL("/og.png", Astro.site).toString();
         const dark = saved ? saved === "dark" : matchMedia("(prefers-color-scheme: dark)").matches;
         document.documentElement.dataset.theme = dark ? "dark" : "light";
       } catch {}
+      // A cross-page fade can be skipped by the browser (a fast second click,
+      // a busy page). The page still loads; swallow the expected rejections.
+      const quiet = (e) => {
+        e.viewTransition?.ready.catch(() => {});
+        e.viewTransition?.finished.catch(() => {});
+        e.viewTransition?.updateCallbackDone?.catch(() => {});
+      };
+      addEventListener("pageswap", quiet);
+      addEventListener("pagereveal", quiet);
+      // Some skipped fades reject a promise no event hands us (a navigation
+      // the browser does not animate). Those are expected; keep them quiet.
+      addEventListener("unhandledrejection", (e) => {
+        const r = e.reason;
+        if (r instanceof DOMException && /transition/i.test(r.message)) e.preventDefault();
+      });
     </script>
   </head>
   <body>
     <a class="skip-link" href="#main">Skip to content</a>
     <Header />
+    <ToolsDrawer />
     <main id="main" tabindex="-1" class:list={[workspace && "main--workspace"]}>
       <slot />
     </main>

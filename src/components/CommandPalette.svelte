@@ -15,10 +15,10 @@
    * result. The tool list is fetched once from /search-index.json rather
    * than repeated in every page's HTML.
    *
-   * Opening and closing are plain dialog.showModal() and dialog.close();
-   * the animation is CSS only (@starting-style and allow-discrete), so a
-   * closed dialog is closed at once and can never sit invisible over the
-   * page, whatever the motion settings.
+   * Opening and closing are plain dialog.showModal() and dialog.close(),
+   * with no animation: the palette is a keyboard tool opened many times a
+   * day, and any motion on it reads as lag. The same goes for the result
+   * rows and the preview, which change on every keystroke.
    */
   interface Item {
     key: string;
@@ -38,9 +38,9 @@
 
   const PAGES: Item[] = [
     { key: "page-studio", href: "/studio/", name: "Studio", tagline: "Edit, sign, organise, black out and crop on the page", icon: "studio", page: "The Studio is one workspace for everything you do on the page: type, draw, sign, rearrange, redact and crop. Your file stays in this tab." },
-    { key: "page-tools", href: "/tools/", name: "All tools", tagline: "Browse every tool by job", icon: "tools", page: "Every PaperLab tool on one page, grouped by what you want to do, with a filter." },
-    { key: "page-privacy", href: "/privacy/", name: "Privacy policy", tagline: "What stays on your device and what doesn't", icon: "lock", page: "How PaperLab handles your files and data. In short: files are processed in your browser and never uploaded." },
-    { key: "page-about", href: "/about/", name: "About PaperLab", tagline: "Why it works this way and who builds it", icon: "book", page: "The principles behind PaperLab, how it works, and how to take part." },
+    { key: "page-tools", href: "/tools/", name: "All tools", tagline: "Browse every tool by job", icon: "tools", page: "Every Tools tool on one page, grouped by what you want to do, with a filter." },
+    { key: "page-privacy", href: "/privacy/", name: "Privacy policy", tagline: "What stays on your device and what doesn't", icon: "lock", page: "How Tools handles your files and data. In short: files are processed in your browser and never uploaded." },
+    { key: "page-about", href: "/about/", name: "About Tools", tagline: "Why it works this way and who builds it", icon: "book", page: "The principles behind Tools, how it works, and how to take part." },
   ];
   const RUNTIME: Record<string, string> = {
     device: "Runs on your device",
@@ -207,7 +207,7 @@
 <dialog
   bind:this={dialog}
   class="palette"
-  aria-label="Search PaperLab"
+  aria-label="Search Tools"
   onclose={() => (open = false)}
   onclick={(e) => {
     if (e.target === dialog) hide();
@@ -244,7 +244,7 @@
       <div class="palette__rail" role="group" aria-label="Filter by category">
         <button class="palette__filter" type="button" aria-pressed={group === null} onclick={() => pick(null)}>
           <Icon name="tools" size={16} />
-          <span>All<span class="palette__wide"> tools</span></span>
+          <span>All<span class="palette__wide">&nbsp;tools</span></span>
           <span class="palette__count">{total || ""}</span>
         </button>
         {#each index?.groups ?? [] as g (g.id)}
@@ -341,48 +341,16 @@
     max-height: min(42rem, calc(100dvh - 2 * var(--topbar-gap) - var(--space-6)));
     margin: var(--topbar-gap) auto auto;
     padding: 0;
-    border: var(--border-thin) solid var(--color-border-subtle);
+    border: 0;
     border-radius: var(--radius-xl);
     background: var(--color-surface);
     color: var(--color-text);
     box-shadow: var(--shadow-float);
     overflow: hidden;
-    opacity: 1;
-    transform: none;
-    transition:
-      opacity var(--duration-fast) var(--ease-out),
-      transform var(--duration-fast) var(--ease-out),
-      overlay var(--duration-fast) allow-discrete,
-      display var(--duration-fast) allow-discrete;
-  }
-  .palette:not([open]) {
-    opacity: 0;
-    transform: translateY(-6px) scale(0.99);
-    pointer-events: none;
-  }
-  @starting-style {
-    .palette[open] {
-      opacity: 0;
-      transform: translateY(-6px) scale(0.99);
-    }
   }
   .palette::backdrop {
     background: color-mix(in srgb, var(--color-chrome) 40%, transparent);
     backdrop-filter: blur(4px);
-    opacity: 1;
-    transition:
-      opacity var(--duration-base) var(--ease-out),
-      overlay var(--duration-base) allow-discrete,
-      display var(--duration-base) allow-discrete;
-  }
-  .palette:not([open])::backdrop {
-    opacity: 0;
-    pointer-events: none;
-  }
-  @starting-style {
-    .palette[open]::backdrop {
-      opacity: 0;
-    }
   }
 
   .palette__box {
@@ -430,7 +398,6 @@
     color: var(--_ink);
     font-size: var(--text-sm);
     font-weight: var(--weight-semibold);
-    animation: pop-in var(--duration-fast) var(--ease-out);
   }
   .palette__esc {
     display: grid;
@@ -538,8 +505,6 @@
     border-radius: var(--radius-md);
     color: inherit;
     text-decoration: none;
-    animation: row-in var(--duration-base) var(--ease-out) backwards;
-    transition: background-color var(--duration-instant) var(--ease-out);
   }
   .palette__item[aria-selected="true"] {
     background: var(--color-sunken-strong);
@@ -553,10 +518,6 @@
     border-radius: var(--radius-md);
     color: var(--_ink, var(--color-text-soft));
     background: color-mix(in srgb, var(--_fill, var(--color-text)) 11%, transparent);
-    transition: transform var(--duration-fast) var(--ease-spring);
-  }
-  .palette__item[aria-selected="true"] .palette__icon {
-    transform: scale(1.06);
   }
   .palette__text {
     display: grid;
@@ -615,7 +576,6 @@
   .preview {
     display: grid;
     gap: var(--space-3);
-    animation: preview-in var(--duration-base) var(--ease-out);
   }
   .preview__icon {
     display: grid;
@@ -779,22 +739,4 @@
     }
   }
 
-  @keyframes row-in {
-    from {
-      opacity: 0;
-      transform: translateY(3px);
-    }
-  }
-  @keyframes preview-in {
-    from {
-      opacity: 0;
-      transform: translateX(6px);
-    }
-  }
-  @keyframes pop-in {
-    from {
-      opacity: 0;
-      transform: scale(0.9);
-    }
-  }
 </style>

@@ -1,8 +1,8 @@
 ---
 layout: ../layouts/Legal.astro
 title: Privacy policy
-description: How PaperLab handles your documents and personal data. Files are processed in your browser and never uploaded; this policy lists every exception.
-summary: PaperLab is designed so that we never receive your documents. This policy explains the few things that do leave your device, who receives them and why.
+description: How Tools handles your documents and personal data. Files are processed in your browser and never uploaded; this policy lists every exception.
+summary: Tools is designed so that we never receive your documents. This policy explains the few things that do leave your device, who receives them and why.
 ---
 
 ## The short version
@@ -14,11 +14,11 @@ summary: PaperLab is designed so that we never receive your documents. This poli
 
 ## Who we are
 
-PaperLab is an open-source project maintained by Harshal Sawant and contributors. The source code is public at [github.com/c0d3h01/PapperLab](https://github.com/c0d3h01/PapperLab). For the purposes of data protection law, the maintainer is the controller of the limited personal data described in this policy. You can reach us through the contact options at the end of this page.
+Tools is an open-source project maintained by Harshal Sawant and contributors. The source code is public at [github.com/c0d3h01/tools](https://github.com/c0d3h01/tools). For the purposes of data protection law, the maintainer is the controller of the limited personal data described in this policy. You can reach us through the contact options at the end of this page.
 
 ## What happens to your documents
 
-When you open a tool, your browser downloads PaperLab's program code (for example pdf.js, pdf-lib, qpdf and Tesseract) from this website. When you choose a file, it is read into your browser's memory and processed by that code on your device. The result is created on your device and offered as a download. **Your document is not transmitted to PaperLab or to anyone else.**
+When you open a tool, your browser downloads Tools' program code (for example pdf.js, pdf-lib, qpdf and Tesseract) from this website. When you choose a file, it is read into your browser's memory and processed by that code on your device. The result is created on your device and offered as a download. **Your document is not transmitted to Tools or to anyone else.**
 
 - **Passwords** you type to open or protect a PDF are used inside the tab and never sent anywhere.
 - **Files passed between tools** (for example from one tool's result to the next tool) are stored temporarily in your browser's own storage on your device. They are deleted when the next page reads them, and anything older than ten minutes is ignored and deleted.
@@ -28,11 +28,11 @@ When you open a tool, your browser downloads PaperLab's program code (for exampl
 
 ### AI tools: AI Summarizer, Translate PDF and Ask a PDF
 
-These tools read your document on your device and then send **extracted text only**, never the file, to PaperLab's API, which passes it to [Cloudflare Workers AI](https://www.cloudflare.com/trust-hub/privacy-and-data-protection/) to generate the summary, translation or answer. For Ask a PDF, only the passages that best match your question are sent, together with the question. The text is processed to produce a response and is not stored by PaperLab. Cloudflare acts as our service provider (processor) and states that it does not use customer content sent to Workers AI to train models. If the service is unavailable, the summary and chat tools fall back to simpler methods that run on your device.
+These tools read your document on your device and then send **extracted text only**, never the file, to Tools' API, which passes it to [Cloudflare Workers AI](https://www.cloudflare.com/trust-hub/privacy-and-data-protection/) to generate the summary, translation or answer. For Ask a PDF, only the passages that best match your question are sent, together with the question. The text is processed to produce a response and is not stored by Tools. Cloudflare acts as our service provider (processor) and states that it does not use customer content sent to Workers AI to train models. If the service is unavailable, the summary and chat tools fall back to simpler methods that run on your device.
 
 ### Web capture: HTML to PDF
 
-HTML files you choose are converted on your device. If you enter a web address, or ask for high-fidelity rendering, the address or the HTML is sent to PaperLab's API and to Cloudflare Browser Run, which opens it in a headless browser, prints it to PDF and returns the file. Nothing is kept after the response is sent.
+HTML files you choose are converted on your device. If you enter a web address, or ask for high-fidelity rendering, the address or the HTML is sent to Tools' API and to Cloudflare Browser Run, which opens it in a headless browser, prints it to PDF and returns the file. Nothing is kept after the response is sent.
 
 ### OCR language data
 
@@ -40,7 +40,7 @@ The first time you use OCR in a language, your browser downloads the language da
 
 ### Hosting and security logs
 
-PaperLab is served by Cloudflare. Like any web host, Cloudflare processes technical information about each request, including your IP address, the time, the address requested, your browser's user-agent string and the response status, in order to deliver the site and protect it from abuse. For PaperLab's API we additionally:
+Tools is served by Cloudflare. Like any web host, Cloudflare processes technical information about each request, including your IP address, the time, the address requested, your browser's user-agent string and the response status, in order to deliver the site and protect it from abuse. For Tools' API we additionally:
 
 - use your IP address, transiently, to apply rate limits so that one visitor cannot exhaust the service for others;
 - keep operational logs and error traces (request path, status, timing and error messages) for a short period set by Cloudflare, to diagnose faults. **Request bodies, and therefore your text, are not logged.**
@@ -77,21 +77,21 @@ Cloudflare operates a global network, so request data may be processed outside y
 
 Depending on where you live, you may have the right to access, correct, delete or receive a copy of your personal data, to object to or restrict its processing, and to complain to your data protection authority. This includes rights under the GDPR and UK GDPR, the California Consumer Privacy Act as amended by the CPRA, and India's Digital Personal Data Protection Act, 2023.
 
-Because PaperLab has no accounts and keeps no documents, we usually hold nothing that can be linked to you beyond short-lived logs. If you would like to exercise a right, contact us and we will respond within the time the law requires. We will not discriminate against you for exercising your rights.
+Because Tools has no accounts and keeps no documents, we usually hold nothing that can be linked to you beyond short-lived logs. If you would like to exercise a right, contact us and we will respond within the time the law requires. We will not discriminate against you for exercising your rights.
 
 ## Children
 
-PaperLab is a general-purpose tool and is not directed at children under 13, or under the age of digital consent where you live. We do not knowingly collect personal data from children.
+Tools is a general-purpose tool and is not directed at children under 13, or under the age of digital consent where you live. We do not knowingly collect personal data from children.
 
 ## Security
 
-PaperLab is built so that the most sensitive data, your documents, never reaches a server. The site uses HTTPS everywhere, a strict Content Security Policy, no third-party scripts and no tracking. See [Security](/security/) for details and for how to report a vulnerability.
+Tools is built so that the most sensitive data, your documents, never reaches a server. The site uses HTTPS everywhere, a strict Content Security Policy, no third-party scripts and no tracking. See [Security](/security/) for details and for how to report a vulnerability.
 
 ## Changes to this policy
 
-If we change how PaperLab handles data, we will update this page and the date at the top. Substantial changes are also recorded in the project's [release notes](https://github.com/c0d3h01/PapperLab/releases) on GitHub.
+If we change how Tools handles data, we will update this page and the date at the top. Substantial changes are also recorded in the project's [release notes](https://github.com/c0d3h01/tools/releases) on GitHub.
 
 ## Contact
 
-- General questions: [open an issue](https://github.com/c0d3h01/PapperLab/issues/new/choose) on GitHub.
-- Anything private or sensitive, including data protection requests: submit a [private report](https://github.com/c0d3h01/PapperLab/security/advisories/new), which only the maintainers can read.
+- General questions: [open an issue](https://github.com/c0d3h01/tools/issues/new/choose) on GitHub.
+- Anything private or sensitive, including data protection requests: submit a [private report](https://github.com/c0d3h01/tools/security/advisories/new), which only the maintainers can read.

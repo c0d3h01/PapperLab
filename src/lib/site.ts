@@ -11,22 +11,22 @@ const commit = typeof __BUILD_COMMIT__ === "string" ? __BUILD_COMMIT__ : "";
 export const BUILD = {
   version,
   commit: commit.slice(0, 7),
-  commitUrl: commit ? `https://github.com/c0d3h01/PapperLab/commit/${commit}` : "",
+  commitUrl: commit ? `https://github.com/c0d3h01/tools/commit/${commit}` : "",
 } as const;
 
 export const SITE = {
-  name: "PaperLab",
+  name: "Tools",
   tagline: "PDF tools that run on your device",
-  repo: "https://github.com/c0d3h01/PapperLab",
-  issues: "https://github.com/c0d3h01/PapperLab/issues",
-  newIssue: "https://github.com/c0d3h01/PapperLab/issues/new/choose",
-  discussions: "https://github.com/c0d3h01/PapperLab/discussions",
-  securityReport: "https://github.com/c0d3h01/PapperLab/security/advisories/new",
-  releases: "https://github.com/c0d3h01/PapperLab/releases",
+  repo: "https://github.com/c0d3h01/tools",
+  issues: "https://github.com/c0d3h01/tools/issues",
+  newIssue: "https://github.com/c0d3h01/tools/issues/new/choose",
+  discussions: "https://github.com/c0d3h01/tools/discussions",
+  securityReport: "https://github.com/c0d3h01/tools/security/advisories/new",
+  releases: "https://github.com/c0d3h01/tools/releases",
   sponsor: "https://github.com/sponsors/c0d3h01",
   license: "Apache-2.0",
-  licenseUrl: "https://github.com/c0d3h01/PapperLab/blob/main/LICENSE",
-  copyrightHolder: "Harshal Sawant and PaperLab contributors",
+  licenseUrl: "https://github.com/c0d3h01/tools/blob/main/LICENSE",
+  copyrightHolder: "Harshal Sawant and Tools contributors",
   /** When the legal pages last changed in substance. */
   legalUpdated: "2026-12-05",
 } as const;

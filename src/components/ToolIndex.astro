@@ -1,0 +1,141 @@
+---
+import Icon from "./Icon.astro";
+import { GROUPS, TOOLS, toolHref, toolsByGroup } from "~/catalog/tools";
+
+/*
+ * Every tool as a plain list, grouped by job, with a filter on top.
+ * Server-rendered, so it works without JavaScript; the script adds
+ * filtering, ↑ ↓ Enter navigation and the highlight that follows the
+ * pointer.
+ */
+interface Props {
+  /** Focus the filter when the page opens (the tools index). */
+  autofocus?: boolean;
+}
+const { autofocus = false } = Astro.props;
+---
+<div class="tool-index" data-tool-index data-autofocus={autofocus ? "" : undefined}>
+  <label class="tool-filter">
+    <Icon name="search" size={16} />
+    <span class="visually-hidden">Filter tools</span>
+    <input
+      class="tool-filter__input"
+      type="search"
+      placeholder={`Filter ${TOOLS.length} tools: compress, sign, jpg…`}
+      autocomplete="off"
+      spellcheck="false"
+      aria-controls="tool-list"
+      data-tool-filter
+    />
+    <span class="tool-filter__keys" aria-hidden="true"><kbd class="kbd">↑</kbd><kbd class="kbd">↓</kbd> move <kbd class="kbd">Enter</kbd> open</span>
+  </label>
+
+  <div class="tool-list" id="tool-list" data-tool-list>
+    <span class="tool-list__glow" aria-hidden="true" data-glow></span>
+    {GROUPS.map((g) => (
+      <section class="tool-group" id={g.id} data-group={g.id} data-section aria-labelledby={`${g.id}-title`}>
+        <h2 class="tool-group__title" id={`${g.id}-title`}>{g.name} <span class="tool-group__count">{toolsByGroup(g.id).length}</span></h2>
+        <ul class="list-plain">
+          {toolsByGroup(g.id).map((t) => (
+            <li>
+              <a class="tool-row" href={toolHref(t.id)} data-tool={t.id} data-keywords={[t.name, t.short, g.name, ...t.keywords].join(" ").toLowerCase()}>
+                <Icon name={t.icon} size={18} />
+                <span class="tool-row__name">{t.name}</span>
+                <span class="tool-row__tagline">{t.tagline}</span>
+                {t.runtime !== "device" && <span class="tool-row__tag" title={t.runtime === "ai" ? "Sends extracted text to Workers AI" : "Uses Cloudflare Browser Run for web pages"}>{t.runtime === "ai" ? "AI" : "Web"}</span>}
+              </a>
+            </li>
+          ))}
+        </ul>
+      </section>
+    ))}
+    <p class="tool-list__empty" data-empty hidden>Nothing matches. Try a file type, like “word”, “jpg” or “excel”.</p>
+  </div>
+</div>
+
+<script>
+  for (const root of document.querySelectorAll<HTMLElement>("[data-tool-index]")) {
+    const input = root.querySelector<HTMLInputElement>("[data-tool-filter]")!;
+    const list = root.querySelector<HTMLElement>("[data-tool-list]")!;
+    const glow = root.querySelector<HTMLElement>("[data-glow]")!;
+    const rows = [...root.querySelectorAll<HTMLAnchorElement>(".tool-row")];
+    const sections = [...root.querySelectorAll<HTMLElement>("[data-section]")];
+    const empty = root.querySelector<HTMLElement>("[data-empty]")!;
+    let active: HTMLAnchorElement | null = null;
+
+    const visible = () => rows.filter((r) => !r.closest("li")!.hidden);
+
+    /* The highlight is one element that moves between rows. Pointer moves
+       animate; keyboard moves jump, because they are repeated constantly. */
+    function place(row: HTMLAnchorElement | null, animate: boolean) {
+      if (!row) {
+        glow.dataset.on = "false";
+        return;
+      }
+      const top = row.offsetTop;
+      glow.style.transition = animate && glow.dataset.on === "true" ? "" : "none";
+      glow.style.transform = `translateY(${top}px)`;
+      glow.style.height = `${row.offsetHeight}px`;
+      glow.dataset.on = "true";
+      if (!animate) void glow.offsetHeight;
+    }
+
+    function select(row: HTMLAnchorElement | null, from: "pointer" | "key") {
+      active?.removeAttribute("data-active");
+      active = row;
+      row?.setAttribute("data-active", "");
+      place(row, from === "pointer");
+      if (row && from === "key") row.scrollIntoView({ block: "nearest" });
+    }
+
+    function filter() {
+      const words = input.value.trim().toLowerCase().split(/\s+/).filter(Boolean);
+      let shown = 0;
+      for (const r of rows) {
+        const hit = words.every((w) => r.dataset.keywords!.includes(w));
+        r.closest("li")!.hidden = !hit;
+        if (hit) shown++;
+      }
+      for (const s of sections) s.hidden = !s.querySelector("li:not([hidden])");
+      empty.hidden = shown > 0;
+      select(words.length ? visible()[0] ?? null : null, "key");
+    }
+
+    input.addEventListener("input", filter);
+    root.addEventListener("keydown", (e) => {
+      const items = visible();
+      if (!items.length) return;
+      const i = active ? items.indexOf(active) : -1;
+      if (e.key === "ArrowDown" || e.key === "ArrowUp") {
+        e.preventDefault();
+        const next = e.key === "ArrowDown" ? items[Math.min(items.length - 1, i + 1)] : items[Math.max(0, i - 1)];
+        select(next!, "key");
+        if (document.activeElement !== input) next!.focus();
+      } else if (e.key === "Enter" && document.activeElement === input && active) {
+        e.preventDefault();
+        active.click();
+      } else if (e.key === "Escape" && document.activeElement === input && input.value) {
+        input.value = "";
+        filter();
+      }
+    });
+
+    if (matchMedia("(hover: hover) and (pointer: fine)").matches) {
+      list.addEventListener("pointerover", (e) => {
+        const row = (e.target as HTMLElement).closest<HTMLAnchorElement>(".tool-row");
+        if (row && row !== active) select(row, "pointer");
+      });
+      list.addEventListener("pointerleave", () => {
+        if (document.activeElement !== input || !input.value) select(null, "pointer");
+      });
+    }
+    list.addEventListener("focusin", (e) => {
+      const row = (e.target as HTMLElement).closest<HTMLAnchorElement>(".tool-row");
+      if (row) select(row, "key");
+    });
+    addEventListener("resize", () => place(active, false));
+    if (input.value) filter();
+    // Desktop only: on a phone, focusing would throw up the keyboard.
+    if (root.hasAttribute("data-autofocus") && matchMedia("(pointer: fine)").matches) input.focus({ preventScroll: true });
+  }
+</script>

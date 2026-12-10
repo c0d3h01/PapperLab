@@ -316,3 +316,56 @@ export function collectGarbage(doc: PDFDocument): number {
   }
   return removed;
 }
+
+/** FNV-1a over bytes, as a hex string. */
+function hash(bytes: Uint8Array, seed = 0x811c9dc5): string {
+  let h = seed;
+  for (let i = 0; i < bytes.length; i++) h = Math.imul(h ^ bytes[i]!, 0x01000193);
+  return (h >>> 0).toString(16);
+}
+
+/**
+ * Points every reference to a byte-identical stream (same dictionary, same
+ * data) at one copy, e.g. the same logo or font embedded once per merged
+ * file. Returns how many duplicates were folded; collectGarbage removes them.
+ */
+export function dedupeStreams(doc: PDFDocument): number {
+  const ctx = doc.context;
+  let folded = 0;
+  for (let pass = 0; pass < 3; pass++) {
+    const canonical = new Map<string, PDFRef>();
+    const replace = new Map<string, PDFRef>();
+    for (const [ref, obj] of ctx.enumerateIndirectObjects()) {
+      if (!(obj instanceof PDFRawStream)) continue;
+      const key = `${obj.contents.length}:${hash(obj.contents)}:${hash(new TextEncoder().encode(obj.dict.toString()))}`;
+      const first = canonical.get(key);
+      if (!first) canonical.set(key, ref);
+      else if (bytesEqual((ctx.lookup(first) as PDFRawStream).contents, obj.contents)) replace.set(ref.toString(), first);
+    }
+    if (!replace.size) break;
+    folded += replace.size;
+    const swap = (o: PDFObject): PDFObject => (o instanceof PDFRef ? (replace.get(o.toString()) ?? o) : o);
+    const walk = (o: PDFObject | undefined) => {
+      if (o instanceof PDFDict) for (const [k, v] of o.entries()) {
+        o.set(k, swap(v));
+        if (!(v instanceof PDFRef)) walk(v);
+      }
+      else if (o instanceof PDFArray) o.asArray().forEach((v, i) => {
+        o.set(i, swap(v));
+        if (!(v instanceof PDFRef)) walk(v);
+      });
+      else if (o instanceof PDFStream) walk(o.dict);
+    };
+    for (const [, obj] of ctx.enumerateIndirectObjects()) walk(obj);
+    const t = ctx.trailerInfo;
+    if (t.Root instanceof PDFRef) t.Root = swap(t.Root);
+    collectGarbage(doc);
+  }
+  return folded;
+}
+
+function bytesEqual(a: Uint8Array, b: Uint8Array) {
+  if (a.length !== b.length) return false;
+  for (let i = 0; i < a.length; i++) if (a[i] !== b[i]) return false;
+  return true;
+}

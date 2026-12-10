@@ -42,13 +42,13 @@ describe("stamps", () => {
 describe("studio marks", () => {
   it("bakes text, shapes and ink into the page", async () => {
     const marks = [
-      { type: "text", page: 0, x: 0.1, y: 0.1, w: 0.5, h: 0.05, text: "Approved by PaperLab", size: 14, color: "#2547ff", font: "sans" },
+      { type: "text", page: 0, x: 0.1, y: 0.1, w: 0.5, h: 0.05, text: "Approved by Tools", size: 14, color: "#2547ff", font: "sans" },
       { type: "rect", page: 0, x: 0.1, y: 0.2, w: 0.2, h: 0.1, stroke: "#ff0000", fill: null, strokeWidth: 2 },
       { type: "ink", page: 1, points: [[0.1, 0.1], [0.2, 0.2], [0.3, 0.15]], color: "#000000", width: 2 },
       { type: "arrow", page: 1, x1: 0.5, y1: 0.5, x2: 0.7, y2: 0.6, color: "#000000", width: 2 },
     ];
     const r = await edit([sample()], { marks }, ctx());
-    expect((await pageTexts(pdfOf(r).bytes))[0]).toContain("Approved by PaperLab");
+    expect((await pageTexts(pdfOf(r).bytes))[0]).toContain("Approved by Tools");
   });
 
   it("signs with a certificate page and audit trail", async () => {

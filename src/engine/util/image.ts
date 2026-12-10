@@ -96,7 +96,7 @@ const hasCanvas = () => typeof OffscreenCanvas !== "undefined" && typeof createI
  */
 export async function toEmbeddable(bytes: Uint8Array, name = "image"): Promise<Embeddable> {
   const kind = sniffImage(bytes);
-  if (!kind) throw new ToolError("unsupported", `“${name}” is not an image PaperLab can read.`);
+  if (!kind) throw new ToolError("unsupported", `“${name}” is not an image these tools can read.`);
   if (kind === "jpeg") {
     const info = jpegInfo(bytes);
     if (info && info.orientation === 1 && info.components !== 4) return { kind: "jpg", bytes, width: info.width, height: info.height };

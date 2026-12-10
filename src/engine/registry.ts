@@ -37,6 +37,21 @@ export const WORKER_TOOLS: Record<string, Loader> = {
   unlock: () => import("./tools/document").then((m) => m.unlock),
   "fill-form": () => import("./tools/document").then((m) => m.fillForm),
   "export-form": () => import("./tools/document").then((m) => m.exportForm),
+  "compress-image": () => import("./tools/photo").then((m) => m.compressImage),
+  "resize-image": () => import("./tools/photo").then((m) => m.resizeImage),
+  "convert-image": () => import("./tools/photo").then((m) => m.convertImage),
+  "crop-image": () => import("./tools/photo").then((m) => m.cropImage),
+  "rotate-image": () => import("./tools/photo").then((m) => m.rotateImage),
+  "clean-image": () => import("./tools/photo").then((m) => m.cleanImage),
+  "make-favicon": () => import("./tools/data").then((m) => m.makeFavicon),
+  "hash-file": () => import("./tools/data").then((m) => m.hashFile),
+  "zip-files": () => import("./tools/data").then((m) => m.zipFiles),
+  unzip: () => import("./tools/data").then((m) => m.unzipFile),
+  base64: () => import("./tools/data").then((m) => m.base64),
+  "format-json": () => import("./tools/data").then((m) => m.formatJson),
+  "csv-to-json": () => import("./tools/data").then((m) => m.csvToJson),
+  "json-to-csv": () => import("./tools/data").then((m) => m.jsonToCsv),
+  "qr-code": () => import("./tools/data").then((m) => m.qrCode),
 };
 
 export const MAIN_TOOLS: Record<string, Loader> = {

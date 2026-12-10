@@ -1,4 +1,4 @@
-import { PDFDocument, TextRenderingMode, beginText, endText, setFontAndSize, setTextMatrix, setTextRenderingMode, showText, type PDFPage } from "@cantoo/pdf-lib";
+import { PDFArray, PDFDict, PDFDocument, PDFHexString, PDFName, type PDFObject, PDFRawStream, PDFRef, PDFStream, PDFString, StandardFontEmbedder, StandardFonts, TextRenderingMode, decodePDFRawStream, beginText, endText, setFontAndSize, setTextMatrix, setTextRenderingMode, showText, type PDFPage } from "@cantoo/pdf-lib";
 import { ToolError, invalid, throwIfAborted } from "../errors";
 import { FontBook } from "../fonts";
 import { Flow, heading, para, type Block } from "../layout/flow";
@@ -9,6 +9,7 @@ import { paperSize } from "../pdf/paper";
 import { pagePlainText } from "../text/structure";
 import { file, named, textFile } from "../util/files";
 import { parsePageList, range } from "../util/pages";
+import { collectGarbage } from "../pdf/images";
 import { rasterize } from "./raster";
 import type { ToolRun } from "../types";
 
@@ -33,6 +34,8 @@ const workerFactory: (lang: string, logger: (p: number) => void) => Promise<Tess
   return (await createWorker(lang, 1, {
     workerPath: "/vendor/tesseract/worker.min.js",
     corePath: "/vendor/tesseract/core",
+    // Language models are served from this site (see scripts/vendor.mjs), never a CDN.
+    langPath: "/vendor/tesseract/lang",
     workerBlobURL: false,
     logger: (m) => {
       if (m.status === "recognizing text") logger(m.progress);
@@ -166,34 +169,76 @@ export interface Match {
   boxes: RedactionBox[];
 }
 
-/** Finds terms and patterns in positioned text. Boxes are in display points, top-left origin. */
+/* Relative advance widths for placing character boxes inside a run. pdf.js
+ * gives one width per run; spreading it evenly makes wide letters (W, M)
+ * stick out of their box, so widths come from Helvetica's metrics instead. */
+const metrics = StandardFontEmbedder.for(StandardFonts.Helvetica as never);
+const widthCache = new Map<string, number>();
+function advance(ch: string): number {
+  let w = widthCache.get(ch);
+  if (w === undefined) {
+    const cp = ch.codePointAt(0) ?? 0;
+    if (cp >= 0x2e80) w = 1000; // CJK and other full-width scripts
+    else {
+      try {
+        w = metrics.widthOfTextAtSize(ch, 1000);
+      } catch {
+        w = 0;
+      }
+      if (!(w > 0)) w = ch.trim() ? 556 : 278;
+    }
+    widthCache.set(ch, w);
+  }
+  return w;
+}
+
+/** Runs grouped into lines (tolerating baseline jitter), each sorted left to right. */
+function textLines(page: PageText): PageText["runs"][] {
+  const runs = page.runs.filter((r) => r.text.length).sort((a, b) => a.y - b.y || a.x - b.x);
+  const lines: { y: number; size: number; runs: PageText["runs"] }[] = [];
+  for (const r of runs) {
+    const line = lines.find((l) => Math.abs(l.y - r.y) < Math.max(1.5, Math.min(l.size, r.size) * 0.45));
+    if (line) line.runs.push(r);
+    else lines.push({ y: r.y, size: r.size, runs: [r] });
+  }
+  return lines.map((l) => l.runs.sort((a, b) => a.x - b.x));
+}
+
+/**
+ * Finds terms and patterns in positioned text. Boxes are in display points, top-left origin.
+ * A space is inserted between runs only where there is a visible gap, so a word that the PDF
+ * stores in pieces (kerning, font switches) is still found as one word.
+ */
 export function findMatches(page: PageText, pageIndex: number, terms: string[], patterns: string[]): Match[] {
-  // Build a page string with a box for every character.
   const chars: { box: RedactionBox | null }[] = [];
   let str = "";
-  const runs = [...page.runs].sort((a, b) => a.y - b.y || a.x - b.x);
-  let prevY = -Infinity;
-  for (const r of runs) {
-    if (Math.abs(r.y - prevY) > r.size * 0.5 && str) {
-      str += "\n";
-      chars.push({ box: null });
-    } else if (str && !str.endsWith(" ")) {
-      str += " ";
-      chars.push({ box: null });
-    }
-    prevY = r.y;
-    const n = [...r.text].length || 1;
-    const cw = r.w / n;
-    for (const [k, ch] of [...r.text].entries()) {
-      str += ch;
-      chars.push({ box: { page: pageIndex, x: r.x + k * cw, y: r.y - r.size * 0.88, w: cw, h: r.size * 1.12 } });
+  const push = (ch: string, box: RedactionBox | null) => {
+    str += ch;
+    chars.push({ box });
+  };
+  for (const line of textLines(page)) {
+    if (str) push("\n", null);
+    let end = -Infinity;
+    for (const r of line) {
+      const glyphs = [...r.text];
+      const gap = r.x - end;
+      if (Number.isFinite(end) && gap > r.size * 0.15 && !str.endsWith(" ") && !/^\s/.test(r.text)) push(" ", null);
+      const weights = glyphs.map(advance);
+      const total = weights.reduce((a, b) => a + b, 0) || 1;
+      let x = r.x;
+      for (const [k, ch] of glyphs.entries()) {
+        const w = (weights[k]! / total) * r.w;
+        push(ch, { page: pageIndex, x, y: r.y - r.size * 0.92, w, h: r.size * 1.18 });
+        x += w;
+      }
+      end = Math.max(end, r.x + r.w);
     }
   }
   const out: Match[] = [];
   const collect = (re: RegExp, kind: string, check?: (s: string) => boolean) => {
     for (const m of str.matchAll(re)) {
       const value = m[0];
-      if (check && !check(value)) continue;
+      if (!value || (check && !check(value))) continue;
       const start = [...str.slice(0, m.index)].length;
       const len = [...value].length;
       const boxes = mergeBoxes(chars.slice(start, start + len).flatMap((c) => (c.box ? [c.box] : [])));
@@ -226,6 +271,125 @@ function mergeBoxes(boxes: RedactionBox[]): RedactionBox[] {
   return out;
 }
 
+/* Every text string the document holds outside page content: Info fields,
+ * bookmark titles, annotation and form values, structure alt text. */
+function eachString(doc: PDFDocument, visit: (value: string, replace: (next: string) => void, owner: PDFDict | PDFArray) => void) {
+  const seen = new Set<PDFObject>();
+  const walk = (o: PDFObject | undefined) => {
+    if (!o || seen.has(o)) return;
+    seen.add(o);
+    if (o instanceof PDFStream) return walk(o.dict);
+    if (o instanceof PDFDict) {
+      for (const [k, v] of o.entries()) {
+        if (v instanceof PDFString || v instanceof PDFHexString) visit(v.decodeText(), (next) => o.set(k, PDFHexString.fromText(next)), o);
+        else walk(v);
+      }
+    } else if (o instanceof PDFArray) {
+      o.asArray().forEach((v, i) => {
+        if (v instanceof PDFString || v instanceof PDFHexString) visit(v.decodeText(), (next) => o.set(i, PDFHexString.fromText(next)), o);
+        else walk(v);
+      });
+    }
+  };
+  for (const [, obj] of doc.context.enumerateIndirectObjects()) walk(obj);
+  const info = doc.context.trailerInfo.Info;
+  if (info && !(info instanceof PDFRef)) walk(info as PDFObject);
+}
+
+/** Text of metadata and attachment streams, where a redacted value can hide outside the pages. */
+function hiddenStreams(doc: PDFDocument): { ref: PDFRef; text: string; type: string }[] {
+  const out = [];
+  for (const [ref, obj] of doc.context.enumerateIndirectObjects()) {
+    if (!(obj instanceof PDFRawStream)) continue;
+    const type = obj.dict.get(PDFName.of("Type"))?.toString() ?? "";
+    if (type !== "/Metadata" && type !== "/EmbeddedFile") continue;
+    let bytes: Uint8Array;
+    try {
+      bytes = decodePDFRawStream(obj).decode();
+    } catch {
+      bytes = obj.contents;
+    }
+    out.push({ ref, type, text: new TextDecoder("utf-8", { fatal: false }).decode(bytes) });
+  }
+  return out;
+}
+
+const escapeRe = (s: string) => s.replace(/[.*+?^${}()|[\]\\]/g, "\\$&").replace(/\s+/g, "\\s+");
+
+/** Removes the redacted values from everything outside page content. Returns what was cleaned. */
+function scrubDocument(doc: PDFDocument, needles: string[], keepPages: Set<number>) {
+  const re = needles.length ? new RegExp(needles.map(escapeRe).join("|"), "giu") : null;
+  const hit = (s: string) => Boolean(re) && new RegExp(re!.source, "iu").test(s);
+  let strings = 0;
+  let annots = 0;
+  if (!re) return { strings, annots, streams: 0 };
+  // Annotations that mention a value lose more than their text: their appearance shows it too.
+  doc.getPages().forEach((page, i) => {
+    if (!keepPages.has(i)) return;
+    const list = page.node.Annots();
+    if (!list) return;
+    const kept = [];
+    for (let k = 0; k < list.size(); k++) {
+      const ref = list.get(k);
+      const a = doc.context.lookup(ref);
+      let mentions = false;
+      if (a instanceof PDFDict) {
+        for (const [key, v] of a.entries()) {
+          if (key.toString() === "/P" || key.toString() === "/Parent") continue;
+          const s = v instanceof PDFString || v instanceof PDFHexString ? v.decodeText() : "";
+          if (s && hit(s)) mentions = true;
+        }
+      }
+      if (mentions) annots++;
+      else kept.push(ref);
+    }
+    page.node.set(PDFName.of("Annots"), doc.context.obj(kept));
+  });
+  eachString(doc, (value, replace) => {
+    if (!hit(value)) return;
+    replace(value.replace(new RegExp(re.source, "giu"), "[redacted]"));
+    strings++;
+  });
+  let streams = 0;
+  for (const s of hiddenStreams(doc)) {
+    if (!hit(s.text)) continue;
+    streams++;
+    if (s.type === "/Metadata") doc.context.assign(s.ref, doc.context.flateStream("", { Type: "Metadata", Subtype: "XML" }));
+    else doc.context.assign(s.ref, doc.context.flateStream("[redacted]", { Type: "EmbeddedFile" }));
+  }
+  if (doc.catalog.get(PDFName.of("Metadata")) && streams) doc.catalog.delete(PDFName.of("Metadata"));
+  return { strings, annots, streams };
+}
+
+/** Re-reads a redacted file and lists every place a redacted value still appears. */
+async function findLeaks(bytes: Uint8Array, password: unknown, terms: string[], patterns: string[], values: string[]): Promise<string[]> {
+  const leaks: string[] = [];
+  const { doc: pdf, close } = await openPdfjs(bytes, password);
+  try {
+    for (let i = 0; i < pdf.numPages; i++) {
+      const page = await pdf.getPage(i + 1);
+      const found = findMatches(await pageText(page), i, terms, patterns);
+      page.cleanup();
+      if (found.length) leaks.push(`page ${i + 1} text`);
+    }
+  } finally {
+    await close();
+  }
+  const doc = await PDFDocument.load(bytes, { ignoreEncryption: true, updateMetadata: false, throwOnInvalidObject: false });
+  const needles = values.map((v) => v.toLowerCase().replace(/\s+/g, " ")).filter(Boolean);
+  const contains = (s: string) => {
+    const t = s.toLowerCase().replace(/\s+/g, " ");
+    return needles.some((n) => t.includes(n));
+  };
+  let inStrings = false;
+  eachString(doc, (value) => {
+    if (contains(value)) inStrings = true;
+  });
+  if (inStrings) leaks.push("document strings (metadata, bookmarks, notes or form values)");
+  for (const s of hiddenStreams(doc)) if (contains(s.text)) leaks.push(s.type === "/Metadata" ? "XMP metadata" : "an attached file");
+  return leaks;
+}
+
 export const redact: ToolRun = async ([f], options, ctx) => {
   const terms = String(options.terms ?? "")
     .split(/\n/)
@@ -255,32 +419,49 @@ export const redact: ToolRun = async ([f], options, ctx) => {
   } finally {
     await close();
   }
-  if (!byPage.size) throw new ToolError("empty", "Nothing matched, so nothing was redacted. Check spelling, or note that scanned pages need OCR first.");
+  // Values to hunt for outside the pages: the terms, plus the actual text each pattern matched.
+  const values = [...new Set([...terms, ...matches.filter((m) => m.kind !== "term").map((m) => m.text)])];
+  if (!byPage.size && !values.length) throw new ToolError("empty", "Nothing matched, so nothing was redacted. Check spelling, or note that scanned pages need OCR first.");
   const dpi = Number(options.dpi) || 200;
   const pad = 1.5;
-  await rasterize(doc, f!.bytes, options.password, [...byPage.keys()].sort((a, b) => a - b), dpi, ctx, (i) => (g, scale) => {
+  const rebuilt = [...byPage.keys()].sort((a, b) => a - b);
+  await rasterize(doc, f!.bytes, options.password, rebuilt, dpi, ctx, (i) => (g, scale) => {
     g.fillStyle = "#000";
     for (const b of byPage.get(i) ?? []) g.fillRect((b.x - pad) * scale, (b.y - pad) * scale, (b.w + pad * 2) * scale, (b.h + pad * 2) * scale);
   });
-  // Metadata can leak the very names being redacted.
-  const leaks = (v: string | undefined) => Boolean(v) && terms.some((t) => v!.toLowerCase().includes(t.toLowerCase()));
-  if (leaks(doc.getTitle())) doc.setTitle("");
-  if (leaks(doc.getSubject())) doc.setSubject("");
-  if (leaks(doc.getKeywords())) doc.setKeywords([]);
+  ctx.progress({ value: 0.9, label: "Removing hidden copies" });
+  const untouched = new Set(doc.getPageIndices().filter((i) => !byPage.has(i)));
+  const scrubbed = scrubDocument(doc, values, untouched);
+  // Drop the old page content, fonts and anything else nothing points to any more.
+  collectGarbage(doc);
+  if (!byPage.size && !scrubbed.strings && !scrubbed.annots && !scrubbed.streams) {
+    throw new ToolError("empty", "Nothing matched, so nothing was redacted. Check spelling, or note that scanned pages need OCR first.");
+  }
+  const bytes = await savePdf(doc);
+  ctx.progress({ value: 0.95, label: "Verifying" });
+  const leaks = await findLeaks(bytes, undefined, terms, patterns, values);
+  if (leaks.length) {
+    throw new ToolError("unsupported", `Redaction stopped: the result still contained a redacted value in ${leaks.join(", ")}. No file was produced, so nothing leaked.`);
+  }
   const report = {
-    tool: "paperlab.redact",
+    tool: "tools.redact",
     document: f!.name,
     redactedAt: new Date().toISOString(),
-    pages: [...byPage.keys()].map((p) => p + 1),
+    pages: rebuilt.map((p) => p + 1),
     matches: matches.map((m) => ({ page: m.page + 1, kind: m.kind, length: m.text.length, preview: m.text.length > 4 ? `${m.text.slice(0, 2)}…${m.text.slice(-1)}` : "…" })),
     drawnBoxes: drawn.length,
+    outsidePages: scrubbed,
+    verified: true,
   };
+  const elsewhere = scrubbed.strings + scrubbed.annots + scrubbed.streams;
   return {
-    files: [file(named(f!.name, "redacted", "pdf"), await savePdf(doc), "pdf"), textFile(named(f!.name, "redaction-report", "json"), JSON.stringify(report, null, 2), "json")],
+    files: [file(named(f!.name, "redacted", "pdf"), bytes, "pdf"), textFile(named(f!.name, "redaction-report", "json"), JSON.stringify(report, null, 2), "json")],
     report: [
       { label: "Matches", value: String(matches.length) },
-      { label: "Pages rebuilt as images", value: report.pages.join(", ") },
+      { label: "Pages rebuilt as images", value: report.pages.join(", ") || "None" },
+      ...(elsewhere ? [{ label: "Removed outside the pages", value: `${elsewhere} (metadata, bookmarks, notes or attachments)` }] : []),
       { label: "Other pages", value: "Unchanged, text still selectable" },
+      { label: "Verified", value: "Output re-read: no redacted value remains", tone: "good" as const },
     ],
     data: report,
   };

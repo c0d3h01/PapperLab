@@ -1,0 +1,147 @@
+---
+import Icon from "./Icon.astro";
+import { GROUPS, TOOLS, toolHref } from "~/catalog/tools";
+
+/*
+ * The tools drawer, opened from "Tools" in the header. On wide screens it is
+ * a panel under the header: groups on the left, the chosen group's tools on
+ * the right, the way a product menu works. On phones the same markup is a
+ * sheet from the right with every group stacked.
+ *
+ * Motion only answers the person: the panel fades and settles in on open,
+ * and leaves faster than it came. Switching groups is instant, because it
+ * happens many times a visit.
+ */
+const groups = GROUPS.map((g) => ({ ...g, tools: TOOLS.filter((t) => t.group === g.id) })).filter((g) => g.tools.length);
+---
+<div class="drawer" id="tools-drawer" data-drawer hidden>
+  <div class="drawer__scrim" data-drawer-close aria-hidden="true"></div>
+  <div class="drawer__panel" role="dialog" aria-label="All tools" tabindex="-1">
+    <div class="drawer__head">
+      <span class="drawer__heading">All {TOOLS.length} tools</span>
+      <button class="drawer__close" type="button" data-drawer-close aria-label="Close tools"><Icon name="close" size={20} /></button>
+    </div>
+    <div class="drawer__body">
+      <div class="drawer__groups" role="tablist" aria-label="Tool groups" aria-orientation="vertical">
+        {groups.map((g, i) => (
+          <button class="drawer__group" type="button" role="tab" id={`drawer-tab-${g.id}`} aria-controls={`drawer-panel-${g.id}`} aria-selected={i === 0 ? "true" : "false"} tabindex={i === 0 ? 0 : -1} data-drawer-tab={g.id}>
+            <span class="drawer__group-name">{g.name}</span>
+            <span class="drawer__group-label">{g.label}</span>
+            <span class="drawer__count">{g.tools.length}</span>
+          </button>
+        ))}
+      </div>
+      <div class="drawer__panels">
+        {groups.map((g, i) => (
+          <section class="drawer__section" role="tabpanel" id={`drawer-panel-${g.id}`} aria-labelledby={`drawer-tab-${g.id}`} data-drawer-panel={g.id} data-active={i === 0 ? "" : undefined}>
+            <h2 class="drawer__section-title">{g.name} <span class="drawer__count">{g.tools.length}</span></h2>
+            <p class="drawer__blurb">{g.blurb}</p>
+            <ul class="drawer__tools list-plain">
+              {g.tools.map((t) => (
+                <li>
+                  <a class="drawer__tool" href={toolHref(t.id)}>
+                    <span class="drawer__icon"><Icon name={t.icon} size={18} /></span>
+                    <span class="drawer__text">
+                      <span class="drawer__name">{t.name}{t.runtime === "ai" && <span class="tag tag--ai">AI</span>}{t.runtime === "cloud" && <span class="tag tag--web">Web</span>}</span>
+                      <span class="drawer__tagline">{t.tagline}</span>
+                    </span>
+                  </a>
+                </li>
+              ))}
+            </ul>
+          </section>
+        ))}
+      </div>
+    </div>
+    <div class="drawer__foot">
+      <a class="drawer__foot-link" href="/tools/">See all {TOOLS.length} tools on one page <Icon name="chevron" size={14} /></a>
+      <a class="drawer__foot-link" href="/studio/">Open the Studio <Icon name="chevron" size={14} /></a>
+      <span class="drawer__hint">Press <kbd class="kbd">/</kbd> to search</span>
+    </div>
+  </div>
+</div>
+
+<script>
+  const drawer = document.querySelector<HTMLElement>("[data-drawer]");
+  const trigger = document.querySelector<HTMLButtonElement>("[data-drawer-trigger]");
+  if (drawer && trigger) {
+    const panel = drawer.querySelector<HTMLElement>(".drawer__panel")!;
+    const tabs = [...drawer.querySelectorAll<HTMLButtonElement>("[data-drawer-tab]")];
+    const panels = [...drawer.querySelectorAll<HTMLElement>("[data-drawer-panel]")];
+    const wide = matchMedia("(min-width: 64rem)");
+    const finePointer = matchMedia("(hover: hover) and (pointer: fine)");
+    let closing = 0;
+
+    const isOpen = () => drawer.dataset.state === "open";
+
+    function select(id: string, focus = false) {
+      for (const t of tabs) {
+        const on = t.dataset.drawerTab === id;
+        t.setAttribute("aria-selected", String(on));
+        t.tabIndex = on ? 0 : -1;
+        if (on && focus) t.focus();
+      }
+      for (const p of panels) p.toggleAttribute("data-active", p.dataset.drawerPanel === id);
+    }
+
+    function open() {
+      window.clearTimeout(closing);
+      drawer!.hidden = false;
+      trigger!.setAttribute("aria-expanded", "true");
+      document.documentElement.toggleAttribute("data-drawer-open", !wide.matches);
+      // One frame with the closed styles, so the entrance can transition.
+      requestAnimationFrame(() => {
+        drawer!.dataset.state = "open";
+        (wide.matches ? tabs.find((t) => t.tabIndex === 0) : panel)?.focus({ preventScroll: true });
+      });
+    }
+
+    function close(returnFocus = true) {
+      if (!isOpen()) return;
+      drawer!.dataset.state = "closed";
+      trigger!.setAttribute("aria-expanded", "false");
+      document.documentElement.removeAttribute("data-drawer-open");
+      if (returnFocus) trigger!.focus({ preventScroll: true });
+      const ms = parseFloat(getComputedStyle(panel).transitionDuration) * 1000 || 0;
+      closing = window.setTimeout(() => {
+        if (!isOpen()) drawer!.hidden = true;
+      }, ms + 20);
+    }
+
+    trigger.addEventListener("click", () => (isOpen() ? close() : open()));
+    drawer.addEventListener("click", (e) => {
+      if ((e.target as HTMLElement).closest("[data-drawer-close]")) close();
+    });
+    document.addEventListener("pointerdown", (e) => {
+      if (!isOpen() || !wide.matches) return;
+      const t = e.target as Node;
+      if (!panel.contains(t) && !trigger.contains(t)) close(false);
+    });
+    document.addEventListener("keydown", (e) => {
+      if (e.key === "Escape" && isOpen()) {
+        e.preventDefault();
+        close();
+      }
+    });
+    // Search takes over from the drawer.
+    document.addEventListener("paperlab:palette-open", () => close(false));
+    wide.addEventListener("change", () => close(false));
+
+    for (const t of tabs) {
+      t.addEventListener("click", () => select(t.dataset.drawerTab!));
+      // Pointing at a group shows it straight away, like a product menu.
+      t.addEventListener("pointerenter", () => finePointer.matches && select(t.dataset.drawerTab!));
+      t.addEventListener("keydown", (e) => {
+        const i = tabs.indexOf(t);
+        const next = e.key === "ArrowDown" ? i + 1 : e.key === "ArrowUp" ? i - 1 : e.key === "Home" ? 0 : e.key === "End" ? tabs.length - 1 : -2;
+        if (next === -2) return;
+        e.preventDefault();
+        select(tabs[(next + tabs.length) % tabs.length]!.dataset.drawerTab!, true);
+      });
+    }
+
+    // Start on the group of the tool being viewed.
+    const current = document.querySelector<HTMLElement>("[data-current-group]")?.dataset.currentGroup;
+    if (current && tabs.some((t) => t.dataset.drawerTab === current)) select(current);
+  }
+</script>

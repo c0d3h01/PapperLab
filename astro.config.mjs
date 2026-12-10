@@ -13,11 +13,11 @@ function buildCommit() {
   }
 }
 
-// PaperLab is a fully static site. Every page is prerendered and served as a
+// Tools is a fully static site. Every page is prerendered and served as a
 // Cloudflare Workers static asset; the only server code is worker/index.ts,
 // which handles /api/* (see wrangler.jsonc).
 export default defineConfig({
-  site: process.env.PUBLIC_SITE_URL || "https://pappers.harshalsawant.com",
+  site: process.env.PUBLIC_SITE_URL || "https://tools.harshalsawant.com",
   output: "static",
   trailingSlash: "ignore",
   build: {

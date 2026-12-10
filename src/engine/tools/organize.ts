@@ -1,6 +1,7 @@
 import { PDFDocument, type PDFEmbeddedPage, PDFName, PDFNumber, type PDFPage, degrees, rgb } from "@cantoo/pdf-lib";
 import { invalid, throwIfAborted } from "../errors";
 import { encryptionNote, openPdf, savePdf } from "../pdf/open";
+import { carryForms, remapOutline } from "../pdf/carry";
 import { type OutlineItem, readOutline, writeOutline } from "../pdf/outline";
 import { paperSize } from "../pdf/paper";
 import { bundle, file, named, sanitize, stem } from "../util/files";
@@ -9,13 +10,17 @@ import type { ToolRun } from "../types";
 
 const num = (v: unknown, fallback: number) => (Number.isFinite(Number(v)) && v !== "" ? Number(v) : fallback);
 
-/** Copies pages (by index) from `src` into a new document. */
+/** Copies pages (by index) from `src` into a new document, with their form fields and bookmarks. */
 async function subset(src: PDFDocument, indices: number[]) {
   const out = await PDFDocument.create();
   const pages = await out.copyPages(src, indices);
   pages.forEach((p) => out.addPage(p));
   const title = src.getTitle();
   if (title) out.setTitle(title);
+  carryForms(out, [src]);
+  const firstCopy = new Map<number, number>();
+  indices.forEach((old, i) => firstCopy.has(old) || firstCopy.set(old, i));
+  writeOutline(out, remapOutline(src, (old) => firstCopy.get(old)));
   return out;
 }
 
@@ -32,8 +37,11 @@ export const merge: ToolRun = async (files, options, { progress, signal }) => {
     const start = out.getPageCount();
     const pages = await out.copyPages(src, src.getPageIndices());
     pages.forEach((p) => out.addPage(p));
-    outline.push({ title: stem(f.name), pageIndex: start });
+    // Each file's own bookmarks go under a bookmark named after the file.
+    const own = remapOutline(src, (old) => start + old);
+    outline.push({ title: stem(f.name), pageIndex: start, ...(own.length ? { children: own } : {}) });
   }
+  const fields = carryForms(out, sources);
   if (options.addBookmarks !== false) writeOutline(out, outline);
   out.setTitle(`${stem(files[0]!.name)} (merged)`);
   progress({ label: "Saving" });
@@ -43,6 +51,7 @@ export const merge: ToolRun = async (files, options, { progress, signal }) => {
     report: [
       { label: "Documents", value: String(files.length) },
       { label: "Pages", value: String(out.getPageCount()) },
+      ...(fields ? [{ label: "Form fields", value: String(fields) }] : []),
       ...encryptionNote(...sources),
     ],
   };
@@ -135,6 +144,10 @@ export const organize: ToolRun = async ([f], options) => {
     if (extra) page.setRotation(degrees((page.getRotation().angle + extra) % 360));
     out.addPage(page);
   });
+  carryForms(out, [src]);
+  const firstCopy = new Map<number, number>();
+  order.forEach((o, i) => firstCopy.has(o.source) || firstCopy.set(o.source, i));
+  writeOutline(out, remapOutline(src, (old) => firstCopy.get(old)));
   return {
     files: [file(named(f!.name, "organized", "pdf"), await savePdf(out), "pdf")],
     report: [{ label: "Pages", value: `${count} → ${order.length}` }, ...encryptionNote(src)],

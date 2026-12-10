@@ -1,5 +1,6 @@
 import type { APIRoute } from "astro";
 import { GROUPS, GROUP_MAP, POPULAR_TOOLS, TOOLS, toolHref } from "~/catalog/tools";
+import type { Tool } from "~/catalog/types";
 import type { SearchIndex } from "~/lib/search";
 
 /*
@@ -15,10 +16,12 @@ const KINDS: [RegExp, string][] = [
   [/html/, "HTML"],
 ];
 
-function inputLabel(accept: string, allowNoInput: boolean): string {
-  const kinds = KINDS.filter(([re]) => re.test(accept)).map(([, k]) => k);
-  const label = kinds.length ? kinds.join(", ") : "A file";
-  return allowNoInput ? `${label}, or a web address` : label;
+function inputLabel(t: Tool): string {
+  if (t.maxFiles === 0) return "Text";
+  const kinds = KINDS.filter(([re]) => re.test(t.accept)).map(([, k]) => k);
+  const label = kinds.length ? kinds.join(", ") : t.accept ? "A file" : "Any file";
+  if (!t.allowNoInput) return label;
+  return t.fields.some((f) => f.key === "url") ? `${label}, or a web address` : `${label}, or pasted text`;
 }
 
 export const GET: APIRoute = () => {
@@ -36,8 +39,8 @@ export const GET: APIRoute = () => {
       icon: t.icon,
       runtime: t.runtime,
       keywords: [t.short, ...t.keywords].join(" ").toLowerCase(),
-      input: inputLabel(t.accept, t.allowNoInput),
-      files: t.allowNoInput && !t.accept ? 0 : t.multiple ? t.maxFiles : 1,
+      input: inputLabel(t),
+      files: t.maxFiles === 0 ? 0 : t.multiple ? t.maxFiles : 1,
       outputs: t.outputs,
     })),
   };
