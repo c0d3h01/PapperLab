@@ -61,6 +61,12 @@ const ogImage = new URL("/og.png", Astro.site).toString();
       };
       addEventListener("pageswap", quiet);
       addEventListener("pagereveal", quiet);
+      // Some skipped fades reject a promise no event hands us (a navigation
+      // the browser does not animate). Those are expected; keep them quiet.
+      addEventListener("unhandledrejection", (e) => {
+        const r = e.reason;
+        if (r instanceof DOMException && /transition/i.test(r.message)) e.preventDefault();
+      });
     </script>
   </head>
   <body>
