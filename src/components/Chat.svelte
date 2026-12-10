@@ -135,7 +135,8 @@
         {:else if index}<span class="tag tag--success"><span class="tag__dot"></span>{index.pages} pages, {index.chunks.length} passages</span>{/if}
       </span>
       <span class="chat__tools">
-        {#if messages.length}<button class="btn btn--quiet btn--sm" type="button" onclick={transcript}><Icon name="download" size={16} /> Transcript</button>{/if}
+        <!-- Always present, so the first question doesn't push "Change file" aside. -->
+        <button class="btn btn--quiet btn--sm" type="button" onclick={transcript} disabled={!messages.length}><Icon name="download" size={16} /> Transcript</button>
         <button class="btn btn--quiet btn--sm" type="button" onclick={() => ((file = null), (index = null), (messages = []))}>Change file</button>
       </span>
     </header>
@@ -257,8 +258,10 @@
     display: grid;
     align-content: start;
     gap: var(--space-4);
-    min-height: 20rem;
-    max-height: 62vh;
+    /* A fixed height, so answers scroll inside the log instead of pushing
+       the question box down as they arrive. It leaves room for the page
+       head and the box itself, so the box stays on screen. */
+    height: clamp(20rem, 100dvh - 32rem, 36rem);
     overflow: auto;
     padding: var(--space-4);
     border-radius: var(--radius-md);
@@ -267,8 +270,8 @@
   }
   @media (max-width: 39.99rem) {
     .chat__log {
+      height: auto;
       min-height: 16rem;
-      max-height: none;
       overflow: visible;
       margin-inline: calc(-1 * var(--space-2));
       padding: var(--space-3);
