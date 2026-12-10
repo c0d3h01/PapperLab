@@ -473,6 +473,9 @@
       transform: translateX(100%);
       opacity: 1;
       transition: transform var(--duration-base) var(--ease-drawer);
+      /* Vertical drags scroll the list; horizontal ones reach the script,
+         which lets the sheet be dragged back off to the right. */
+      touch-action: pan-y;
     }
     .drawer[data-state="open"] .drawer__panel {
       transition-duration: var(--duration-slow);
@@ -482,6 +485,9 @@
       overflow: auto;
       overscroll-behavior: contain;
       padding: var(--space-2) var(--space-2) var(--space-6);
+      /* touch-action only counts up to the nearest scroller, so the list
+         needs it too for sideways drags to reach the sheet. */
+      touch-action: pan-y;
     }
     .drawer__groups {
       display: none;
