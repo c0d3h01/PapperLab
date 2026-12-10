@@ -1,0 +1,33 @@
+---
+import Doc from "~/layouts/Doc.astro";
+import { Content } from "~/guides/developers.md";
+import { TOOL_MAP } from "~/catalog/tools";
+import { HOSTED_TOOL_IDS, LOCAL_TOOL_IDS } from "~/api/surface";
+import { toolHref } from "~/catalog/tools";
+
+const hosted = new Set<string>(HOSTED_TOOL_IDS);
+const rows = LOCAL_TOOL_IDS.map((id) => TOOL_MAP[id]!);
+---
+<Doc
+  title="Use Tools anywhere"
+  description="Call Tools' PDF, Office and file tools from Claude, Cursor, VS Code and other AI assistants over MCP, from the command line with npm, or from any program with the HTTP API."
+  eyebrow="Developers"
+  lede="The tools on this site also work from your AI assistant, your terminal and your own software: an MCP server, an npm package and an HTTP API, all built on the same engine."
+>
+  <Content />
+  <h2 id="tool-list">Tool list</h2>
+  <p>The name in the first column is the MCP tool name, the CLI command and the API path.</p>
+  <table>
+    <thead><tr><th scope="col">Name</th><th scope="col">Tool</th><th scope="col">Hosted and API</th><th scope="col">npm</th></tr></thead>
+    <tbody>
+      {rows.map((t) => (
+        <tr>
+          <td><code>{t.id}</code></td>
+          <td><a href={toolHref(t.id)}>{t.name}</a></td>
+          <td>{hosted.has(t.id) ? "Yes" : "No"}</td>
+          <td>Yes</td>
+        </tr>
+      ))}
+    </tbody>
+  </table>
+</Doc>

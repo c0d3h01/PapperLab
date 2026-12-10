@@ -457,6 +457,27 @@
     border-radius: var(--radius-sm);
     background: var(--color-sunken-strong);
   }
+  .prose pre {
+    margin: var(--space-3) 0 var(--space-5);
+    padding: var(--space-3) var(--space-4);
+    overflow-x: auto;
+    border: var(--border-thin) solid var(--color-divider);
+    border-radius: var(--radius-md);
+    background: var(--color-sunken);
+    font-size: var(--text-sm);
+    line-height: 1.55;
+  }
+  .prose pre code {
+    padding: 0;
+    background: none;
+  }
+  /* Wide tables scroll inside the column on small screens instead of widening the page. */
+  @media (max-width: 40rem) {
+    .prose table {
+      display: block;
+      overflow-x: auto;
+    }
+  }
   .prose table {
     width: 100%;
     font-size: var(--text-sm);

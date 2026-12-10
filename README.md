@@ -34,6 +34,22 @@ The full details are in the [privacy policy](https://tools.harshalsawant.com/pri
 
 The [Studio](https://tools.harshalsawant.com/studio/) is a visual editor for editing, signing, organising, redacting and cropping, with undo and a signature pad.
 
+## Use it from AI assistants, scripts and other apps
+
+The same engine is available outside the browser. Setup for Claude, Cursor, VS Code, Windsurf and Codex is at [tools.harshalsawant.com/developers](https://tools.harshalsawant.com/developers/).
+
+| Way in | Address | Files |
+| --- | --- | --- |
+| MCP server (hosted) | `https://tools.harshalsawant.com/mcp` | Processed in memory on the server, never stored |
+| npm package: CLI and local MCP server | `npx -y @c0d3h01/tools` | Stay on your computer |
+| HTTP API with OpenAPI | `https://tools.harshalsawant.com/api/v1` | Processed in memory on the server, never stored |
+
+```sh
+claude mcp add --transport http tools https://tools.harshalsawant.com/mcp
+npx -y @c0d3h01/tools merge a.pdf b.pdf -o out
+curl -F file=@letter.docx -o letter.pdf https://tools.harshalsawant.com/api/v1/tools/word-to-pdf
+```
+
 ## Contributing
 
 Start with [CONTRIBUTING.md](CONTRIBUTING.md). How the code fits together is in [docs/architecture.md](docs/architecture.md), how to add a tool in [docs/adding-a-tool.md](docs/adding-a-tool.md), and the visual rules in [docs/design-system.md](docs/design-system.md).
