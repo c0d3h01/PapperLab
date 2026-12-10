@@ -340,6 +340,16 @@
     0 10px 24px -12px var(--pl-ink-a20);
   --shadow-press: inset 0 1px 0 var(--color-sheen);
 
+  /* Materials: chrome that content scrolls under (the header, the sticky
+     run and ask bars on phones) and the blur behind dialogs. People who ask
+     for less transparency or more contrast get solid surfaces instead, and
+     with more contrast an edge as well; see the end of this file. */
+  --material-page: color-mix(in srgb, var(--color-page) 86%, transparent);
+  --material-surface: color-mix(in srgb, var(--color-surface) 88%, transparent);
+  --material-blur: saturate(180%) blur(12px);
+  --material-edge: transparent;
+  --scrim-blur: blur(3px);
+
   /* Named layers instead of ad-hoc z-index numbers. */
   --layer-base: 0;
   --layer-raised: 1;
@@ -503,5 +513,25 @@
     --duration-base: 0ms;
     --duration-slow: 0ms;
     --duration-page: 0ms;
+  }
+}
+
+/* Solid materials for people who find translucency hard to read through,
+   and a visible edge too when they have asked for more contrast. */
+@media (prefers-reduced-transparency: reduce) {
+  :root {
+    --material-page: var(--color-page);
+    --material-surface: var(--color-surface);
+    --material-blur: none;
+    --scrim-blur: none;
+  }
+}
+@media (prefers-contrast: more) {
+  :root {
+    --material-page: var(--color-page);
+    --material-surface: var(--color-surface);
+    --material-blur: none;
+    --material-edge: var(--color-border-strong);
+    --scrim-blur: none;
   }
 }

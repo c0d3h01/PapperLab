@@ -350,7 +350,7 @@
   }
   .palette::backdrop {
     background: color-mix(in srgb, var(--color-chrome) 40%, transparent);
-    backdrop-filter: blur(4px);
+    backdrop-filter: var(--scrim-blur);
   }
 
   .palette__box {

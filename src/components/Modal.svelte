@@ -55,7 +55,7 @@
   }
   .modal::backdrop {
     background: color-mix(in srgb, var(--color-chrome) 50%, transparent);
-    backdrop-filter: blur(2px);
+    backdrop-filter: var(--scrim-blur);
     transition:
       opacity var(--duration-base) var(--ease-out),
       overlay var(--duration-base) allow-discrete,
