@@ -13,8 +13,10 @@ interface Props {
   jsonLd?: Record<string, unknown> | Record<string, unknown>[];
   /** Full-height workspace (Studio): tighter padding. */
   workspace?: boolean;
+  /** A single reading column: the header and footer narrow to match it. */
+  column?: boolean;
 }
-const { title, description, jsonLd, workspace = false } = Astro.props;
+const { title, description, jsonLd, workspace = false, column = false } = Astro.props;
 const fullTitle = title === "Tools" ? "Tools · PDF, image and file tools that run on your device" : `${title} · Tools`;
 const canonical = new URL(Astro.url.pathname, Astro.site).toString();
 const ogImage = new URL("/og.png", Astro.site).toString();
@@ -68,7 +70,7 @@ const ogImage = new URL("/og.png", Astro.site).toString();
       });
     </script>
   </head>
-  <body>
+  <body class:list={[column && "shell--column"]}>
     <a class="skip-link" href="#main">Skip to content</a>
     <Header />
     <ToolsDrawer />
