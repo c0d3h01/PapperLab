@@ -28,9 +28,10 @@
     padding: 0;
     border: 0;
     border-radius: var(--radius-lg);
-    background: var(--color-surface);
+    background: var(--material-thick);
+    backdrop-filter: var(--material-thick-blur);
     color: var(--color-text);
-    box-shadow: var(--shadow-float);
+    box-shadow: var(--shadow-float), var(--material-sheen);
     /* Enter and exit are CSS transitions on the native open state, so a
        closed dialog is closed at once and never lingers over the page. */
     --_from: translateY(6px) scale(0.97);

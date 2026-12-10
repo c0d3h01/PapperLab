@@ -72,27 +72,39 @@
     background: var(--material-page);
     backdrop-filter: var(--material-blur);
     border-bottom: var(--border-thin) solid transparent;
-    transition: border-color var(--duration-base) var(--ease-out);
+  }
+  /* Scroll edge: where content slides under the header it fades into the
+     material instead of meeting a hard line. The fade only shows once there
+     is content underneath, driven by scroll position, with no script. */
+  .header::after {
+    content: "";
+    position: absolute;
+    inset-inline: 0;
+    top: 100%;
+    height: var(--space-4);
+    background: linear-gradient(var(--material-page), transparent);
+    pointer-events: none;
+    opacity: 0;
   }
   @supports (animation-timeline: scroll()) {
-    /* The hairline appears once the page has scrolled, without a script. */
-    .header {
+    .header::after {
       animation: header-edge linear both;
       animation-timeline: scroll();
       animation-range: 0 24px;
     }
     @keyframes header-edge {
       to {
-        border-bottom-color: var(--color-divider);
+        opacity: 1;
       }
     }
   }
-  /* More contrast: the header always shows a strong edge, not a hairline
-     that only appears on scroll. */
+  /* More contrast: a strong solid edge instead of a fade. */
   @media (prefers-contrast: more) {
     .header {
-      animation: none;
       border-bottom-color: var(--material-edge);
+    }
+    .header::after {
+      display: none;
     }
   }
   .header__inner {
@@ -234,7 +246,8 @@
     z-index: var(--layer-dropdown);
     display: flex;
     flex-direction: column;
-    background: var(--color-surface);
+    background: var(--material-thick);
+    backdrop-filter: var(--material-thick-blur);
     outline: none;
     opacity: 0;
     transition:
@@ -426,7 +439,7 @@
       width: min(calc(var(--shell) + 2 * var(--gutter)) - 2 * var(--gutter), 100vw - 2 * var(--gutter));
       max-height: calc(100dvh - var(--topbar-h) - var(--space-8));
       border-radius: var(--radius-lg);
-      box-shadow: var(--shadow-float);
+      box-shadow: var(--shadow-float), var(--material-sheen);
       overflow: hidden;
       transform: translate(-50%, -6px) scale(0.99);
       transform-origin: top center;
@@ -468,7 +481,7 @@
       right: 0;
       bottom: 0;
       width: min(26rem, 100%);
-      box-shadow: var(--shadow-float);
+      box-shadow: var(--shadow-float), var(--material-sheen);
       transform: translateX(100%);
       opacity: 1;
       transition: transform var(--motion-move);

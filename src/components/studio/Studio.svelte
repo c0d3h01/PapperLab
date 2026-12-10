@@ -748,7 +748,9 @@
       margin: 0 var(--space-2) var(--space-2);
       border-radius: var(--radius-lg);
       overflow-x: auto;
-      box-shadow: var(--shadow-float);
+      background: var(--material-chrome);
+      backdrop-filter: var(--material-blur);
+      box-shadow: var(--shadow-float), var(--material-sheen);
     }
   }
   .dock__tool {
@@ -902,7 +904,9 @@
       max-height: min(70dvh, 36rem);
       padding-bottom: calc(var(--space-6) + env(safe-area-inset-bottom));
       border-radius: var(--radius-xl) var(--radius-xl) 0 0;
-      box-shadow: var(--shadow-float);
+      background: var(--material-thick);
+      backdrop-filter: var(--material-thick-blur);
+      box-shadow: var(--shadow-float), var(--material-sheen);
       transform: translateY(105%);
       visibility: hidden;
       transition: transform var(--motion-move), visibility 0s linear var(--spring-smooth-duration);
