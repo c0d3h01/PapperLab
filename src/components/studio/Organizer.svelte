@@ -31,9 +31,16 @@
     next.splice(to, 0, item!);
     order = next;
   }
+  // The angle on screen keeps counting past 360 so a turn from 270 to 0
+  // spins forward a quarter instead of back three quarters.
+  let spins = $state<Record<string, number>>({});
+  const norm = (a: number) => ((a % 360) + 360) % 360;
+  const shown = (s: Slot) => (spins[s.key] !== undefined && norm(spins[s.key]!) === s.rotate ? spins[s.key]! : s.rotate);
   function rotate(i: number, d: number) {
     onbegin();
-    order[i]!.rotate = (((order[i]!.rotate + d) % 360) + 360) % 360;
+    const s = order[i]!;
+    spins[s.key] = shown(s) + d;
+    s.rotate = norm(s.rotate + d);
   }
   function duplicate(i: number) {
     onbegin();
@@ -79,7 +86,7 @@
     >
       <div class="slot__thumb" style:height="{THUMB + 8}px">
         <!-- A square frame fits the page in either orientation. -->
-        <div style:transform="rotate({slot.rotate}deg)" class="slot__page">
+        <div style:transform="rotate({shown(slot)}deg)" class="slot__page">
           <PageView {pdf} index={slot.source} width={aspect >= 1 ? THUMB / aspect : THUMB} {aspect} label={`Page ${slot.source + 1}`} />
         </div>
       </div>
@@ -114,7 +121,7 @@
     border-radius: var(--radius-md);
     background: var(--color-surface);
     cursor: grab;
-    transition: border-color var(--duration-fast) var(--ease-out), opacity var(--duration-fast) var(--ease-out), transform var(--duration-fast) var(--ease-out);
+    transition: border-color var(--duration-fast) var(--ease-out), opacity var(--duration-fast) var(--ease-out), transform var(--motion-snappy);
   }
   .slot:hover {
     border-color: var(--color-border);
@@ -135,7 +142,8 @@
     overflow: hidden;
   }
   .slot__page {
-    transition: transform var(--duration-base) var(--ease-out);
+    /* Rotation settles with a little give, as a turned page would. */
+    transition: transform var(--spring-bouncy-duration) var(--spring-bouncy);
   }
   .slot__meta {
     display: flex;
