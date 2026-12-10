@@ -5,8 +5,12 @@
   *::before,
   *::after {
     box-sizing: border-box;
+    /* Declared on every element, not inherited: letter-spacing inherits as
+       a fixed length, and tracking has to follow each element's own size. */
+    letter-spacing: var(--tracking-optical);
   }
   html {
+    -webkit-tap-highlight-color: transparent;
     -webkit-text-size-adjust: 100%;
     text-size-adjust: 100%;
     scroll-behavior: smooth;
@@ -38,7 +42,6 @@
   button, input, select, textarea {
     font: inherit;
     color: inherit;
-    letter-spacing: inherit;
   }
   button {
     cursor: pointer;
@@ -64,6 +67,7 @@
     line-height: var(--leading-normal);
     -webkit-font-smoothing: antialiased;
     text-rendering: optimizeLegibility;
+    font-optical-sizing: auto;
     overflow-x: clip;
   }
 
