@@ -120,13 +120,18 @@ async function checkHeader(page, base, device, check) {
   }
 }
 
+// Motion runs on springs, which settle in their own time; wait for the
+// drawer's own transitions to finish instead of guessing a duration.
+const settled = (page) =>
+  page.waitForFunction(() => ![".drawer__panel", ".drawer__scrim"].some((s) => document.querySelector(s)?.getAnimations().some((a) => a.playState === "running")), null, { timeout: 3000 });
+
 /** The tools drawer: opens from the header, switches groups, links work, Escape closes it. */
 async function checkDrawer(page, base, device, check) {
   await page.goto(base + "/tools/merge/", { waitUntil: "networkidle" });
   const trigger = page.locator("[data-drawer-trigger]");
   await trigger.click();
   await page.waitForSelector('[data-drawer][data-state="open"]', { state: "attached" });
-  await page.waitForTimeout(450);
+  await settled(page);
   const open = await page.evaluate(() => {
     const panel = document.querySelector(".drawer__panel").getBoundingClientRect();
     return {
@@ -159,7 +164,7 @@ async function checkDrawer(page, base, device, check) {
   }
 
   await page.keyboard.press("Escape");
-  await page.waitForTimeout(450);
+  await page.waitForFunction(() => document.querySelector("[data-drawer]").hidden, null, { timeout: 3000 }).catch(() => {});
   const closed = await page.evaluate(() => ({
     hidden: document.querySelector("[data-drawer]").hidden,
     focus: document.activeElement?.hasAttribute("data-drawer-trigger"),
