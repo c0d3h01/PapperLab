@@ -70,7 +70,23 @@ async function fixtures() {
   const photoImg = await photoDoc.embedPng(await big.encode("png"));
   photoDoc.addPage([612, 792]).drawImage(photoImg, { x: 72, y: 500, width: 144, height: 144 });
   await writeFile(photo, await photoDoc.save());
-  return { scan, photo, csv, html, xlsx };
+  // A detailed camera-style JPEG at high quality, for the image tools.
+  const jpg = join(out, "camera.jpg");
+  const cam = createCanvas(1600, 1200);
+  const cg = cam.getContext("2d");
+  const grad = cg.createLinearGradient(0, 0, 1600, 1200);
+  grad.addColorStop(0, "#2a6f97");
+  grad.addColorStop(1, "#f4a261");
+  cg.fillStyle = grad;
+  cg.fillRect(0, 0, 1600, 1200);
+  for (let k = 0; k < 400; k++) {
+    cg.fillStyle = `hsl(${(k * 37) % 360} 60% ${30 + (k % 40)}%)`;
+    cg.beginPath();
+    cg.arc((k * 97) % 1600, (k * 53) % 1200, 6 + (k % 30), 0, Math.PI * 2);
+    cg.fill();
+  }
+  await writeFile(jpg, await cam.encode("jpeg", 97));
+  return { scan, photo, csv, html, xlsx, jpg };
 }
 
 /* ---------------------------------------------------------------- cases */
@@ -115,6 +131,12 @@ function cases(fx) {
     compare: { files: [pdf, form] },
     "fill-form": { files: [form], fillForm: true },
     "export-form": { files: [form] },
+    "compress-image": { files: [fx.jpg], keep: "image-compressed", maxRatio: 0.8 },
+    "resize-image": { files: [fx.jpg] },
+    "convert-image": { files: [fx.jpg, data("sample-image.png")] },
+    "crop-image": { files: [fx.jpg] },
+    "rotate-image": { files: [fx.jpg] },
+    "clean-image": { files: [fx.jpg] },
     summarize: {},
     translate: { expect: "unavailable" },
     edit: { studio: "edit" },
