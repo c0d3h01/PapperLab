@@ -36,7 +36,7 @@
     --_from: translateY(6px) scale(0.97);
     transition:
       opacity var(--duration-base) var(--ease-out),
-      transform var(--duration-base) var(--ease-out),
+      transform var(--motion-move),
       overlay var(--duration-base) allow-discrete,
       display var(--duration-base) allow-discrete;
   }

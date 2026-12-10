@@ -62,7 +62,7 @@
        transition retargets where keyframes would restart. */
     transition:
       opacity var(--duration-slow) ease,
-      transform var(--duration-slow) ease;
+      transform var(--motion-move);
     @starting-style {
       opacity: 0;
       transform: translateY(100%);

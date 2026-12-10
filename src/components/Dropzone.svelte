@@ -87,7 +87,7 @@
   .dropzone__sheets i:last-child {
     border: var(--border-thin) dashed var(--color-border-subtle);
     background: var(--color-surface);
-    transition: border-color var(--duration-fast) ease, background-color var(--duration-fast) ease, transform var(--duration-base) var(--ease-out);
+    transition: border-color var(--duration-fast) ease, background-color var(--duration-fast) ease, transform var(--motion-move);
   }
   .dropzone--over .dropzone__sheets i:last-child {
     border-style: solid;
@@ -104,7 +104,7 @@
     background: var(--color-sunken);
     color: var(--color-text);
     box-shadow: inset 0 0 0 1px var(--color-divider);
-    transition: background-color var(--duration-fast) ease, transform var(--duration-base) var(--ease-out);
+    transition: background-color var(--duration-fast) ease, transform var(--motion-move);
   }
   .dropzone--over .dropzone__badge {
     background: var(--color-marker);

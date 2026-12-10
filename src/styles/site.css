@@ -52,7 +52,7 @@
     transition: transform var(--duration-instant) var(--ease-out);
   }
   .brand__blade {
-    transition: transform var(--duration-base) var(--ease-out);
+    transition: transform var(--motion-move);
   }
   .brand:active .brand__mark {
     transform: scale(0.94);
@@ -165,7 +165,7 @@
     font: inherit;
     font-size: var(--text-sm);
     cursor: pointer;
-    transition: border-color var(--duration-fast) var(--ease-out), color var(--duration-fast) var(--ease-out), transform var(--duration-fast) var(--ease-out);
+    transition: border-color var(--duration-fast) var(--ease-out), color var(--duration-fast) var(--ease-out), transform var(--motion-snappy);
   }
   .search-trigger__text {
     min-width: 5rem;
@@ -213,7 +213,7 @@
   }
   .header__trigger .icon {
     transform: rotate(90deg);
-    transition: transform var(--duration-base) var(--ease-out);
+    transition: transform var(--motion-move);
   }
   .header__trigger[aria-expanded="true"] {
     color: var(--color-text);
@@ -239,12 +239,11 @@
     opacity: 0;
     transition:
       opacity var(--duration-fast) var(--ease-out),
-      transform var(--duration-fast) var(--ease-out);
+      transform var(--motion-snappy);
   }
   .drawer[data-state="open"] .drawer__panel {
     opacity: 1;
     transform: none;
-    transition-duration: var(--duration-base);
   }
   .drawer__scrim {
     position: fixed;
@@ -472,13 +471,10 @@
       box-shadow: var(--shadow-float);
       transform: translateX(100%);
       opacity: 1;
-      transition: transform var(--duration-base) var(--ease-drawer);
+      transition: transform var(--motion-move);
       /* Vertical drags scroll the list; horizontal ones reach the script,
          which lets the sheet be dragged back off to the right. */
       touch-action: pan-y;
-    }
-    .drawer[data-state="open"] .drawer__panel {
-      transition-duration: var(--duration-slow);
     }
     .drawer__body {
       flex: 1;
@@ -716,7 +712,7 @@
     background: var(--color-sunken-strong);
     opacity: 0;
     pointer-events: none;
-    transition: transform var(--duration-base) var(--ease-out), height var(--duration-base) var(--ease-out), opacity var(--duration-fast) var(--ease-out);
+    transition: transform var(--motion-move), height var(--duration-base) var(--ease-out), opacity var(--duration-fast) var(--ease-out);
   }
   .tool-list__glow[data-on="true"] {
     opacity: 1;
@@ -747,7 +743,7 @@
     color: var(--color-text);
     text-decoration: none;
     border-radius: var(--radius-md);
-    transition: transform var(--duration-fast) var(--ease-out);
+    transition: transform var(--motion-snappy);
   }
   .tool-row .icon {
     color: var(--color-text-muted);

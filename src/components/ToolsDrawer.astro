@@ -62,6 +62,7 @@ const groups = GROUPS.map((g) => ({ ...g, tools: TOOLS.filter((t) => t.group ===
 </div>
 
 <script>
+  import { springEasing } from "~/lib/spring";
   const drawer = document.querySelector<HTMLElement>("[data-drawer]");
   const trigger = document.querySelector<HTMLButtonElement>("[data-drawer-trigger]");
   if (drawer && trigger) {
@@ -102,7 +103,8 @@ const groups = GROUPS.map((g) => ({ ...g, tools: TOOLS.filter((t) => t.group ===
       trigger!.setAttribute("aria-expanded", "false");
       document.documentElement.removeAttribute("data-drawer-open");
       if (returnFocus) trigger!.focus({ preventScroll: true });
-      const ms = parseFloat(getComputedStyle(panel).transitionDuration) * 1000 || 0;
+      // Wait for the longest of the panel's transitions (a spring's settle).
+      const ms = Math.max(0, ...getComputedStyle(panel).transitionDuration.split(",").map((d) => parseFloat(d) * 1000 || 0));
       closing = window.setTimeout(() => {
         if (!isOpen()) drawer!.hidden = true;
       }, ms + 20);
@@ -131,7 +133,6 @@ const groups = GROUPS.map((g) => ({ ...g, tools: TOOLS.filter((t) => t.group ===
     const scrim = drawer.querySelector<HTMLElement>(".drawer__scrim")!;
     const still = matchMedia("(prefers-reduced-motion: reduce)");
     const SLOP = 10; // px of movement before deciding it is a horizontal drag
-    const DRAWER_SLOPE = 0.72 / 0.32; // initial slope of --ease-drawer
     type Drag = { id: number; x0: number; y0: number; base: number; x: number; decided: boolean; trail: { t: number; x: number }[] };
     let drag: Drag | null = null;
     let settle = 0;
@@ -159,10 +160,12 @@ const groups = GROUPS.map((g) => ({ ...g, tools: TOOLS.filter((t) => t.group ===
       const shut = d.x + project(v) > width / 2;
       const left = shut ? width - d.x : d.x;
       const toward = shut ? v : -v; // speed in the direction the sheet will travel
-      const fallback = parseFloat(getComputedStyle(document.documentElement).getPropertyValue("--duration-slow")) || 360;
-      // A duration whose opening speed matches the finger's, within reason.
-      const ms = still.matches ? 0 : toward > 50 ? Math.min(Math.max((left * DRAWER_SLOPE) / (toward / 1000), 120), 400) : fallback;
-      const curve = `${ms}ms var(--ease-drawer)`;
+      // A spring that leaves at the finger's speed, so there is no seam between
+      // dragging and animating. Snapping back is critically damped: an
+      // overshoot would pull the sheet off the screen's edge.
+      const spring = springEasing({ dampingRatio: shut ? 0.8 : 1, response: 0.3, velocity: toward / Math.max(left, 1) });
+      const ms = still.matches ? 0 : spring.ms;
+      const curve = `${ms}ms ${spring.easing}`;
       panel.style.transition = `transform ${curve}`;
       scrim.style.transition = `opacity ${curve}`;
       panel.style.transform = "";

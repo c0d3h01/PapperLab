@@ -770,7 +770,7 @@
     transition:
       background-color var(--duration-fast) var(--ease-out),
       color var(--duration-fast) var(--ease-out),
-      transform var(--duration-fast) var(--ease-out);
+      transform var(--motion-snappy);
     -webkit-tap-highlight-color: transparent;
   }
   .dock__tool:active {
@@ -905,12 +905,12 @@
       box-shadow: var(--shadow-float);
       transform: translateY(105%);
       visibility: hidden;
-      transition: transform var(--duration-base) var(--ease-out), visibility 0s linear var(--duration-base);
+      transition: transform var(--motion-move), visibility 0s linear var(--spring-smooth-duration);
     }
     .inspector--open {
       transform: none;
       visibility: visible;
-      transition: transform var(--duration-base) var(--ease-out);
+      transition: transform var(--motion-move);
     }
   }
   @media (min-width: 40rem) and (max-width: 71.99rem) {
