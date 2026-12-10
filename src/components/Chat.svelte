@@ -364,8 +364,9 @@
       margin-inline: calc(-1 * var(--space-2));
       padding: var(--space-2);
       border-radius: var(--radius-lg);
-      background: color-mix(in srgb, var(--color-surface) 90%, transparent);
-      backdrop-filter: blur(10px);
+      background: var(--material-surface);
+      backdrop-filter: var(--material-blur);
+      box-shadow: 0 0 0 var(--border-thin) var(--material-edge);
     }
     .chat__send span {
       display: none;
