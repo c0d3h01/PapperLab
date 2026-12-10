@@ -297,11 +297,20 @@
     font-weight: var(--weight-medium);
     text-align: left;
     cursor: pointer;
-    transition: border-color var(--duration-fast), background var(--duration-fast);
+    transition:
+      border-color var(--duration-fast) ease,
+      background-color var(--duration-fast) ease,
+      transform var(--duration-fast) var(--ease-out);
   }
-  .starter:hover {
-    border-color: var(--color-brass);
-    background: var(--color-brass-tint);
+  /* Hover only where a real pointer hovers; a tap would leave it stuck. */
+  @media (hover: hover) and (pointer: fine) {
+    .starter:hover {
+      border-color: var(--color-brass);
+      background: var(--color-brass-tint);
+    }
+  }
+  .starter:active {
+    transform: scale(0.98);
   }
   .starter :global(.icon) {
     margin-top: 0.15em;

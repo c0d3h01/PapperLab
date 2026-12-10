@@ -116,7 +116,7 @@
       <p class="label">Keep going with this file</p>
       <div class="continue__list">
         {#each next as t (t.id)}
-          <button class="chip" type="button" data-group={t.group} onclick={() => continueWith(t.id)}><Icon name={t.icon} size={16} /> {t.short}</button>
+          <button class="btn btn--ghost btn--sm" type="button" data-group={t.group} onclick={() => continueWith(t.id)}><Icon name={t.icon} size={16} /> {t.short}</button>
         {/each}
       </div>
     </div>
@@ -314,12 +314,6 @@
     display: flex;
     flex-wrap: wrap;
     gap: var(--space-2);
-  }
-  .continue__list :global(.chip) {
-    cursor: pointer;
-  }
-  .continue__list :global(.chip .icon) {
-    color: var(--_ink);
   }
   @keyframes seal-in {
     from {
