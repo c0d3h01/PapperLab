@@ -343,9 +343,10 @@
     padding: 0;
     border: 0;
     border-radius: var(--radius-xl);
-    background: var(--color-surface);
+    background: var(--material-thick);
+    backdrop-filter: var(--material-thick-blur);
     color: var(--color-text);
-    box-shadow: var(--shadow-float);
+    box-shadow: var(--shadow-float), var(--material-sheen);
     overflow: hidden;
   }
   .palette::backdrop {
@@ -428,7 +429,7 @@
     gap: var(--space-0-5);
     padding: var(--space-3);
     border-right: var(--border-thin) solid var(--color-divider);
-    background: var(--color-sunken);
+    background: color-mix(in srgb, var(--color-sunken) 60%, transparent);
     overflow-y: auto;
   }
   .palette__filter {

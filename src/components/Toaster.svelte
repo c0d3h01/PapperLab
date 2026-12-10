@@ -54,9 +54,10 @@
     gap: var(--space-3);
     padding: var(--space-1-5) var(--space-1-5) var(--space-1-5) var(--space-4);
     border-radius: var(--radius-md);
-    background: var(--color-inverse);
+    background: var(--material-dark);
+    backdrop-filter: var(--material-blur);
     color: var(--color-on-inverse);
-    box-shadow: var(--shadow-float);
+    box-shadow: var(--shadow-float), var(--material-sheen);
     font-size: var(--text-sm);
     /* A transition, not keyframes: toasts arrive in bursts, and a
        transition retargets where keyframes would restart. */

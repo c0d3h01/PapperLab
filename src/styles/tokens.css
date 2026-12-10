@@ -340,13 +340,25 @@
     0 10px 24px -12px var(--pl-ink-a20);
   --shadow-press: inset 0 1px 0 var(--color-sheen);
 
-  /* Materials: chrome that content scrolls under (the header, the sticky
-     run and ask bars on phones) and the blur behind dialogs. People who ask
-     for less transparency or more contrast get solid surfaces instead, and
-     with more contrast an edge as well; see the end of this file. */
-  --material-page: color-mix(in srgb, var(--color-page) 86%, transparent);
-  --material-surface: color-mix(in srgb, var(--color-surface) 88%, transparent);
-  --material-blur: saturate(180%) blur(12px);
+  /* Materials. Translucent layers float over content, and the bigger the
+     surface the thicker it reads: more opaque, more blur, deeper shadow.
+     - regular (--material-page, --material-surface): chrome that content
+       scrolls under, the header and the sticky run and ask bars.
+     - thick: floating surfaces, the tools sheet and menu, the palette,
+       dialogs and the Studio inspector.
+     - dark: small heads-up surfaces over anything, the toasts.
+     Never put one translucent layer on another. People who ask for less
+     transparency or more contrast get solid surfaces instead, and with more
+     contrast an edge as well; see the end of this file. */
+  --material-page: color-mix(in srgb, var(--color-page) 80%, transparent);
+  --material-surface: color-mix(in srgb, var(--color-surface) 82%, transparent);
+  --material-blur: saturate(180%) blur(20px);
+  --material-thick: color-mix(in srgb, var(--color-surface) 88%, transparent);
+  --material-thick-blur: saturate(180%) blur(32px);
+  --material-dark: color-mix(in srgb, var(--color-inverse) 86%, transparent);
+  --material-chrome: color-mix(in srgb, var(--color-chrome) 86%, transparent);
+  /* Light catching the top edge of a floating material. */
+  --material-sheen: inset 0 1px 0 var(--pl-paper-a10);
   --material-edge: transparent;
   --scrim-blur: blur(3px);
 
@@ -515,6 +527,7 @@
   --shadow-stack: var(--shadow-sheet);
   --shadow-page: 0 0 0 1px var(--color-edge), 0 10px 24px -12px rgb(0 0 0 / 0.7);
   --shadow-float: 0 0 0 1px var(--color-edge-strong), 0 24px 60px -24px rgb(0 0 0 / 0.85);
+  --material-sheen: inset 0 1px 0 var(--pl-paper-a7);
   --shadow-hover: 0 0 0 1px var(--color-edge-hover), 0 10px 28px -14px rgb(0 0 0 / 0.8);
   --shadow-press: inset 0 1px 0 rgb(255 255 255 / 0.5);
 
@@ -540,6 +553,10 @@
   :root {
     --material-page: var(--color-page);
     --material-surface: var(--color-surface);
+    --material-thick: var(--color-surface);
+    --material-thick-blur: none;
+    --material-dark: var(--color-inverse);
+    --material-chrome: var(--color-chrome);
     --material-blur: none;
     --scrim-blur: none;
   }
@@ -548,6 +565,10 @@
   :root {
     --material-page: var(--color-page);
     --material-surface: var(--color-surface);
+    --material-thick: var(--color-surface);
+    --material-thick-blur: none;
+    --material-dark: var(--color-inverse);
+    --material-chrome: var(--color-chrome);
     --material-blur: none;
     --material-edge: var(--color-border-strong);
     --scrim-blur: none;
