@@ -21,7 +21,7 @@ const pending = new Map<number, { resolve: (r: ToolResult) => void; reject: (e: 
 
 function getWorker(): Worker {
   if (worker) return worker;
-  worker = new Worker(new URL("./worker.ts", import.meta.url), { type: "module", name: "paperlab-tools" });
+  worker = new Worker(new URL("./worker.ts", import.meta.url), { type: "module", name: "tools-engine" });
   worker.onmessage = (event: MessageEvent<WorkerResponse>) => {
     const msg = event.data;
     const job = pending.get(msg.id);

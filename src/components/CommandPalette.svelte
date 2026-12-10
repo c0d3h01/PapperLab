@@ -126,7 +126,7 @@
 
   async function show() {
     if (open) return;
-    document.dispatchEvent(new CustomEvent("paperlab:palette-open"));
+    document.dispatchEvent(new CustomEvent("tools:palette-open"));
     open = true;
     query = "";
     group = null;

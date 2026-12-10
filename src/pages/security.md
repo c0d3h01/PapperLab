@@ -7,7 +7,7 @@ summary: Our best protection is the design itself. Your files are processed in y
 
 ## How Tools is built
 
-- **Processing on your device.** Every PDF tool runs in your browser tab. PDF.js, pdf-lib, qpdf (compiled to WebAssembly) and Tesseract run in web workers loaded from paperlab's own origin. The file is read from your disk into memory, and the result is offered to you as a download. It is never uploaded.
+- **Processing on your device.** Every PDF tool runs in your browser tab. PDF.js, pdf-lib, qpdf (compiled to WebAssembly) and Tesseract run in web workers loaded from this site's own origin. The file is read from your disk into memory, and the result is offered to you as a download. It is never uploaded.
 - **A static site.** The website is a set of static files served by Cloudflare. It has no accounts, no database and no stored user content.
 - **One small server.** A Cloudflare Worker answers only the optional features that need a server: AI answers and summaries, which receive extracted text and never the PDF, and web page capture, which receives a public URL. It stores nothing it is sent, and it limits how many requests each IP address can make.
 

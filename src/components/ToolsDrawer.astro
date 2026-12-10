@@ -242,7 +242,7 @@ const groups = GROUPS.map((g) => ({ ...g, tools: TOOLS.filter((t) => t.group ===
     panel.addEventListener("pointercancel", end);
 
     // Search takes over from the drawer.
-    document.addEventListener("paperlab:palette-open", () => close(false));
+    document.addEventListener("tools:palette-open", () => close(false));
     wide.addEventListener("change", () => close(false));
 
     for (const t of tabs) {
