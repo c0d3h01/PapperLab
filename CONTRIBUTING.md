@@ -1,6 +1,6 @@
-# Contributing to PaperLab
+# Contributing to Tools
 
-Thanks for helping. PaperLab's promise is simple: your files stay on your device. Every change is judged against that first.
+Thanks for helping. Tools' promise is simple: your files stay on your device. Every change is judged against that first.
 
 ## Before you start
 

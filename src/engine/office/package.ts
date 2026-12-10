@@ -82,7 +82,7 @@ export function hex(value: string | undefined): [number, number, number] | undef
   return [((n >> 16) & 255) / 255, ((n >> 8) & 255) / 255, (n & 255) / 255];
 }
 
-/** Image media types PaperLab can place: PNG and JPEG directly, others after conversion. */
+/** Image media types Tools can place: PNG and JPEG directly, others after conversion. */
 export function mediaFormat(bytes: Uint8Array): "png" | "jpg" | null {
   if (bytes[0] === 0x89 && bytes[1] === 0x50) return "png";
   if (bytes[0] === 0xff && bytes[1] === 0xd8) return "jpg";

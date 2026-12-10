@@ -1,5 +1,5 @@
 name: Accessibility problem
-description: Something on PaperLab is hard or impossible to use with your device or assistive technology.
+description: Something on Tools is hard or impossible to use with your device or assistive technology.
 labels: ["accessibility"]
 body:
   - type: markdown

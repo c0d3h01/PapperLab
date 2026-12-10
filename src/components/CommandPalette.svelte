@@ -38,9 +38,9 @@
 
   const PAGES: Item[] = [
     { key: "page-studio", href: "/studio/", name: "Studio", tagline: "Edit, sign, organise, black out and crop on the page", icon: "studio", page: "The Studio is one workspace for everything you do on the page: type, draw, sign, rearrange, redact and crop. Your file stays in this tab." },
-    { key: "page-tools", href: "/tools/", name: "All tools", tagline: "Browse every tool by job", icon: "tools", page: "Every PaperLab tool on one page, grouped by what you want to do, with a filter." },
-    { key: "page-privacy", href: "/privacy/", name: "Privacy policy", tagline: "What stays on your device and what doesn't", icon: "lock", page: "How PaperLab handles your files and data. In short: files are processed in your browser and never uploaded." },
-    { key: "page-about", href: "/about/", name: "About PaperLab", tagline: "Why it works this way and who builds it", icon: "book", page: "The principles behind PaperLab, how it works, and how to take part." },
+    { key: "page-tools", href: "/tools/", name: "All tools", tagline: "Browse every tool by job", icon: "tools", page: "Every Tools tool on one page, grouped by what you want to do, with a filter." },
+    { key: "page-privacy", href: "/privacy/", name: "Privacy policy", tagline: "What stays on your device and what doesn't", icon: "lock", page: "How Tools handles your files and data. In short: files are processed in your browser and never uploaded." },
+    { key: "page-about", href: "/about/", name: "About Tools", tagline: "Why it works this way and who builds it", icon: "book", page: "The principles behind Tools, how it works, and how to take part." },
   ];
   const RUNTIME: Record<string, string> = {
     device: "Runs on your device",
@@ -207,7 +207,7 @@
 <dialog
   bind:this={dialog}
   class="palette"
-  aria-label="Search PaperLab"
+  aria-label="Search Tools"
   onclose={() => (open = false)}
   onclick={(e) => {
     if (e.target === dialog) hide();

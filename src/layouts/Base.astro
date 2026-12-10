@@ -14,7 +14,7 @@ interface Props {
   workspace?: boolean;
 }
 const { title, description, jsonLd, workspace = false } = Astro.props;
-const fullTitle = title === "PaperLab" ? "PaperLab · PDF and image tools that run on your device" : `${title} · PaperLab`;
+const fullTitle = title === "Tools" ? "Tools · PDF, image and file tools that run on your device" : `${title} · Tools`;
 const canonical = new URL(Astro.url.pathname, Astro.site).toString();
 const ogImage = new URL("/og.png", Astro.site).toString();
 ---
@@ -36,11 +36,11 @@ const ogImage = new URL("/og.png", Astro.site).toString();
     <meta property="og:title" content={fullTitle} />
     <meta property="og:description" content={description} />
     <meta property="og:url" content={canonical} />
-    <meta property="og:site_name" content="PaperLab" />
+    <meta property="og:site_name" content="Tools" />
     <meta property="og:image" content={ogImage} />
     <meta property="og:image:width" content="1200" />
     <meta property="og:image:height" content="630" />
-    <meta property="og:image:alt" content="PaperLab: PDF and image tools that never upload your files." />
+    <meta property="og:image:alt" content="Tools: PDF, image and file tools that never upload anything." />
     <meta name="twitter:card" content="summary_large_image" />
     {jsonLd && <script type="application/ld+json" set:html={JSON.stringify(jsonLd)} />}
     <script is:inline>

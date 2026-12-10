@@ -1,6 +1,6 @@
 # Design principles: creative minimalism
 
-How PaperLab (and any site built from this repo) should look and feel. This is the thinking; [design-system.md](design-system.md) holds the tokens and components that carry it out.
+How Tools (and any site built from this repo) should look and feel. This is the thinking; [design-system.md](design-system.md) holds the tokens and components that carry it out.
 
 Creative minimalism is not "less stuff". It is a small number of strong decisions, held everywhere, with the rest stripped back so those decisions are what people remember.
 

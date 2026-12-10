@@ -1,6 +1,6 @@
-# Working on PaperLab
+# Working on Tools
 
-PaperLab is a set of PDF and image tools that run in the browser. Files are processed on the device; only the AI tools and HTML capture talk to a server. Keep it that way: a change that uploads a user's file is a bug.
+Tools is a set of PDF and image tools that run in the browser. Files are processed on the device; only the AI tools and HTML capture talk to a server. Keep it that way: a change that uploads a user's file is a bug.
 
 ## Commands
 

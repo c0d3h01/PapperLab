@@ -444,7 +444,7 @@ export const redact: ToolRun = async ([f], options, ctx) => {
     throw new ToolError("unsupported", `Redaction stopped: the result still contained a redacted value in ${leaks.join(", ")}. No file was produced, so nothing leaked.`);
   }
   const report = {
-    tool: "paperlab.redact",
+    tool: "tools.redact",
     document: f!.name,
     redactedAt: new Date().toISOString(),
     pages: rebuilt.map((p) => p + 1),

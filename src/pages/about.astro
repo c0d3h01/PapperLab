@@ -11,16 +11,16 @@ const stack = [
   ["AI", "Cloudflare Workers AI, running an open-weight model"],
 ];
 ---
-<Base title="About PaperLab" description="Why PaperLab exists, how it works, and who builds it.">
+<Base title="About Tools" description="Why Tools exists, how it works, and who builds it.">
   <article class="page page--column about-page">
     <header>
       <h1 class="page-title">About</h1>
-      <p class="lede">Most online PDF tools ask you to upload a contract, a medical letter or a tax return to someone else's server. PaperLab works the other way round: it sends the software to your browser, and your document never leaves your device.</p>
+      <p class="lede">Most online PDF tools ask you to upload a contract, a medical letter or a tax return to someone else's server. Tools works the other way round: it sends the software to your browser, and your document never leaves your device.</p>
     </header>
 
     <section aria-labelledby="how-title">
       <h2 id="how-title">How it works</h2>
-      <p>When you open a tool, your browser downloads PaperLab's engine, the same way it downloads any web page. When you choose a file, it's read into the tab's memory and processed there. The result is handed back to you as a download.</p>
+      <p>When you open a tool, your browser downloads Tools' engine, the same way it downloads any web page. When you choose a file, it's read into the tab's memory and processed there. The result is handed back to you as a download.</p>
       <p>{deviceCount} of the {TOOLS.length} tools work this way from start to finish. The rest are clearly labelled. AI tools send the document's extracted text, never the file, to Cloudflare Workers AI. Web capture sends a public web address so Cloudflare can render that page.</p>
       <p><a href="/privacy/">Read the privacy policy</a> or <a href="/security/">how we approach security</a>.</p>
     </section>
@@ -37,7 +37,7 @@ const stack = [
 
     <section aria-labelledby="built-title">
       <h2 id="built-title">Who builds it</h2>
-      <p>PaperLab was started by <a href="https://github.com/c0d3h01" rel="noopener">Harshal Sawant</a> and is developed in the open. It isn't owned by a company, and it doesn't sell data, show ads or track you. Anyone can help: <a href={SITE.newIssue} rel="noopener">report a bug</a>, <a href={SITE.discussions} rel="noopener">suggest a tool</a> or <a href="/sponsor/">sponsor the work</a>.</p>
+      <p>Tools was started by <a href="https://github.com/c0d3h01" rel="noopener">Harshal Sawant</a> and is developed in the open. It isn't owned by a company, and it doesn't sell data, show ads or track you. Anyone can help: <a href={SITE.newIssue} rel="noopener">report a bug</a>, <a href={SITE.discussions} rel="noopener">suggest a tool</a> or <a href="/sponsor/">sponsor the work</a>.</p>
       <dl class="about-stack">
         {stack.map(([k, v]) => <div><dt>{k}</dt><dd>{v}</dd></div>)}
       </dl>

@@ -180,7 +180,7 @@ export const extractImages: ToolRun = async ([f], options, ctx) => {
     const why = found.length
       ? skippedSmall
         ? `All ${found.length} images are smaller than ${minSize}px. Lower the size limit to include them.`
-        : "The images in this PDF use encodings PaperLab cannot export (CCITT fax or JBIG2)."
+        : "The images in this PDF use encodings that cannot be exported here (CCITT fax or JBIG2)."
       : "No raster images were found on the selected pages. Vector drawings are not images.";
     throw new ToolError("empty", why);
   }

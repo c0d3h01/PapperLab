@@ -28,7 +28,7 @@ async function fixtures() {
   const csv = join(out, "sample.csv");
   await writeFile(csv, "Item,Qty,Price\nPaper,10,4.50\nInk,2,19.99\nStaples,100,0.02\n");
   const html = join(out, "sample.html");
-  await writeFile(html, "<!doctype html><title>Sample</title><h1>Quarterly note</h1><p>PaperLab renders <strong>HTML</strong> on the device.</p><ul><li>One</li><li>Two</li></ul><table><tr><th>A</th><th>B</th></tr><tr><td>1</td><td>2</td></tr></table>");
+  await writeFile(html, "<!doctype html><title>Sample</title><h1>Quarterly note</h1><p>Tools renders <strong>HTML</strong> on the device.</p><ul><li>One</li><li>Two</li></ul><table><tr><th>A</th><th>B</th></tr><tr><td>1</td><td>2</td></tr></table>");
   const xlsx = join(out, "sample.xlsx");
   const sheet = `<?xml version="1.0" encoding="UTF-8"?><worksheet xmlns="http://schemas.openxmlformats.org/spreadsheetml/2006/main"><sheetData><row r="1"><c r="A1" t="inlineStr"><is><t>Region</t></is></c><c r="B1" t="inlineStr"><is><t>Sales</t></is></c></row><row r="2"><c r="A2" t="inlineStr"><is><t>North</t></is></c><c r="B2"><v>1200.5</v></c></row></sheetData></worksheet>`;
   await writeFile(
@@ -131,7 +131,7 @@ function cases(fx) {
     "extract-images": { allowEmpty: true },
     "page-numbers": {},
     watermark: {},
-    metadata: { fill: { title: "PaperLab e2e" }, waitFor: "#metadata-title" },
+    metadata: { fill: { title: "Tools e2e" }, waitFor: "#metadata-title" },
     protect: { fill: { userPassword: "s3cret" }, keep: "protected" },
     unlock: { from: "protected", password: "s3cret" },
     compare: { files: [pdf, form] },
@@ -213,7 +213,7 @@ async function runStudio(page, mode) {
     if (mode === "edit") {
       await page.locator('button[aria-label="Text"]').click();
       await page.mouse.click(...at(0.15, 0.1));
-      await page.keyboard.type("Edited in PaperLab");
+      await page.keyboard.type("Edited in Tools");
       await page.locator('button[aria-label="Rectangle"]').click();
       await page.mouse.move(...at(0.1, 0.3));
       await page.mouse.down();

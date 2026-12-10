@@ -1,8 +1,8 @@
 # Third-party notices
 
-PaperLab itself is licensed under the Apache License 2.0 (see `LICENSE`). The
+Tools itself is licensed under the Apache License 2.0 (see `LICENSE`). The
 components below are shipped to browsers as part of the site, or run in the
-Cloudflare Worker. Their own licenses apply to them, not to PaperLab's code.
+Cloudflare Worker. Their own licenses apply to them, not to Tools' code.
 Full license texts are included in each package in `node_modules` and in the
 built assets' license comments.
 
@@ -44,5 +44,5 @@ the default (`AI_MODEL` in `wrangler.jsonc`) is Meta Llama 3.3, under the Llama
 
 ## Icons
 
-The interface icons in `src/components/icons.ts` are original to PaperLab and
+The interface icons in `src/components/icons.ts` are original to Tools and
 licensed under Apache-2.0 with the rest of the project.

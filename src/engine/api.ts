@@ -1,7 +1,7 @@
 import { ToolError } from "./errors";
 
 /*
- * Client for the PaperLab Worker API (same origin, /api/*). Only AI text
+ * Client for the Tools Worker API (same origin, /api/*). Only AI text
  * and web capture go over the network; files themselves never do.
  */
 
@@ -32,7 +32,7 @@ export async function post(path: string, body: unknown, signal?: AbortSignal): P
     });
   } catch (e) {
     if ((e as Error)?.name === "AbortError") throw new ToolError("cancelled", "Cancelled.");
-    throw new ToolError("network", "Could not reach PaperLab's service. Check your connection.");
+    throw new ToolError("network", "Could not reach the Tools service. Check your connection.");
   }
   if (!res.ok) await failure(res);
   return res;

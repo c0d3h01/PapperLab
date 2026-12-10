@@ -3,7 +3,7 @@ import { version } from "../package.json";
 import { LIMITS, chatMessages, chatStream, summarize, translate } from "./ai";
 import { type AppEnv, GuardError, fail, num, oneOf, originGuard, publicURL, rateLimit, readJSON, str } from "./guard";
 
-// PaperLab's only server code. Static pages and every PDF operation are
+// Tools' only server code. Static pages and every PDF operation are
 // handled by the browser; this Worker exists for the three things a browser
 // cannot do alone: run a language model, and render a remote web page.
 
@@ -21,7 +21,7 @@ app.options("*", (c) => {
 app.get("/health", (c) =>
   c.json({
     ok: true,
-    service: "paperlab",
+    service: "tools",
     version,
     features: {
       ai: Boolean(c.env.AI),

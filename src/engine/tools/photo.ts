@@ -118,7 +118,7 @@ interface Decoded {
 async function decode(f: InputFile): Promise<Decoded> {
   if (typeof OffscreenCanvas === "undefined") throw new ToolError("unsupported", "Image tools need a browser.");
   const kind = sniffImage(f.bytes);
-  if (!kind) throw new ToolError("unsupported", `“${f.name}” is not an image PaperLab can read. Use JPG, PNG, WebP, GIF, BMP, TIFF or AVIF.`);
+  if (!kind) throw new ToolError("unsupported", `“${f.name}” is not an image these tools can read. Use JPG, PNG, WebP, GIF, BMP, TIFF or AVIF.`);
   return { input: f, kind, bitmap: await decodeBitmap(f.bytes, kind, f.name) };
 }
 
@@ -383,7 +383,7 @@ export const cleanImage: ToolRun = async (files, _options, ctx) => {
     throwIfAborted(ctx.signal);
     ctx.progress({ value: i / files.length, label: `Cleaning ${f.name}` });
     const kind = sniffImage(f.bytes);
-    if (!kind) throw new ToolError("unsupported", `“${f.name}” is not an image PaperLab can read.`);
+    if (!kind) throw new ToolError("unsupported", `“${f.name}” is not an image these tools can read.`);
     if (kind === "jpeg" || kind === "png" || kind === "webp") {
       const s = kind === "jpeg" ? stripJpeg(f.bytes) : kind === "png" ? stripPng(f.bytes) : stripWebp(f.bytes);
       describe(s.found).forEach((k) => kinds.add(k));

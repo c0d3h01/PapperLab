@@ -28,7 +28,7 @@
     if (picked.length > 1) tools = tools.filter((t) => t.multiple);
     tools.sort((a, b) => rank(a) - rank(b));
     suggestions = tools.slice(0, 9);
-    if (!suggestions.length) toast("PaperLab has no tool for that kind of file yet.", "warning");
+    if (!suggestions.length) toast("There is no tool for that kind of file yet.", "warning");
   }
   function rank(t: Tool) {
     const i = FEATURED.indexOf(t.id);

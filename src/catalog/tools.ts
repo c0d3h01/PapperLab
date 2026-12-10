@@ -1,7 +1,7 @@
 import type { Field, Group, GroupId, Option, Tool } from "./types";
 
 /*
- * The PaperLab tool catalog: the single source of truth for pages, forms,
+ * The tool catalog: the single source of truth for pages, forms,
  * search and the engine registry. Every field key here is read by the tool
  * implementation of the same id in src/engine/tools.
  */
@@ -154,7 +154,7 @@ export const TOOLS: Tool[] = [
     icon: "merge",
     tagline: "Combine documents without losing a page.",
     description:
-      "Drop two or more PDFs in the order you want them. PaperLab stitches them into one clean document and adds a bookmark for each source file.",
+      "Drop two or more PDFs in the order you want them. It stitches them into one clean document and adds a bookmark for each source file.",
     how: "Pages are copied object-for-object with pdf-lib, so text stays selectable and nothing is re-rendered.",
     accept: PDF_ACCEPT,
     multiple: true,
@@ -217,7 +217,7 @@ export const TOOLS: Tool[] = [
     group: "organize",
     icon: "remove",
     tagline: "Take out what does not belong.",
-    description: "Name the pages to delete and PaperLab rebuilds the document around them. Everything else stays exactly where it was.",
+    description: "Name the pages to delete and it rebuilds the document around them. Everything else stays exactly where it was.",
     how: "The remaining pages are copied into a fresh document, which also drops resources only the deleted pages used.",
     accept: PDF_ACCEPT,
     keywords: ["delete", "drop", "pages", "trim"],
@@ -289,7 +289,7 @@ export const TOOLS: Tool[] = [
     icon: "crop",
     tagline: "Trim margins, keep the content.",
     description: "Cut equal margins from every edge, or open the visual cropper to draw an exact region. Text is never re-rendered.",
-    how: "PaperLab sets each page's crop box; content outside it is hidden, not deleted. Use Redact to remove content for good.",
+    how: "It sets each page's crop box; content outside it is hidden, not deleted. Use Redact to remove content for good.",
     accept: PDF_ACCEPT,
     studio: "crop",
     keywords: ["trim", "margins", "cut", "white space"],
@@ -395,7 +395,7 @@ export const TOOLS: Tool[] = [
     group: "optimize",
     icon: "repair",
     tagline: "Rescue a file that will not open.",
-    description: "Rebuild broken cross-reference tables and damaged object streams. PaperLab reports which recovery path worked.",
+    description: "Rebuild broken cross-reference tables and damaged object streams. It reports which recovery path worked.",
     how: "qpdf, compiled to WebAssembly, reconstructs the file in your browser; pdf-lib is the fallback.",
     accept: PDF_ACCEPT,
     keywords: ["fix", "corrupt", "damaged", "recover", "broken"],
@@ -446,7 +446,7 @@ export const TOOLS: Tool[] = [
     tagline: "An archival copy built to last.",
     description:
       "Add the identification, sRGB output intent and metadata PDF/A requires. If fonts are missing, rasterise the pages for a copy that is guaranteed self-contained.",
-    how: "PaperLab checks every font. Fully embedded documents keep their text; others can be rendered to images at archival resolution.",
+    how: "It checks every font. Fully embedded documents keep their text; others can be rendered to images at archival resolution.",
     accept: PDF_ACCEPT,
     keywords: ["archive", "long term", "compliance", "iso", "preservation"],
     fields: [
@@ -570,7 +570,7 @@ export const TOOLS: Tool[] = [
     icon: "word",
     tagline: "DOCX in, tidy PDF out.",
     description: "Convert Word documents to PDF with headings, paragraphs, lists, tables, images and page breaks, set in selectable text.",
-    how: "PaperLab reads the DOCX XML and typesets it with embedded fonts. Complex layouts (floating shapes, text boxes) are simplified.",
+    how: "It reads the DOCX XML and typesets it with embedded fonts. Complex layouts (floating shapes, text boxes) are simplified.",
     accept: WORD_ACCEPT,
     keywords: ["docx", "word", "office", "document"],
     fields: [{ key: "paper", label: "Paper", type: "select", default: "auto", options: [{ value: "auto", label: "From document" }, ...DOC_PAPER], width: "half" }],
@@ -917,7 +917,7 @@ export const TOOLS: Tool[] = [
     group: "edit",
     icon: "metadata",
     tagline: "The details behind the document.",
-    description: "Read and rewrite title, author, subject, creator and keywords, or strip them all. PaperLab shows exactly what changed.",
+    description: "Read and rewrite title, author, subject, creator and keywords, or strip them all. It shows exactly what changed.",
     how: "The Info dictionary and XMP metadata are rewritten together so viewers agree.",
     accept: PDF_ACCEPT,
     special: "metadata",
@@ -1022,7 +1022,7 @@ export const TOOLS: Tool[] = [
     group: "security",
     icon: "compare",
     tagline: "See exactly what changed.",
-    description: "Place two versions side by side. PaperLab highlights changed pixels on every page and lists added and removed text with page numbers.",
+    description: "Place two versions side by side. It highlights changed pixels on every page and lists added and removed text with page numbers.",
     how: "Both files are rendered with pdf.js and diffed pixel by pixel; text is compared word by word.",
     accept: PDF_ACCEPT,
     multiple: true,
@@ -1055,7 +1055,7 @@ export const TOOLS: Tool[] = [
     group: "edit",
     icon: "form",
     tagline: "Fill AcroForms without a printer.",
-    description: "PaperLab reads the form and builds a proper input for each field: text, checkboxes, radio groups and lists. Values stay in the document.",
+    description: "It reads the form and builds a proper input for each field: text, checkboxes, radio groups and lists. Values stay in the document.",
     how: "Fields are read and written with pdf-lib, and their appearances regenerated so every viewer shows your values.",
     accept: PDF_ACCEPT,
     special: "fill-form",
@@ -1694,7 +1694,7 @@ export const TOOLS: Tool[] = [
     icon: "chat",
     tagline: "Ask the document a direct question.",
     description: "Get answers grounded in the document with page citations. The best-matching passages are found on this device; only those are sent to the model.",
-    how: "PaperLab indexes the text locally with BM25, then sends the top passages and your question to Workers AI.",
+    how: "It indexes the text locally with BM25, then sends the top passages and your question to Workers AI.",
     accept: PDF_ACCEPT,
     runtime: "ai",
     special: "chat",

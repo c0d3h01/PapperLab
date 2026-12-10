@@ -1,6 +1,6 @@
 {
-  "name": "PaperLab: PDF tools on your device",
-  "short_name": "PaperLab",
+  "name": "Tools: PDF tools on your device",
+  "short_name": "Tools",
   "description": "PDF tools that run in your browser: merge, split, compress, convert, edit, sign, redact, OCR and ask documents questions.",
   "start_url": "/",
   "scope": "/",

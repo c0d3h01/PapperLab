@@ -18,7 +18,7 @@ const faqs = [
     q: "Are my files uploaded anywhere?",
     a: `No. ${deviceCount} of the ${TOOLS.length} tools run entirely in your browser tab: the file is read into memory, processed there and handed back as a download. The AI tools send extracted text, never the file, and they are labelled “AI” wherever they appear.`,
   },
-  { q: "Is it really free?", a: "Yes. There is no account, no trial, no watermark and no file-size paywall. PaperLab is open source under the Apache 2.0 licence and is funded by sponsors." },
+  { q: "Is it really free?", a: "Yes. There is no account, no trial, no watermark and no file-size paywall. Tools is open source under the Apache 2.0 licence and is funded by sponsors." },
   { q: "Does it work offline?", a: "Partly. Once a tool has loaded, processing needs no connection. You still need one to open the site, and OCR fetches its language data the first time you use each language." },
   { q: "How large a file can it handle?", a: "As large as your device's memory allows. Hundreds of pages are fine on a laptop; very large scans are best handled on a desktop rather than a phone." },
   { q: "Can I use it at work?", a: "Yes. Documents never leave the device, which avoids the main risk of online PDF services. Check your organisation's own rules, and avoid the AI tools for text you can't share." },
@@ -27,7 +27,7 @@ const jsonLd = [
   {
     "@context": "https://schema.org",
     "@type": "WebApplication",
-    name: "PaperLab",
+    name: "Tools",
     applicationCategory: "UtilitiesApplication",
     operatingSystem: "Any (web browser)",
     description: "Free PDF and image tools that run in your browser: merge, split, compress, convert, edit, sign, redact, OCR, resize and clean photos.",
@@ -43,10 +43,10 @@ const jsonLd = [
   },
 ];
 ---
-<Base title="PaperLab" description={`${TOOLS.length} free PDF and image tools that run in your browser. Merge, compress, convert, sign and redact PDFs, or shrink and clean photos, without uploading anything.`} {jsonLd}>
+<Base title="Tools" description={`${TOOLS.length} free PDF and image tools that run in your browser. Merge, compress, convert, sign and redact PDFs, or shrink and clean photos, without uploading anything.`} {jsonLd}>
   <div class="page page--column home">
     <section class="home__intro reveal" aria-labelledby="home-title">
-      <h1 class="home__title" id="home-title">PDF and image tools that never upload your files.</h1>
+      <h1 class="home__title" id="home-title">PDF, image and file tools that never upload anything.</h1>
       <p class="home__lede">
         {TOOLS.length} free tools that run in your browser. Merge, compress, convert, sign and redact PDFs, or shrink, crop and clean photos. No account, no watermark.
       </p>

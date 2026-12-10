@@ -141,7 +141,7 @@ export function sniffFile(b: Uint8Array, declared?: string): { ext: string; mime
 
 /**
  * Offset of the first syntax error in `text`, or -1 when it is valid JSON.
- * Engines don't always report a position, so PaperLab finds it itself.
+ * Engines don't always report a position, so it is found here.
  */
 export function jsonErrorOffset(text: string): number {
   let i = 0;

@@ -1,6 +1,6 @@
 # Architecture
 
-PaperLab is a static Astro site with Svelte islands. All document and image work happens in the browser. A small Cloudflare Worker serves the site and answers `/api` for the few features that need a server.
+Tools is a static Astro site with Svelte islands. All document and image work happens in the browser. A small Cloudflare Worker serves the site and answers `/api` for the few features that need a server.
 
 ```
  catalog (what tools exist)          engine (what tools do)
@@ -50,7 +50,7 @@ Errors are `ToolError`s with a stable `code` and a message written for the perso
 | `pdf/` | Opening and saving with passwords, page geometry, image discovery and decoding, content-stream reading, outlines (bookmarks) carried through merge and split. |
 | `office/` | DOCX, PPTX and XLSX reading and writing. |
 | `text/` | Reading order and structure from pdf.js text items (columns, headings, tables). |
-| `layout/` | Text flow for documents PaperLab writes. |
+| `layout/` | Text flow for documents Tools writes. |
 | `util/` | Files and names, page ranges, image sniffing and decoding, lossless metadata stripping, XML. |
 
 Keep helpers pure where possible. Pure code runs in Vitest under Node; anything that needs `OffscreenCanvas` is only tested end to end.
@@ -82,7 +82,7 @@ Keep helpers pure where possible. Pure code runs in Vitest under Node; anything 
 
 ## Assets
 
-`npm run vendor` copies runtime assets from npm packages into `public/vendor` (generated, not committed): the pdf.js worker, CMaps and standard fonts, tesseract core and language data, qpdf WebAssembly and document fonts. Everything is served from PaperLab's own origin, so the Content Security Policy can stay strict.
+`npm run vendor` copies runtime assets from npm packages into `public/vendor` (generated, not committed): the pdf.js worker, CMaps and standard fonts, tesseract core and language data, qpdf WebAssembly and document fonts. Everything is served from Tools' own origin, so the Content Security Policy can stay strict.
 
 `npm run assets` renders the favicon set, the social image and the product screenshots from the built site.
 

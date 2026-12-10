@@ -1,19 +1,19 @@
 ---
 layout: ../layouts/Legal.astro
 title: Terms of use
-description: The terms that apply when you use the PaperLab website and its tools.
-summary: These terms cover your use of the hosted PaperLab website. The source code itself is licensed separately under the Apache License 2.0.
+description: The terms that apply when you use the Tools website and its tools.
+summary: These terms cover your use of the hosted Tools website. The source code itself is licensed separately under the Apache License 2.0.
 ---
 
 ## 1. About these terms
 
-These terms of use ("Terms") apply to the PaperLab website and the tools, pages and API it provides (together, the "Service"). The Service is provided by the PaperLab project, maintained by Harshal Sawant and contributors ("we", "us"). By using the Service you agree to these Terms. If you do not agree, do not use the Service.
+These terms of use ("Terms") apply to the Tools website and the tools, pages and API it provides (together, the "Service"). The Service is provided by the Tools project, maintained by Harshal Sawant and contributors ("we", "us"). By using the Service you agree to these Terms. If you do not agree, do not use the Service.
 
 If you use the Service on behalf of an organisation, you confirm that you are allowed to accept these Terms for it.
 
 ## 2. The Service
 
-PaperLab provides tools to merge, split, convert, edit, sign, redact and otherwise work with documents. Most tools run entirely in your browser. A few optional features use online services, as described in the [Privacy policy](/privacy/).
+Tools provides tools to merge, split, convert, edit, sign, redact and otherwise work with documents. Most tools run entirely in your browser. A few optional features use online services, as described in the [Privacy policy](/privacy/).
 
 The Service is free. We may add, change or remove features, and we may suspend or stop the hosted Service at any time, for example for maintenance or if it becomes impractical to run. Because the code is open source, you can always run your own copy.
 
@@ -35,13 +35,13 @@ The AI Summarizer, Translate PDF and Ask a PDF tools use machine-learning models
 
 ## 6. Redaction, signatures and security features
 
-PaperLab's redaction tool rebuilds every page that contains a redaction as an image, so none of the original text or content on that page survives (and text on those pages is no longer selectable). Its protection tool applies standard PDF encryption. You are responsible for checking that a redacted or protected document meets your needs before you share it. A signature added with PaperLab is a visual signature with an optional certificate page. It is not a qualified electronic signature, and whether it is legally sufficient for a particular purpose depends on the law and the parties involved.
+Tools' redaction tool rebuilds every page that contains a redaction as an image, so none of the original text or content on that page survives (and text on those pages is no longer selectable). Its protection tool applies standard PDF encryption. You are responsible for checking that a redacted or protected document meets your needs before you share it. A signature added with Tools is a visual signature with an optional certificate page. It is not a qualified electronic signature, and whether it is legally sufficient for a particular purpose depends on the law and the parties involved.
 
 ## 7. Open-source software
 
-PaperLab's source code is licensed under the [Apache License 2.0](https://github.com/c0d3h01/PapperLab/blob/main/LICENSE), and it includes third-party components under their own licences, listed on the [Open-source licences](/licenses/) page. Those licences, not these Terms, govern your use of the code. These Terms govern your use of the hosted Service.
+Tools' source code is licensed under the [Apache License 2.0](https://github.com/c0d3h01/tools/blob/main/LICENSE), and it includes third-party components under their own licences, listed on the [Open-source licences](/licenses/) page. Those licences, not these Terms, govern your use of the code. These Terms govern your use of the hosted Service.
 
-The PaperLab name and logo identify this project. You may use them to refer to PaperLab, but not in a way that suggests that your product, fork or service is the official PaperLab or is endorsed by us.
+The Tools name and logo identify this project. You may use them to refer to Tools, but not in a way that suggests that your product, fork or service is the official Tools or is endorsed by us.
 
 ## 8. Sponsorship
 
@@ -63,7 +63,7 @@ Nothing in these Terms excludes or limits liability that cannot be excluded or l
 
 ## 12. Changes to these Terms
 
-We may update these Terms from time to time. We will change the date at the top of this page, and record substantial changes in the project's [release notes](https://github.com/c0d3h01/PapperLab/releases). If you keep using the Service after a change takes effect, the updated Terms apply.
+We may update these Terms from time to time. We will change the date at the top of this page, and record substantial changes in the project's [release notes](https://github.com/c0d3h01/tools/releases). If you keep using the Service after a change takes effect, the updated Terms apply.
 
 ## 13. Ending your use
 
@@ -75,4 +75,4 @@ If any part of these Terms is found unenforceable, the rest remains in effect. O
 
 ## 15. Contact
 
-Questions about these Terms can be raised by [opening an issue](https://github.com/c0d3h01/PapperLab/issues/new/choose) on GitHub.
+Questions about these Terms can be raised by [opening an issue](https://github.com/c0d3h01/tools/issues/new/choose) on GitHub.

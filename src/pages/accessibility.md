@@ -1,8 +1,8 @@
 ---
 layout: ../layouts/Legal.astro
 title: Accessibility statement
-description: How PaperLab works towards WCAG 2.2 AA, the known limitations, and how to tell us about a barrier.
-summary: PaperLab should work for everyone, whatever device, browser or assistive technology you use. This statement covers what we've done, where we fall short, and how to tell us about a problem.
+description: How Tools works towards WCAG 2.2 AA, the known limitations, and how to tell us about a barrier.
+summary: Tools should work for everyone, whatever device, browser or assistive technology you use. This statement covers what we've done, where we fall short, and how to tell us about a problem.
 ---
 
 ## Our target
@@ -17,13 +17,13 @@ We aim to meet the [Web Content Accessibility Guidelines (WCAG) 2.2](https://www
 - **Text and zoom.** Text uses relative sizes and can be zoomed to 200% without loss of content. Layouts reflow down to a 320-pixel-wide screen without scrolling sideways, except in the document viewer, where a wide page can scroll.
 - **Touch.** Touch targets are at least 24 by 24 pixels, and most are 40 pixels or more. Nothing requires a complex gesture: every drag action, such as moving a mark or reordering pages, also has buttons.
 - **Motion.** If you ask your system for reduced motion, animations and smooth scrolling are turned off.
-- **Theme.** PaperLab follows your system's light or dark setting, and you can change it with the theme button.
+- **Theme.** Tools follows your system's light or dark setting, and you can change it with the theme button.
 
 ## Known limitations
 
 - **Drawn signatures need a pointer.** Drawing a signature needs a mouse, pen or finger. You can type your name or upload an image of your signature instead.
 - **Placing marks precisely.** Placing a mark in the Studio is easiest with a pointer. Once a mark is placed, you can move it with the arrow keys.
-- **PDFs you create aren't tagged.** Files made by PaperLab don't include the tag structure that screen readers use to read PDFs. Text in them can still be selected and read aloud, except on pages rebuilt as images by redaction or flattening.
+- **PDFs you create aren't tagged.** Files made by Tools don't include the tag structure that screen readers use to read PDFs. Text in them can still be selected and read aloud, except on pages rebuilt as images by redaction or flattening.
 - **Page previews.** The page thumbnails in the Organizer and Studio are images. They're labelled with the page number, not the page's content.
 - **Scanned documents.** A scanned PDF is a set of images until you run OCR on it. OCR results can contain errors, so check important text.
 
@@ -35,7 +35,7 @@ Automated tests run on every change. They check colour contrast for every text a
 
 ## Tell us about a barrier
 
-If something on PaperLab doesn't work for you, [open an issue on GitHub](https://github.com/c0d3h01/PapperLab/issues/new/choose) and choose "Accessibility problem". Tell us:
+If something on Tools doesn't work for you, [open an issue on GitHub](https://github.com/c0d3h01/tools/issues/new/choose) and choose "Accessibility problem". Tell us:
 
 - the page or tool, and what you were trying to do;
 - the device, browser and any assistive technology you use;

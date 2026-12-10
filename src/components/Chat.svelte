@@ -113,9 +113,9 @@
   }
 
   function transcript() {
-    const lines = [`# ${file?.name ?? "Document"} — PaperLab chat`, ""];
+    const lines = [`# ${file?.name ?? "Document"} — Tools chat`, ""];
     for (const m of messages) {
-      lines.push(`**${m.role === "user" ? "You" : "PaperLab"}:** ${m.content}`);
+      lines.push(`**${m.role === "user" ? "You" : "Assistant"}:** ${m.content}`);
       if (m.sources?.length) lines.push(`_Pages: ${m.sources.join(", ")}_`);
       lines.push("");
     }
@@ -151,7 +151,7 @@
       {/if}
       {#each messages as m, i (i)}
         <article class={["msg", `msg--${m.role}`, m.error && "msg--error"]}>
-          <span class="msg__who">{m.role === "user" ? "You" : m.local ? "From the document (AI unavailable)" : "PaperLab"}</span>
+          <span class="msg__who">{m.role === "user" ? "You" : m.local ? "From the document (AI unavailable)" : "Assistant"}</span>
           {#if m.role === "assistant" && !m.content && streaming}
             <span class="typing" aria-label="Thinking"><span></span><span></span><span></span></span>
           {:else}
