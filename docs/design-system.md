@@ -53,13 +53,13 @@ One family: the platform's system font (`system-ui`, San Francisco, Segoe UI, Ro
 
 ## The mark
 
-The mark is the "dog-ear": a P whose top corner is folded back like the corner of a page, on a rounded ink tile. It is drawn on a 64-unit grid with 9-unit strokes (stem, bowl walls and fold), a 9.5-unit bowl radius and a 4-unit counter radius, set one unit left of centre.
+The mark is the "T-square": the letter T drawn as the drafting tool, a head bar across the top and a ruled blade down the middle with alternating long and short ticks, on a rounded ink tile. It sits on a 64-unit grid: the tile has a 15-unit radius, the head is 40 by 11 units at y 13, and the blade is 11 units wide from y 26 to 51, with ticks cut from its right edge.
 
-- **Sources:** `public/favicon.svg` (it switches to the light tile in a dark system theme) and `src/components/Logo.astro` (the same shapes on a 32-unit grid, coloured with theme tokens). `npm run assets` renders the PNG icons and the share image from the favicon, so change the shapes there.
-- **Colours:** ink tile, paper P, `#A3A3A3` fold in light; `#EDEDED` tile, `#0A0A0A` P, `#5E5E5E` fold in dark. Never a brand colour.
-- **Lockup:** the mark, a gap of one fold width, then "Tools" in the system font at semibold with -0.025em tracking. Keep one fold width of clear space around it.
-- **Motion:** on hover (fine pointers only) the fold grows 22% from its inner corner over `--duration-base`, as if the page peels up; on press the mark scales to 0.94.
-- **Don't:** recolour, rotate, outline or stretch it, or bring back the old page-with-lines icon.
+- **Sources:** `public/favicon.svg` (it switches to the light tile in a dark system theme) and `src/components/Logo.astro` (the same shapes, coloured with theme tokens). `npm run assets` renders the PNG icons and the share image from the favicon, so change the shapes there and keep the `head` and `blade` classes.
+- **Colours:** ink tile and paper T in light; `#EDEDED` tile and `#0A0A0A` T in dark. Never a brand colour.
+- **Lockup:** the mark, a gap of a quarter of its width, then "tools" in lower case, system font, semibold, -0.025em tracking. Keep half the head's height of clear space around it.
+- **Motion:** on hover (fine pointers only) the blade slides down 4 units over `--duration-base`, like a ruler being drawn; on press the mark scales to 0.94.
+- **Don't:** recolour, rotate, outline or stretch it, or add more ticks.
 
 ## Motion
 

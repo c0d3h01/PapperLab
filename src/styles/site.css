@@ -46,23 +46,20 @@
     height: 1.75rem;
     flex: none;
   }
-  /* The dog-ear lifts a little when the pointer reaches the logo, and the
-     mark gives on press. The flap grows from its inner corner, so it reads
-     as the page corner peeling up. */
+  /* The T-square adjusts: on hover the blade slides down out of the head,
+     like a ruler being set; the mark gives on press. */
   .brand__mark {
     transition: transform var(--duration-instant) var(--ease-out);
   }
-  .brand__fold {
-    transform-box: view-box;
-    transform-origin: 19px 11px;
+  .brand__blade {
     transition: transform var(--duration-base) var(--ease-out);
   }
   .brand:active .brand__mark {
     transform: scale(0.94);
   }
   @media (hover: hover) and (pointer: fine) {
-    .brand:hover .brand__fold {
-      transform: scale(1.22);
+    .brand:hover .brand__blade {
+      transform: translateY(4px);
     }
   }
 

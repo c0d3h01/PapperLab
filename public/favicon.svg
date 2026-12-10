@@ -1,6 +1,6 @@
 <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64">
-  <style>@media (prefers-color-scheme: dark){.t{fill:#ededed}.p{fill:#0a0a0a}.f{fill:#5e5e5e}}</style>
+  <style>@media (prefers-color-scheme: dark){.t{fill:#ededed}.m{fill:#0a0a0a}}</style>
   <rect class="t" width="64" height="64" rx="15" fill="#111111"/>
-  <path class="p" fill="#ffffff" fill-rule="evenodd" d="M18 13H38L47 22V29.5A9.5 9.5 0 0 1 37.5 39H27V51H18ZM27 22H34A4 4 0 0 1 34 30H27Z"/>
-  <path class="f" fill="#a3a3a3" d="M38 13V22H47Z"/>
+  <path class="m head" fill="#ffffff" d="M12 13H52V24H12Z"/>
+  <path class="m blade" fill="#ffffff" fill-rule="evenodd" d="M26.5 26H37.5V51H26.5ZM31 29.5H37.5V31.5H31ZM34 34H37.5V35.5H34ZM31 38H37.5V40H31ZM34 42.5H37.5V44H34ZM31 46.5H37.5V48.5H31Z"/>
 </svg>
