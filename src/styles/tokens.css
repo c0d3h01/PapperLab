@@ -1,15 +1,15 @@
 /* ==========================================================================
-   PaperLab design tokens — "Drafting desk"
+   PaperLab design tokens — "Impeccable"
    --------------------------------------------------------------------------
-   A drafting desk with three pens on it. Warm paper for the desk, white
-   sheets that lift off it with layered, translucent shadows (no solid
-   borders), and three inks with fixed jobs:
-     graphite   every action and every word you read;
-     highlighter what is selected, active or ready to take a file;
-     blue pen    measurements and margin notes: how the thing works.
-   Archivo, wide and heavy, letters the headlines like a title block; Inter
-   carries everything you read or press; Caveat is the hand that annotates.
-   Motion is fast and ease-out.
+   A graphic, editorial-poster system: warm cream sheets, confident ink, an
+   amber brand colour and burnt-orange bands that set the rhythm of a page.
+     amber        primary actions, selection, "this one";
+     burnt orange secondary: full-bleed bands, focus, annotations;
+     ink #111827  every word you read.
+   Chakra Petch sets everything, display to body; JetBrains Mono sets small
+   uppercase labels and code. Spacing runs 4/8/12/16/24/32 and the UI type
+   scale 12/14/16/20/24/32. Motion is fast and ease-out.
+   Full guide: docs/design-system.md.
 
    Three tiers. Components may only use tiers 2 and 3.
 
@@ -31,62 +31,71 @@
   /* Neutrals (light): paper greys, the faintest warm cast so white sheets
      read as paper on a desk rather than boxes on a screen. */
   --pl-white: #ffffff;
-  --pl-grey-25: #fcfbf8;
-  --pl-grey-50: #f5f4ef;
-  --pl-grey-100: #ecebe4;
-  --pl-grey-150: #e2e0d8;
-  --pl-grey-200: #d5d3ca;
-  --pl-grey-400: #8a8a93;
-  --pl-grey-500: #6b6b74;
-  --pl-grey-600: #54545c;
-  --pl-grey-700: #3c3c43;
-  --pl-grey-800: #26262b;
-  --pl-grey-900: #17171b;
+  --pl-grey-25: #fdfaf3;
+  --pl-grey-50: #faf5eb;
+  --pl-grey-100: #f3eadb;
+  --pl-grey-150: #eadfcb;
+  --pl-grey-200: #ddd0b8;
+  --pl-grey-400: #9a8f7e;
+  --pl-grey-500: #8c8273;
+  --pl-grey-600: #4b5563;
+  --pl-grey-700: #374151;
+  --pl-grey-800: #1f2937;
+  --pl-grey-900: #111827;
 
   /* Neutrals (dark) */
-  --pl-night-0: #0b0b0d;
-  --pl-night-1: #131316;
-  --pl-night-2: #1a1a1e;
-  --pl-night-3: #232328;
-  --pl-night-rule-1: #2b2b31;
-  --pl-night-rule-2: #6f6f79;
-  --pl-night-text-1: #ededf0;
-  --pl-night-text-2: #c8c8ce;
-  --pl-night-text-3: #a6a6ae;
-  --pl-night-text-4: #96969f;
+  --pl-night-0: #0b0e14;
+  --pl-night-1: #111827;
+  --pl-night-2: #172033;
+  --pl-night-3: #1f2937;
+  --pl-night-rule-1: #2a3445;
+  --pl-night-rule-2: #7c8594;
+  --pl-night-text-1: #f3f4f6;
+  --pl-night-text-2: #d1d5db;
+  --pl-night-text-3: #a3aab6;
+  --pl-night-text-4: #9ca3af;
 
   /* Ink: the pen every action is written in */
-  --pl-ink: #17171b;
-  --pl-ink-hover: #34343b;
-  --pl-ink-night: #f1f1f3;
+  --pl-ink: #111827;
+  --pl-ink-hover: #1f2937;
+  --pl-ink-night: #f3f4f6;
   --pl-ink-night-hover: #ffffff;
 
   /* Marker: the highlighter. Fills only; never text on a light page. */
-  --pl-marker: #ffd23f;
-  --pl-marker-soft: #fff1b8;
-  --pl-marker-wash: #fff8dc;
-  --pl-marker-text: #7a5500;
-  --pl-marker-night: #ffd23f;
-  --pl-marker-night-text: #ffdb66;
+  --pl-marker: #cc8800;
+  --pl-marker-soft: #f7e3b0;
+  --pl-marker-wash: #fcf1d6;
+  --pl-marker-text: #8a5c00;
+  --pl-marker-night: #f0a92b;
+  --pl-marker-night-text: #fbbf24;
 
   /* Kept for success states and the organize group */
-  --pl-green-50: #eaf6f0;
-  --pl-green-500: #12936a;
-  --pl-green-700: #086345;
-  --pl-green-night: #3fcf98;
+  --pl-green-50: #e8f6ec;
+  --pl-green-500: #16a34a;
+  --pl-green-700: #15803d;
+  --pl-green-night: #4ade80;
 
   /* Signals */
-  --pl-red: #b42318;
-  --pl-red-night: #ff8a7a;
-  --pl-amber: #f5a524;
-  --pl-amber-text: #8a4b00;
-  --pl-amber-night: #f7b85f;
+  --pl-red: #b91c1c;
+  --pl-red-night: #f87171;
+  --pl-amber: #d97706;
+  --pl-amber-text: #b45309;
+  --pl-amber-night: #fbbf24;
   --pl-blue: #2459e0;
   --pl-blue-night: #8fb2ff;
   /* Blue pen: drafting lines and margin notes. */
-  --pl-pen: #2459e0;
-  --pl-pen-wash: #e8eefc;
-  --pl-pen-night: #8fb2ff;
+  --pl-pen: #a84418;
+  --pl-pen-wash: #fbe9df;
+  --pl-pen-night: #f59e6b;
+  /* Brand: amber is the primary colour, burnt orange the secondary. Amber
+     never carries text on a light surface (2.96:1); burnt orange carries
+     white only (4.56:1). Darker cuts above carry their text. */
+  --pl-amber-brand: #cc8800;
+  --pl-amber-brand-hover: #b37700;
+  --pl-burnt: #c55221;
+  --pl-burnt-hover: #ad4519;
+  --pl-red-500: #dc2626;
+  --pl-green-brand: #16a34a;
 
   /* Tool groups (fill / text / night) */
   --pl-tab-green: #12936a;
@@ -111,11 +120,11 @@
 
   /* Translucent ink for hairlines and shadows: they pick up whatever sits
      underneath, so edges read as depth instead of drawn lines. */
-  --pl-ink-a4: rgb(23 23 27 / 0.04);
-  --pl-ink-a6: rgb(23 23 27 / 0.06);
-  --pl-ink-a8: rgb(23 23 27 / 0.08);
-  --pl-ink-a12: rgb(23 23 27 / 0.12);
-  --pl-ink-a20: rgb(23 23 27 / 0.2);
+  --pl-ink-a4: rgb(17 24 39 / 0.04);
+  --pl-ink-a6: rgb(17 24 39 / 0.06);
+  --pl-ink-a8: rgb(17 24 39 / 0.08);
+  --pl-ink-a12: rgb(17 24 39 / 0.12);
+  --pl-ink-a20: rgb(17 24 39 / 0.2);
   --pl-paper-a10: rgb(255 255 255 / 0.1);
   --pl-paper-a7: rgb(255 255 255 / 0.07);
 
@@ -156,19 +165,23 @@
   /* Ink carries actions, links and the logo. The marker carries selection
      and "this one": the current page, the active tab, a file held over a
      drop zone. "Brass" names stay as aliases so components read the same. */
-  --color-accent: var(--pl-ink);
-  --color-accent-strong: var(--pl-ink-hover);
-  --color-accent-text: var(--pl-grey-900);
-  --color-on-accent: var(--pl-white);
+  --color-accent: var(--pl-amber-brand);
+  --color-accent-strong: var(--pl-amber-brand-hover);
+  --color-accent-text: var(--pl-marker-text);
+  --color-on-accent: var(--pl-ink);
   --color-accent-tint: var(--pl-marker-wash);
-  --color-brass: var(--pl-ink);
+  --color-brass: var(--pl-amber-brand);
   --color-brass-text: var(--pl-marker-text);
-  --color-on-brass: var(--pl-white);
+  --color-on-brass: var(--pl-ink);
   --color-brass-tint: var(--pl-marker-wash);
   --color-marker: var(--pl-marker);
   --color-marker-soft: var(--pl-marker-soft);
   --color-on-marker: var(--pl-grey-900);
-  --color-focus: var(--pl-blue);
+  --color-focus: var(--pl-burnt);
+  /* Burnt-orange bands: full-bleed sections that alternate with cream. */
+  --color-band: var(--pl-burnt);
+  --color-band-strong: var(--pl-burnt-hover);
+  --color-on-band: var(--pl-white);
   /* Blue pen: dimension lines, callouts and handwritten notes. Text-safe
      on page and surface. */
   --color-pen: var(--pl-pen);
@@ -179,6 +192,7 @@
   --color-success: var(--pl-green-700);
   --color-success-tint: var(--pl-green-50);
   --color-danger: var(--pl-red);
+  --color-on-danger: var(--pl-white);
   --color-danger-tint: color-mix(in srgb, var(--pl-red) 7%, var(--color-surface));
   --color-warning: var(--pl-amber-text);
   --color-warning-tint: color-mix(in srgb, var(--pl-amber) 16%, var(--color-surface));
@@ -214,41 +228,38 @@
 
   /* ---------- 2. Semantic: typography ------------------------------------ */
 
-  /* Inter with optical sizing: tight display cuts at large sizes, open text
-     cuts at small ones, from a single variable file. */
-  --font-display: "Archivo", "Inter", system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
-  --font-hand: "Caveat", "Segoe Print", "Bradley Hand", cursive;
-  /* Archivo's width axis: headlines run wide, like stencilled lettering. */
-  --stretch-display: 118%;
-  --stretch-heading: 108%;
-  --font-body: "Inter", system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
-  --font-mono: ui-monospace, "SFMono-Regular", "Cascadia Code", Menlo, monospace;
+  /* Chakra Petch for everything: squared, engineered letterforms that hold
+     up from 12px labels to poster headlines. */
+  --font-display: "Chakra Petch", system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+  --font-body: "Chakra Petch", system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+  --font-mono: "JetBrains Mono", ui-monospace, "SFMono-Regular", "Cascadia Code", Menlo, monospace;
+  /* Label caps: JetBrains Mono, 12px, uppercase, tracked open. */
+  --label-caps: var(--weight-semibold) var(--text-2xs) / 1.2 var(--font-mono);
+  --tracking-caps: 0.08em;
 
   /* Fixed UI scale (rem, so it follows the user's browser font size).
      The smallest step is 0.75rem = 12px; nothing renders smaller. */
   --text-2xs: 0.75rem;   /* 12  badges                 */
-  --text-xs: 0.8125rem;  /* 13  meta, captions         */
+  --text-xs: 0.75rem;    /* 12  meta, captions         */
   --text-sm: 0.875rem;   /* 14  dense UI, field help   */
   --text-md: 1rem;       /* 16  body                   */
-  --text-lg: 1.125rem;   /* 18  lead, tile titles      */
+  --text-lg: 1.25rem;    /* 20  lead, tile titles      */
   --text-xl: 1.25rem;    /* 20  panel titles           */
   --text-2xl: 1.5rem;    /* 24  section titles         */
-  /* Fluid display scale */
-  --text-3xl: clamp(1.75rem, 1.45rem + 1.3vw, 2.25rem);  /* 28 → 36  */
+  --text-3xl: 2rem;      /* 32  page and panel heads  */
+  /* Display scale, above the UI scale: posters only. */
   --text-4xl: clamp(2rem, 1.5rem + 2.2vw, 3rem);         /* 32 → 48  */
   --text-5xl: clamp(2.375rem, 1.6rem + 3.4vw, 4rem);     /* 38 → 64  */
   --text-6xl: clamp(2.75rem, 1.4rem + 5.6vw, 5.75rem);   /* 44 → 92  */
-  /* Handwriting runs large: Caveat has a small x-height. */
-  --text-hand: clamp(1.25rem, 1.1rem + 0.6vw, 1.625rem);
 
   --leading-tight: 1.04;
   --leading-snug: 1.25;
   --leading-normal: 1.55;
   --leading-relaxed: 1.65;
 
-  --tracking-display: -0.035em;
-  --tracking-poster: -0.045em;
-  --tracking-tight: -0.018em;
+  --tracking-display: -0.02em;
+  --tracking-poster: -0.03em;
+  --tracking-tight: -0.01em;
   --tracking-normal: 0;
   --tracking-wide: 0.01em;
 
@@ -256,7 +267,7 @@
   --weight-medium: 500;
   --weight-semibold: 600;
   --weight-bold: 700;
-  --weight-heavy: 800;
+  --weight-heavy: 700; /* Chakra Petch tops out at Bold */
 
   /* ---------- 2. Semantic: space, size, shape ---------------------------- */
 
@@ -304,10 +315,10 @@
      are softly rounded, badges are pills. */
   --radius-none: 0;
   --radius-paper: 2px;
-  --radius-sm: 6px;
-  --radius-md: 9px;
-  --radius-lg: 13px;
-  --radius-xl: 18px;
+  --radius-sm: 4px;
+  --radius-md: 8px;
+  --radius-lg: 12px;
+  --radius-xl: 16px;
   --radius-pill: 999px;
   --radius-round: 50%;
 
@@ -434,17 +445,17 @@
   --color-on-chrome: var(--pl-night-text-1);
   --color-on-chrome-muted: var(--pl-night-text-3);
 
-  --color-accent: var(--pl-ink-night);
-  --color-accent-strong: var(--pl-ink-night-hover);
-  --color-accent-text: var(--pl-night-text-1);
-  --color-on-accent: var(--pl-night-0);
+  --color-accent: var(--pl-marker-night);
+  --color-accent-strong: var(--pl-marker-night-text);
+  --color-accent-text: var(--pl-marker-night-text);
+  --color-on-accent: var(--pl-night-1);
   --color-accent-tint: color-mix(in srgb, var(--pl-marker-night) 12%, var(--pl-night-1));
-  --color-brass: var(--pl-ink-night);
+  --color-brass: var(--pl-marker-night);
   --color-brass-text: var(--pl-marker-night-text);
-  --color-on-brass: var(--pl-night-0);
+  --color-on-brass: var(--pl-night-1);
   --color-brass-tint: color-mix(in srgb, var(--pl-marker-night) 12%, var(--pl-night-1));
   --color-marker-soft: color-mix(in srgb, var(--pl-marker-night) 22%, var(--pl-night-1));
-  --color-focus: var(--pl-blue-night);
+  --color-focus: var(--pl-pen-night);
   --color-pen: var(--pl-pen-night);
   --color-pen-wash: color-mix(in srgb, var(--pl-pen-night) 12%, var(--pl-night-1));
   --color-selection: color-mix(in srgb, var(--pl-marker-night) 38%, transparent);
@@ -454,6 +465,7 @@
   --color-success: var(--pl-green-night);
   --color-success-tint: color-mix(in srgb, var(--pl-green-night) 12%, var(--pl-night-1));
   --color-danger: var(--pl-red-night);
+  --color-on-danger: var(--pl-night-1);
   --color-danger-tint: color-mix(in srgb, var(--pl-red-night) 10%, var(--pl-night-1));
   --color-warning: var(--pl-amber-night);
   --color-warning-tint: color-mix(in srgb, var(--pl-amber-night) 10%, var(--pl-night-1));

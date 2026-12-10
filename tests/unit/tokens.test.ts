@@ -64,6 +64,8 @@ describe.each([
     ["--color-on-chrome", "--color-chrome"],
     ["--color-on-chrome-muted", "--color-chrome"],
     ["--color-on-inverse", "--color-inverse"],
+    ["--color-on-danger", "--color-danger"],
+    ["--color-on-band", "--color-band"],
   ])("%s on %s is at least 4.5:1", (fg, bg) => {
     expect(contrast(resolve(theme, fg), resolve(theme, bg))).toBeGreaterThanOrEqual(4.5);
   });

@@ -54,7 +54,8 @@
     --_fg: var(--color-text-subtle);
     --_shadow: var(--shadow-ring);
   }
-  /* Ink buttons: a solid fill with a faint top sheen, like a key cap. */
+  /* Primary buttons: a solid amber fill with ink text and a faint top sheen,
+     like a key cap. Ink buttons are the same key in ink. */
   .btn--primary,
   .btn--brass,
   .btn--ink {
@@ -62,12 +63,21 @@
     --_fg: var(--color-on-accent);
     --_shadow: var(--shadow-press), 0 0 0 1px var(--color-accent), 0 1px 2px var(--color-shade);
   }
+  .btn--ink {
+    --_bg: var(--color-inverse);
+    --_fg: var(--color-on-inverse);
+    --_shadow: var(--shadow-press), 0 0 0 1px var(--color-inverse), 0 1px 2px var(--color-shade);
+  }
   @media (hover: hover) and (pointer: fine) {
     .btn--primary:hover:not(:disabled, [aria-disabled="true"]),
     .btn--brass:hover:not(:disabled, [aria-disabled="true"]),
     .btn--ink:hover:not(:disabled, [aria-disabled="true"]) {
       --_bg: var(--color-accent-strong);
       --_shadow: var(--shadow-press), 0 0 0 1px var(--color-accent-strong), 0 2px 6px -1px var(--color-shade);
+    }
+    .btn--ink:hover:not(:disabled, [aria-disabled="true"]) {
+      --_bg: color-mix(in srgb, var(--color-inverse) 88%, var(--color-surface));
+      --_shadow: var(--shadow-press), 0 0 0 1px var(--color-inverse), 0 2px 6px -1px var(--color-shade);
     }
   }
   .btn--ghost {
@@ -91,7 +101,7 @@
   }
   .btn--danger {
     --_bg: var(--color-danger);
-    --_fg: var(--color-on-accent);
+    --_fg: var(--color-on-danger);
     --_shadow: var(--shadow-press), 0 0 0 1px var(--color-danger);
   }
   @media (hover: hover) and (pointer: fine) {
