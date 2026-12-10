@@ -90,6 +90,11 @@ Use them as `transition: transform var(--motion-move)`. Colour and opacity keep 
 | Page scrolls | Content fades into the header (scroll edge), scroll-driven | tied to scroll |
 | A file is dragged over the drop area | Border turns solid, background sinks, `scale(1.01)` | `--motion-move` |
 | The tools sheet is dragged on a phone | Follows the finger 1:1 after 10px; resists past open; on release, closes if the projected resting point is past halfway | A spring built at release that leaves at the finger's speed: damping 0.8 when closing, 1 when snapping back, response 0.3s |
+| A run finishes | The results rise 8px into place and fade in; several downloads follow 40ms apart | `--motion-move`, `--duration-base` |
+| A file is dropped on the home page | The suggestions fade in and the choices rise 4px, 35ms apart | `--motion-move`, `--duration-base` |
+| "More options" opens | The extra fields drop 4px into place; closing is instant | `--motion-snappy`, `--duration-fast` |
+| A run starts or ends | The run button and the progress row fade in place | `--duration-fast` |
+| A chat message is added | The bubble rises 4px and fades in; streamed text does not animate | `--motion-snappy`, `--duration-fast` |
 | A toast arrives and leaves | Rises into the corner on wide screens, drops in under the top bar on phones; leaves the way it came | `--motion-move` in, 160ms out |
 | Theme changes | The page cross-fades | view transition |
 

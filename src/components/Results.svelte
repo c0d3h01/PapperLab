@@ -68,7 +68,7 @@
   {#if result.files.length}
     <ul class="downloads list-plain">
       {#each result.files as f, i (f.name + i)}
-        <li class="download">
+        <li class="download" style:--i={i}>
           <span class="download__icon"><Icon name="file" size={20} /></span>
           <span class="download__text">
             <span class="download__name" title={f.name}>{f.name}</span>
@@ -126,9 +126,19 @@
 </section>
 
 <style>
+  /* The payoff of every run: the results rise into place instead of
+     replacing the form in one frame. Reduced motion keeps the fade only
+     (the spring durations drop to 0). */
   .results {
     display: grid;
     gap: var(--space-6);
+    transition:
+      opacity var(--duration-base) var(--ease-out),
+      transform var(--motion-move);
+    @starting-style {
+      opacity: 0;
+      transform: translateY(8px);
+    }
   }
   .results__head {
     display: flex;
@@ -165,6 +175,14 @@
     border: var(--border-thin) solid var(--color-divider);
     border-radius: var(--radius-md);
     background: var(--color-surface);
+    /* Several files follow one another in, 40ms apart (at most six steps). */
+    transition:
+      opacity var(--duration-base) var(--ease-out) calc(min(var(--i, 0), 6) * 40ms),
+      transform var(--motion-move) calc(min(var(--i, 0), 6) * 40ms);
+    @starting-style {
+      opacity: 0;
+      transform: translateY(6px);
+    }
   }
   .download__icon {
     display: grid;

@@ -203,7 +203,7 @@
             <Icon name="chevron" size={16} /> {showAdvanced ? "Fewer options" : `More options (${advanced.length})`}
           </button>
           {#if showAdvanced}
-            <div class="fields">
+            <div class="fields fields--more">
               {#each advanced as field (field.key)}
                 <Field {field} bind:value={values[field.key]} bind:asset={assets[field.key]} idPrefix={tool.id} />
               {/each}
@@ -294,6 +294,26 @@
     padding: var(--space-4);
     border-radius: var(--radius-md);
     background: var(--color-sunken);
+  }
+  /* The run button and the progress row take turns in the same spot, so
+     they fade in place rather than move. */
+  .running,
+  .actions {
+    transition: opacity var(--duration-fast) var(--ease-out);
+    @starting-style {
+      opacity: 0;
+    }
+  }
+  /* Extra options drop in under the toggle that revealed them. Collapsing
+     is instant: the person has already moved on. */
+  .fields--more {
+    transition:
+      opacity var(--duration-fast) var(--ease-out),
+      transform var(--motion-snappy);
+    @starting-style {
+      opacity: 0;
+      transform: translateY(-4px);
+    }
   }
   .running__row {
     display: flex;

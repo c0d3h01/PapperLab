@@ -57,8 +57,8 @@
       </span>
     </p>
     <ul class="suggest list-plain">
-      {#each suggestions as t (t.id)}
-        <li>
+      {#each suggestions as t, i (t.id)}
+        <li style:--i={i}>
           <button class="suggest__item" type="button" data-group={t.group} onclick={() => go(t)} aria-busy={going === t.id} disabled={Boolean(going)}>
             <span class="suggest__icon"><Icon name={t.icon} size={18} /></span>
             <span>{t.name}</span>
@@ -101,6 +101,23 @@
     width: 100%;
     grid-template-columns: repeat(auto-fill, minmax(min(100%, 11rem), 1fr));
     gap: var(--space-2);
+  }
+  /* A dropped file turns into suggestions: the panel fades in and the
+     choices follow one another in, 35ms apart (at most six steps). */
+  .quick {
+    transition: opacity var(--duration-base) var(--ease-out);
+    @starting-style {
+      opacity: 0;
+    }
+  }
+  .suggest li {
+    transition:
+      opacity var(--duration-base) var(--ease-out) calc(min(var(--i, 0), 6) * 35ms),
+      transform var(--motion-move) calc(min(var(--i, 0), 6) * 35ms);
+    @starting-style {
+      opacity: 0;
+      transform: translateY(4px);
+    }
   }
   .suggest__item {
     display: flex;
