@@ -74,6 +74,8 @@ Motion answers a person's action. Nothing moves on its own except progress and o
 | FAQ opens | Height animates with `interpolate-size` and the "+" turns 45° | `--duration-base` |
 | Page scrolls | The header's bottom hairline fades in (scroll-driven) | tied to scroll |
 | A file is dragged over the drop area | Border turns solid, background sinks, `scale(1.01)` | `--duration-fast` |
+| The tools sheet is dragged on a phone | Follows the finger 1:1 after 10px; resists past open; on release, closes if the projected resting point is past halfway | Finishes at the finger's speed on `--ease-drawer`, 120–400ms |
+| A toast arrives and leaves | Rises into the corner on wide screens, drops in under the top bar on phones; leaves the way it came | `--duration-slow` in, 160ms out |
 
 Under `prefers-reduced-motion: reduce` every duration token becomes 0ms and the load reveal is a fade only.
 
@@ -90,6 +92,7 @@ Under `prefers-reduced-motion: reduce` every duration token becomes 0ms and the 
 - **Anatomy:** opened from "Tools" in the header. On wide screens a panel under the header: groups with their count on the left, the chosen group's blurb and tools in two columns on the right, links to the full list and the Studio at the foot. On phones and tablets a sheet from the right with every group stacked.
 - **Behaviour:** it opens on the group of the tool you are on. Hovering a group (fine pointers) or pressing ↑ ↓ Home End switches it. Esc, the scrim, a click outside or opening search closes it and returns focus to the trigger.
 - **Motion:** the panel fades in and settles 6px down with `--ease-out`; the sheet slides in with `--ease-drawer`. Switching groups does not animate: it is used many times in a row.
+- **Gesture:** on phones and tablets the sheet can be dragged back off to the right, and caught and pulled back while it is still closing. Vertical drags scroll the list; a drag that ends over a link does not open it.
 
 ### Button
 
@@ -110,6 +113,7 @@ Under `prefers-reduced-motion: reduce` every duration token becomes 0ms and the 
 - Every text token reaches 4.5:1, and every border and focus token 3:1, on page, surface and sunken, in both themes. `npm test` checks this.
 - Every interactive element shows a visible 2px focus outline when reached by keyboard.
 - Touch targets are at least 44 × 44px.
+- Translucent chrome (the header, the sticky bars on phones, dialog backdrops) uses the `--material-*` and `--scrim-blur` tokens. They turn solid under `prefers-reduced-transparency: reduce`, and also gain a strong edge under `prefers-contrast: more`.
 - Colour is never the only signal: status text always says what happened.
 
 ## Content and tone
