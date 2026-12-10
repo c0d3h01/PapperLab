@@ -59,9 +59,9 @@
     </div>
   </div>
 
-  {#if previewFile && previewUrl}
+  {#if previewFile}
     <figure class="preview">
-      <img src={previewUrl} alt={`Preview of ${previewFile.name}`} />
+      {#if previewUrl}<img src={previewUrl} alt={`Preview of ${previewFile.name}`} />{/if}
     </figure>
   {/if}
 
@@ -91,7 +91,8 @@
             <dd class="report__copy">
               <code class="report__code">{r.value}</code>
               <button class="btn btn--ghost btn--sm" type="button" onclick={() => copy(r.value, i)} aria-label={`Copy ${r.label}`}>
-                <Icon name={copied === i ? "check" : "copy"} size={16} /> {copied === i ? "Copied" : "Copy"}
+                <Icon name={copied === i ? "check" : "copy"} size={16} />
+                <span class="swap"><span data-off={copied === i ? "" : undefined}>Copy</span><span data-off={copied === i ? undefined : ""}>Copied</span></span>
               </button>
             </dd>
           {:else}
@@ -229,9 +230,12 @@
     overflow-wrap: anywhere;
     font-variant-numeric: tabular-nums;
   }
+  /* A fixed box from the first frame: the picture's size is only known once
+     it decodes, and a box that grew to fit it pushed the downloads down. */
   .preview {
     display: grid;
     place-items: center;
+    height: calc(16rem + 2 * var(--space-4));
     margin: 0;
     padding: var(--space-4);
     border-radius: var(--radius-lg);
@@ -262,6 +266,17 @@
   }
   .report__copy .btn {
     flex: none;
+  }
+  /* Both labels share one cell, so the button is always as wide as
+     "Copied" and the code beside it never re-wraps on a click. */
+  .swap {
+    display: inline-grid;
+  }
+  .swap > * {
+    grid-area: 1 / 1;
+  }
+  .swap > [data-off] {
+    visibility: hidden;
   }
   @media (max-width: 40rem) {
     .report__row[data-copy] {
