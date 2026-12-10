@@ -80,5 +80,11 @@ const ogImage = new URL("/og.png", Astro.site).toString();
     <Footer />
     <CommandPalette client:idle />
     <Toaster client:idle />
+    <script>
+      // Safari on iOS only applies :active on a tap once the page listens for
+      // touches. Without it the press feedback in motion.css never shows on
+      // an iPhone; the listener itself does nothing.
+      document.addEventListener("touchstart", () => {}, { passive: true });
+    </script>
   </body>
 </html>
