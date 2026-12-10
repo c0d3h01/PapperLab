@@ -4,14 +4,18 @@
   import { flip } from "svelte/animate";
   import { fly } from "svelte/transition";
   import { prefersReducedMotion } from "svelte/motion";
+  import { MediaQuery } from "svelte/reactivity";
   // Svelte transitions ignore the CSS duration tokens, so honour reduced
   // motion here directly.
   const ms = (n: number) => (prefersReducedMotion.current ? 0 : n);
+  // A toast leaves the way it came: back down into the corner on wide
+  // screens, back up under the top bar on phones.
+  const phone = new MediaQuery("max-width: 39.99rem");
 </script>
 
 <div class="toaster" role="status" aria-live="polite">
   {#each toasts as t (t.id)}
-    <div class="toast" data-tone={t.tone} animate:flip={{ duration: ms(200) }} out:fly={{ y: -6, duration: ms(160), opacity: 0 }}>
+    <div class="toast" data-tone={t.tone} animate:flip={{ duration: ms(200) }} out:fly={{ y: phone.current ? -12 : 12, duration: ms(160), opacity: 0 }}>
       <span>{t.message}</span>
       <button class="btn btn--quiet btn--icon btn--sm" type="button" aria-label="Dismiss" onclick={() => dismiss(t.id)}><Icon name="close" size={16} /></button>
     </div>
@@ -77,6 +81,14 @@
   }
   .toast[data-tone="success"]::before { background: var(--color-dot-success); }
   .toast[data-tone="danger"]::before { background: var(--color-dot-danger); }
+  /* On phones the stack hangs under the top bar, so toasts drop in from above. */
+  @media (max-width: 39.99rem) {
+    .toast {
+      @starting-style {
+        transform: translateY(-100%);
+      }
+    }
+  }
   .toast :global(.btn) {
     --_fg: var(--color-on-inverse);
   }
