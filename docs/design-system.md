@@ -22,7 +22,7 @@ All values live in `src/styles/tokens.css`. `tests/unit/tokens.test.ts` checks t
 | Sunken | `--color-surface-sunken` | `#FAFAFA` | one step lighter than the page | Hover highlight, icon tiles, the drop area while dragging |
 | Text | `--color-text` | `#111111` | `#EDEDED` | Body and headings |
 | Muted text | `--color-text-muted` | `#5E5E5E` | | Taglines, meta, footer |
-| Primary | `--color-accent` | `#111111` | `#EDEDED` | Primary buttons, selection, the Studio's active tool |
+| Primary | `--color-accent` | `#111111` | `#EDEDED` | Primary buttons, selection |
 | Text on primary | `--color-on-accent` | `#FFFFFF` | `#0A0A0A` | Labels on the primary fill |
 | Focus | `--color-focus` | `#111111` | `#EDEDED` | 2px outline, 2px offset |
 | Lines | `--color-border-subtle`, `--color-border` | hairline / 3:1 | | Dividers and field edges |
@@ -48,7 +48,7 @@ Tracking is not set per style. `--tracking-optical` (`0.035rem - 0.0367em`) is a
 
 ### Layout, spacing, radius and elevation
 
-- **Column:** content pages use `.page--column` (`--shell-narrow`, 42rem). The header and footer narrow to the same width on those pages, so the whole page is one column. Tool pages and the Studio keep the wider `--shell` (68rem).
+- **Column:** content pages use `.page--column` (`--shell-narrow`, 42rem). The header and footer narrow to the same width on those pages, so the whole page is one column. Tool pages keep the wider `--shell` (68rem).
 - **Spacing:** use the 4/8/12/16/24/32 tokens (`--space-1` … `--space-8`). Section rhythm uses `--space-section`.
 - **Radius:** `--radius-sm` 6px for rows, tags and the highlight; `--radius-md` 8px for buttons and fields; `--radius-lg` 12px for the drop area and panels.
 - **Elevation:** there is none on the page itself. Hairlines separate things. `--shadow-float` is for floating chrome only (the search palette, menus, toasts).
@@ -89,7 +89,6 @@ Use them as `transition: transform var(--motion-move)`. Colour and opacity keep 
 | FAQ opens | Height animates with `interpolate-size` and the "+" turns 45° | `--duration-base` |
 | Page scrolls | Content fades into the header (scroll edge), scroll-driven | tied to scroll |
 | A file is dragged over the drop area | Border turns solid, background sinks, `scale(1.01)` | `--motion-move` |
-| A page in the Studio is rotated | Turns a quarter in the direction asked, never the long way round | `--spring-bouncy` |
 | The tools sheet is dragged on a phone | Follows the finger 1:1 after 10px; resists past open; on release, closes if the projected resting point is past halfway | A spring built at release that leaves at the finger's speed: damping 0.8 when closing, 1 when snapping back, response 0.3s |
 | A toast arrives and leaves | Rises into the corner on wide screens, drops in under the top bar on phones; leaves the way it came | `--motion-move` in, 160ms out |
 | Theme changes | The page cross-fades | view transition |
@@ -105,8 +104,8 @@ Under `prefers-reduced-motion: reduce` movement stops and fades stay: the spring
 | Token | Use |
 | --- | --- |
 | `--material-page`, `--material-surface` with `--material-blur` | Chrome content scrolls under: the header, the sticky run and ask bars |
-| `--material-thick` with `--material-thick-blur` | Floating surfaces: the tools sheet and menu, the palette, dialogs, the Studio inspector |
-| `--material-dark`, `--material-chrome` with `--material-blur` | Small heads-up surfaces: toasts, the Studio dock on phones |
+| `--material-thick` with `--material-thick-blur` | Floating surfaces: the tools sheet and menu, the palette, dialogs |
+| `--material-dark` with `--material-blur` | Small heads-up surfaces: toasts |
 | `--material-sheen` | Light on the top edge of a floating material; add it to its `box-shadow` |
 
 Never put a translucent surface on another one.
@@ -121,7 +120,7 @@ Never put a translucent surface on another one.
 
 ### Tools drawer (`ToolsDrawer.astro`)
 
-- **Anatomy:** opened from "Tools" in the header. On wide screens a panel under the header: groups with their count on the left, the chosen group's blurb and tools in two columns on the right, links to the full list and the Studio at the foot. On phones and tablets a sheet from the right with every group stacked.
+- **Anatomy:** opened from "Tools" in the header. On wide screens a panel under the header: groups with their count on the left, the chosen group's blurb and tools in two columns on the right, a link to the full list at the foot. On phones and tablets a sheet from the right with every group stacked.
 - **Behaviour:** it opens on the group of the tool you are on. Hovering a group (fine pointers) or pressing ↑ ↓ Home End switches it. Esc, the scrim, a click outside or opening search closes it and returns focus to the trigger.
 - **Motion:** the panel fades in and grows out of the Tools button (its `transform-origin` is set at the button when it opens); the sheet slides in on `--motion-move`. Switching groups does not animate: it is used many times in a row.
 - **Gesture:** on phones and tablets the sheet can be dragged back off to the right, and caught and pulled back while it is still closing. Vertical drags scroll the list; a drag that ends over a link does not open it.

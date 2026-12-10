@@ -11,7 +11,7 @@ body:
     attributes:
       label: Tool or page
       description: Which tool or page were you using?
-      placeholder: e.g. Merge PDFs, Studio, Ask a PDF
+      placeholder: e.g. Merge PDFs, Compress image, Ask a PDF
     validations:
       required: true
   - type: textarea

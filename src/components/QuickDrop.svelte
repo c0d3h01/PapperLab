@@ -13,7 +13,7 @@
   let suggestions = $state<Tool[]>([]);
   let going = $state("");
 
-  const FEATURED = ["compress", "merge", "split", "pdf-to-word", "sign", "compress-image", "jpg-to-pdf", "resize-image", "ocr", "summarize", "protect", "pdf-to-jpg"];
+  const FEATURED = ["compress", "merge", "split", "pdf-to-word", "watermark", "compress-image", "jpg-to-pdf", "resize-image", "ocr", "summarize", "protect", "pdf-to-jpg"];
 
   async function onfiles(files: File[]) {
     try {
@@ -41,7 +41,7 @@
     } catch {
       // Private browsing can block IndexedDB; the person picks the file again.
     }
-    location.href = t.studio ? `/studio/?mode=${t.studio}` : toolHref(t.id);
+    location.href = toolHref(t.id);
   }
 </script>
 

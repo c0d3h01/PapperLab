@@ -38,7 +38,7 @@
     pointer-events: none;
   }
   /* Phones: toasts drop in under the top bar, clear of the tab bar, the
-     Studio dock and the sticky run buttons at the bottom of the screen. */
+     sticky run buttons at the bottom of the screen. */
   @media (max-width: 39.99rem) {
     .toaster {
       top: calc(var(--topbar-h) + var(--space-2) + env(safe-area-inset-top));

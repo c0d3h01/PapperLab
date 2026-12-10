@@ -117,7 +117,7 @@
     padding-inline: var(--gutter);
   }
   /* Pages with a single reading column keep the header in that column;
-     tool workbenches and the Studio use the full width. A class set on the
+     tool workbenches use the full width. A class set on the
      server, not :has(.page--column): the header paints before <main> has
      arrived on a slow connection and would narrow when it did. */
   .shell--column .header__inner,
@@ -879,12 +879,6 @@
   }
   .tool-head .lede {
     margin-top: var(--space-1);
-  }
-  .tool-head--compact {
-    padding-block: var(--space-6) var(--space-5);
-  }
-  .tool-head--compact h1 {
-    font-size: var(--text-2xl);
   }
   .workbench {
     display: grid;

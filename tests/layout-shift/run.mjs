@@ -174,10 +174,6 @@ const FLOWS = [
     await submit(page);
     await outcome(page);
   } },
-  { name: "flow-studio", path: "/studio/", steps: async (page) => {
-    await pick(page).setInputFiles(data("sample.pdf"));
-    await page.locator(".desk .page").first().waitFor({ timeout: 60_000 });
-  } },
   { name: "flow-ask-pdf", path: "/tools/ask-pdf/", steps: async (page) => {
     await pick(page).setInputFiles(data("sample.pdf"));
     const q = page.locator("#chat-q");

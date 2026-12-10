@@ -151,7 +151,7 @@
   --color-shade-soft: var(--pl-ink-a6);
   --color-shade: var(--pl-ink-a20);
 
-  /* Graphite chrome: the Studio dock and other dark toolbars. */
+  /* Graphite chrome: dark toolbars and scrims. */
   --color-chrome: var(--pl-ink);
   --color-chrome-raised: var(--pl-grey-800);
   --color-on-chrome: var(--pl-grey-25);
@@ -195,7 +195,7 @@
   --color-dot-danger: var(--pl-red-night);
   --color-on-highlight: var(--pl-grey-900);
 
-  /* Document canvas (Studio, previews). Pages stay white in both themes;
+  /* Document canvas (previews). Pages stay white in both themes;
      the desk around them follows the theme. */
   --color-document: #ffffff;
   --color-desk: var(--pl-grey-100);
@@ -350,7 +350,7 @@
      - regular (--material-page, --material-surface): chrome that content
        scrolls under, the header and the sticky run and ask bars.
      - thick: floating surfaces, the tools sheet and menu, the palette,
-       dialogs and the Studio inspector.
+       dialogs.
      - dark: small heads-up surfaces over anything, the toasts.
      Never put one translucent layer on another. People who ask for less
      transparency or more contrast get solid surfaces instead, and with more
@@ -361,7 +361,6 @@
   --material-thick: color-mix(in srgb, var(--color-surface) 88%, transparent);
   --material-thick-blur: saturate(180%) blur(32px);
   --material-dark: color-mix(in srgb, var(--color-inverse) 86%, transparent);
-  --material-chrome: color-mix(in srgb, var(--color-chrome) 86%, transparent);
   /* Light catching the top edge of a floating material. */
   --material-sheen: inset 0 1px 0 var(--pl-paper-a10);
   --material-edge: transparent;
@@ -412,7 +411,7 @@
      media queries). Use exactly these widths:
        sm 40rem / 640px   phone → tablet
        lg 64rem / 1024px  tablet → desktop: the header shows its full navigation
-       xl 72rem / 1152px  side columns (tool details, Studio options) */
+       xl 72rem / 1152px  side columns (tool details) */
 
   /* ---------- 3. Component tokens ---------------------------------------- */
 
@@ -559,7 +558,6 @@
     --material-thick: var(--color-surface);
     --material-thick-blur: none;
     --material-dark: var(--color-inverse);
-    --material-chrome: var(--color-chrome);
     --material-blur: none;
     --scrim-blur: none;
   }
@@ -571,7 +569,6 @@
     --material-thick: var(--color-surface);
     --material-thick-blur: none;
     --material-dark: var(--color-inverse);
-    --material-chrome: var(--color-chrome);
     --material-blur: none;
     --material-edge: var(--color-border-strong);
     --scrim-blur: none;

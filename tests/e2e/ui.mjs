@@ -9,14 +9,13 @@ import { fileURLToPath } from "node:url";
 import { chromium, devices } from "playwright";
 
 const root = dirname(dirname(dirname(fileURLToPath(import.meta.url))));
-const pdf = join(root, "testdata", "sample.pdf");
 const REDUCED = process.env.REDUCED_MOTION === "1";
 const DEVICES = {
   phone: { ...devices["iPhone 13"] },
   tablet: { viewport: { width: 820, height: 1180 }, hasTouch: true },
   desktop: { viewport: { width: 1440, height: 900 } },
 };
-const PAGES = ["/", "/tools/", "/tools/merge/", "/tools/organize/", "/studio/", "/about/", "/privacy/", "/terms/", "/security/", "/licenses/", "/sponsor/"];
+const PAGES = ["/", "/tools/", "/tools/merge/", "/tools/crop/", "/about/", "/privacy/", "/terms/", "/security/", "/licenses/", "/sponsor/"];
 
 async function serve() {
   if (process.env.BASE_URL) return { base: process.env.BASE_URL.replace(/\/$/, ""), stop: () => {} };
@@ -206,18 +205,6 @@ async function checkSearch(page, base, device, check) {
 
 }
 
-async function touchSwipe(page, cdp, x, y, distance = 250) {
-  const before = await page.evaluate(() => scrollY);
-  await cdp.send("Input.dispatchTouchEvent", { type: "touchStart", touchPoints: [{ x, y }] });
-  for (let i = 1; i <= 10; i++) {
-    await cdp.send("Input.dispatchTouchEvent", { type: "touchMove", touchPoints: [{ x, y: y - (i * distance) / 10 }] });
-    await page.waitForTimeout(16);
-  }
-  await cdp.send("Input.dispatchTouchEvent", { type: "touchEnd", touchPoints: [] });
-  await page.waitForTimeout(600);
-  return (await page.evaluate(() => scrollY)) - before;
-}
-
 async function main() {
   const { base, stop } = await serve();
   const browser = await chromium.launch();
@@ -255,63 +242,6 @@ async function main() {
       const paletteClosed = await page.evaluate(() => !document.querySelector("dialog.palette")?.open);
       const stillUsable = (await page.evaluate(blockedControls)).length === 0;
       check(`${device} palette closes and the page stays usable`, paletteClosed && stillUsable);
-
-      // A loaded Studio: controls stay clickable while a toast is showing.
-      await page.goto(`${base}/tools/sign/`, { waitUntil: "networkidle" });
-      await page.locator(".dropzone input[type=file]").first().setInputFiles(pdf);
-      await page.waitForSelector(".frame");
-      // Below 72rem the options live in a panel behind the dock's Options button.
-      const optionsButton = page.locator(".dock__options");
-      if (await optionsButton.isVisible()) {
-        await optionsButton.click();
-        await page.waitForTimeout(400);
-        const onScreen = await page.evaluate(() => {
-          const r = document.querySelector(".inspector").getBoundingClientRect();
-          return r.left >= 0 && r.right <= innerWidth + 1 && r.top < innerHeight;
-        });
-        check(`${device} Studio options panel opens on screen`, onScreen);
-      }
-      await page.getByRole("button", { name: "Create your signature" }).click();
-      await page.locator("dialog .segmented__option", { hasText: "Type" }).click();
-      await page.locator("#sig-name").fill("Ada Lovelace");
-      await page.getByRole("button", { name: "Use this signature" }).click();
-      await page.waitForSelector(".toast");
-      await page.waitForFunction(() => !document.querySelector(".inspector--open"));
-      await page.waitForTimeout(400); // the options panel slides away
-      await page.evaluate(() => document.querySelector(".frame")?.scrollIntoView({ block: "start", behavior: "instant" }));
-      const dockBlocked = await page.evaluate(() =>
-        [...document.querySelectorAll(".dock button, .bar button")]
-          .filter((b) => {
-            const r = b.getBoundingClientRect();
-            return r.width > 0 && r.top >= 0 && r.bottom <= innerHeight;
-          })
-          .filter((b) => {
-            const r = b.getBoundingClientRect();
-            const hit = document.elementFromPoint(r.left + r.width / 2, r.top + r.height / 2);
-            // A toast may sit over a control while it shows; nothing else may.
-            return !(hit && (b.contains(hit) || hit.closest(".toast")));
-          })
-          .map((b) => {
-            const r = b.getBoundingClientRect();
-            const hit = document.elementFromPoint(r.left + r.width / 2, r.top + r.height / 2);
-            return `${b.getAttribute("aria-label") || b.textContent.trim()} (under ${hit ? `${hit.tagName.toLowerCase()}.${String(hit.className).split(" ")[0]}` : "nothing"})`;
-          }),
-      );
-      check(`${device} Studio controls stay clickable after placing a signature`, dockBlocked.length === 0, dockBlocked.join(", "));
-
-      // Touch: a swipe that starts on a document page scrolls the page.
-      if (options.hasTouch || options.isMobile) {
-        await page.goto(`${base}/tools/edit/`, { waitUntil: "networkidle" });
-        await page.locator(".dropzone input[type=file]").first().setInputFiles(pdf);
-        await page.waitForSelector(".frame canvas");
-        const cdp = await context.newCDPSession(page);
-        const desk = await page.locator(".desk").boundingBox();
-        const vh = page.viewportSize().height;
-        const y = Math.round(Math.min(desk.y + 120, vh - 220));
-        const moved = await touchSwipe(page, cdp, Math.round(desk.x + desk.width / 2), y);
-        const deskScrolled = await page.evaluate(() => document.querySelector(".desk")?.scrollTop ?? 0);
-        check(`${device} swiping on a Studio page scrolls`, moved > 50 || deskScrolled > 50, `page moved ${moved}px, desk ${deskScrolled}px`);
-      }
 
       check(`${device} no page errors`, errors.length === 0, errors[0]?.slice(0, 160));
       await context.close();

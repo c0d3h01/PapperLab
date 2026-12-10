@@ -27,7 +27,7 @@ Node 22 (see `.node-version`).
 - `src/engine/registry.ts`: maps a tool id to its implementation and says whether it runs in the Web Worker or on the main thread.
 - `src/engine/tools/*.ts`: tool implementations. Each exports `ToolRun` functions: `(files, options, ctx) => Promise<ToolResult>`.
 - `src/engine/pdf`, `office`, `text`, `layout`, `util`: shared engine code. Keep helpers pure so Vitest can run them in Node.
-- `src/components`: Svelte and Astro UI. `ToolRunner.svelte` renders any tool's form from its catalog entry. `studio/` is the visual editor.
+- `src/components`: Svelte and Astro UI. `ToolRunner.svelte` renders any tool's form from its catalog entry.
 - `src/styles`: `tokens.css` (every colour, size and font), `base.css`, `components.css`, `site.css`.
 - `worker/`: the Cloudflare Worker for `/api` (Workers AI and Browser Run).
 - `tests/unit`, `tests/e2e`, `testdata`.

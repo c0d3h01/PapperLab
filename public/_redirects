@@ -2,7 +2,14 @@
 # (public/tool.html) because redirect rules cannot read query strings.
 /index.html     /            301
 /tools.html     /tools/      301
-/studio.html    /studio/     301
+/studio.html    /tools/      301
 /chat.html      /tools/ask-pdf/ 301
 /privacy.html   /privacy/    301
 /login.html     /            301
+
+# The Studio and the three tools that only worked inside it were retired.
+/studio         /tools/      301
+/studio/*       /tools/      301
+/tools/organize/  /tools/rotate/  301
+/tools/edit/      /tools/watermark/  301
+/tools/sign/      /tools/watermark/  301

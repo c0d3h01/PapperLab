@@ -24,7 +24,7 @@
 </script>
 
 {#if !editable.length}
-  <p class="notice notice--warning">This PDF has no fillable fields. To type on a flat form, use <a href="/studio/?mode=edit">Edit PDF</a>.</p>
+  <p class="notice notice--warning">This PDF has no fillable fields, so there is nothing to fill in.</p>
 {:else}
   <fieldset class="form-filler">
     <legend class="label">{editable.length} field{editable.length === 1 ? "" : "s"}</legend>

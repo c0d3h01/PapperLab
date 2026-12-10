@@ -1,12 +1,12 @@
 # Tools
 
-Free, open-source PDF and image tools that run in your browser. Merge, split, compress, convert, edit, sign, redact, OCR and ask questions of your documents, and shrink, resize, crop or clean your photos, without uploading anything.
+Free, open-source PDF and image tools that run in your browser. Merge, split, compress, convert, watermark, redact, OCR and ask questions of your documents, and shrink, resize, crop or clean your photos, without uploading anything.
 
 **Use it at https://tools.harshalsawant.com.** No account, no ads, no tracking.
 
 ## Your files stay on your device
 
-52 of the 56 tools run entirely in your browser tab. The file is read into the tab's memory, processed there and handed back as a download. Nothing is sent anywhere.
+49 of the 53 tools run entirely in your browser tab. The file is read into the tab's memory, processed there and handed back as a download. Nothing is sent anywhere.
 
 Four tools need a service, and only send what they must:
 
@@ -23,16 +23,14 @@ The full details are in the [privacy policy](https://tools.harshalsawant.com/pri
 
 | Group | Tools |
 | --- | --- |
-| Organise | Merge, split, remove or extract pages, reorder, rotate, crop, N-up, booklet |
-| Edit & sign | Edit text and shapes, sign, watermark, page numbers, metadata, fill a form, export form data |
+| Organise | Merge, split, remove or extract pages, rotate, crop, N-up, booklet |
+| Edit | Watermark, page numbers, metadata, fill a form, export form data |
 | Convert | Word, PowerPoint, Excel, CSV, images and HTML to PDF; PDF to Word, PowerPoint, Excel, images, text and Markdown; extract images |
 | Images | Compress (with a target file size), resize, convert between JPG, PNG and WebP, crop or trim, rotate, remove location and camera data, make a favicon set |
 | Optimise | Compress, repair, OCR, PDF/A, flatten |
 | Security | Protect with AES-256, unlock, redact, compare |
 | Files & data | Checksums (SHA-256, SHA-1, SHA-512, MD5, CRC32) with verify and compare, make or open a ZIP, Base64 encode and decode, format and validate JSON, CSV to JSON, JSON to CSV, QR codes |
 | AI | Summarise, translate, ask a PDF |
-
-The [Studio](https://tools.harshalsawant.com/studio/) is a visual editor for editing, signing, organising, redacting and cropping, with undo and a signature pad.
 
 ## Contributing
 

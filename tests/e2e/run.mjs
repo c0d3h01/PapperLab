@@ -154,11 +154,8 @@ function cases(fx) {
     "qr-code": { files: null, fill: { text: "https://example.com" } },
     summarize: {},
     translate: { expect: "unavailable" },
-    edit: { studio: "edit" },
-    sign: { studio: "sign" },
-    organize: { studio: "organize" },
-    crop: { studio: "crop" },
-    redact: { studio: "redact" },
+    crop: {},
+    redact: { fill: { terms: "Quarterly" } },
     "ask-pdf": { chat: true },
   };
 }
@@ -200,43 +197,6 @@ async function runForm(page, id, c, kept) {
   await page.waitForSelector("#results-title, .notice--danger", { timeout: c.timeout ?? 90_000 });
 }
 
-async function runStudio(page, mode) {
-  await page.locator(".dropzone input[type=file]").first().setInputFiles(pdf);
-  if (mode === "organize") {
-    await page.locator('button[aria-label="Rotate page 1 right"]').click({ timeout: 20_000 });
-    await page.locator('button[aria-label="Remove page 4"]').click();
-  } else {
-    const sheet = page.locator(".desk .page").first();
-    await page.waitForSelector(".desk .page canvas.page__canvas--ready", { timeout: 30_000 });
-    const box = await sheet.boundingBox();
-    const at = (fx, fy) => [box.x + box.width * fx, box.y + box.height * fy];
-    if (mode === "edit") {
-      await page.locator('button[aria-label="Text"]').click();
-      await page.mouse.click(...at(0.15, 0.1));
-      await page.keyboard.type("Edited in Tools");
-      await page.locator('button[aria-label="Rectangle"]').click();
-      await page.mouse.move(...at(0.1, 0.3));
-      await page.mouse.down();
-      await page.mouse.move(...at(0.5, 0.45), { steps: 6 });
-      await page.mouse.up();
-    } else if (mode === "sign") {
-      await page.getByRole("button", { name: "Create your signature" }).click();
-      await page.locator("dialog .segmented__option", { hasText: "Type" }).click();
-      await page.locator("#sig-name").fill("Ada Lovelace");
-      await page.getByRole("button", { name: "Use this signature" }).click();
-      await page.mouse.click(...at(0.7, 0.3));
-      await page.locator("#sign-signer").fill("Ada Lovelace");
-    } else {
-      await page.mouse.move(...at(0.1, 0.1));
-      await page.mouse.down();
-      await page.mouse.move(...at(mode === "crop" ? 0.9 : 0.6, mode === "crop" ? 0.9 : 0.2), { steps: 6 });
-      await page.mouse.up();
-    }
-  }
-  await page.getByRole("button", { name: /Export PDF/ }).click();
-  await page.waitForSelector("#results-title", { timeout: 90_000 });
-}
-
 async function runChat(page) {
   await page.locator(".dropzone input[type=file]").first().setInputFiles(pdf);
   const q = page.locator("#chat-q");
@@ -270,8 +230,7 @@ async function main() {
       let detail = "";
       try {
         await page.goto(`${base}/tools/${id}/`, { waitUntil: "networkidle" });
-        if (c.studio) await runStudio(page, c.studio);
-        else if (c.chat) detail = (await runChat(page)).replace(/\s+/g, " ").slice(0, 80);
+        if (c.chat) detail = (await runChat(page)).replace(/\s+/g, " ").slice(0, 80);
         else await runForm(page, id, c, kept);
         if (!c.chat) {
           const failed = (await page.locator(".notice--danger").count()) ? await page.locator(".notice--danger").first().textContent() : null;

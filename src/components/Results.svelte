@@ -31,7 +31,7 @@
   }
 
 
-  const NEXT = ["compress", "merge", "sign", "protect", "page-numbers", "watermark", "ocr", "summarize", "pdf-to-word", "organize"];
+  const NEXT = ["compress", "merge", "protect", "page-numbers", "watermark", "ocr", "summarize", "pdf-to-word", "split", "rotate"];
   const pdfs = $derived(result.files.filter((f) => f.type === "application/pdf"));
   const next = $derived(NEXT.filter((id) => id !== toolId && TOOL_MAP[id]).map((id) => TOOL_MAP[id]!).slice(0, 6));
 
@@ -42,7 +42,7 @@
     } catch {
       // Without IndexedDB the next tool simply starts empty.
     }
-    location.href = t.studio ? `/studio/?mode=${t.studio}` : toolHref(id);
+    location.href = toolHref(id);
   }
   function json() {
     const bytes = new TextEncoder().encode(JSON.stringify(result.data, null, 2));

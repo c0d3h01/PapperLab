@@ -38,7 +38,6 @@ export const ICONS = {
   summarize: '<path d="M4 5h16M4 9h16M4 13h10M4 17h7M17 14l3 3-3 3"/>',
   translate: '<path d="M4 5h8M8 3v2c0 4-2 7-5 9M6 9c1 2 3 4 6 5M13 20l4-10 4 10M15 16h4"/>',
   chat: '<path d="M4 5h16v11H9l-5 4zM8 9h8M8 12h5"/>',
-  studio: '<path d="M3 4h18v13H3zM8 21h8M12 17v4M7 9h4M7 13h7M15 8l2 2-3 3-2 .5.5-2z"/>',
   search: '<circle cx="11" cy="11" r="6"/><path d="M16 16l5 5"/>',
   upload: '<path d="M12 16V4M8 8l4-4 4 4M4 16v4h16v-4"/>',
   download: '<path d="M12 4v12M8 12l4 4 4-4M4 18v2h16v-2"/>',

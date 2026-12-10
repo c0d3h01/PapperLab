@@ -65,7 +65,7 @@ export function download(file: OutputFile) {
 
 /* -------------------------------------------------------------- handoff */
 
-// Files carried from one page to the next (home → tool, tool → tool, tool → Studio).
+// Files carried from one page to the next (home → tool, tool → tool).
 // Stored in IndexedDB for this tab only, and removed when read.
 const DB = "paperlab";
 const STORE = "handoff";

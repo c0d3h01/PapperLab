@@ -127,33 +127,6 @@ export const extractPages: ToolRun = async ([f], options) => {
   };
 };
 
-/**
- * Studio organize export. `options.order` lists the new pages in order:
- * { source: zero-based page, rotate: extra degrees }.
- */
-export const organize: ToolRun = async ([f], options) => {
-  const src = await openPdf(f!, options.password);
-  const order = Array.isArray(options.order) ? (options.order as { source: number; rotate?: number }[]) : null;
-  if (!order?.length) throw invalid("Arrange at least one page.");
-  const count = src.getPageCount();
-  for (const o of order) if (!(o.source >= 0 && o.source < count)) throw invalid(`Page ${o.source + 1} does not exist.`);
-  const out = await PDFDocument.create();
-  const copied = await out.copyPages(src, order.map((o) => o.source));
-  copied.forEach((page, i) => {
-    const extra = (((order[i]!.rotate ?? 0) % 360) + 360) % 360;
-    if (extra) page.setRotation(degrees((page.getRotation().angle + extra) % 360));
-    out.addPage(page);
-  });
-  carryForms(out, [src]);
-  const firstCopy = new Map<number, number>();
-  order.forEach((o, i) => firstCopy.has(o.source) || firstCopy.set(o.source, i));
-  writeOutline(out, remapOutline(src, (old) => firstCopy.get(old)));
-  return {
-    files: [file(named(f!.name, "organized", "pdf"), await savePdf(out), "pdf")],
-    report: [{ label: "Pages", value: `${count} → ${order.length}` }, ...encryptionNote(src)],
-  };
-};
-
 export const rotate: ToolRun = async ([f], options) => {
   const doc = await openPdf(f!, options.password);
   const angle = num(options.angle, 90);
@@ -169,20 +142,15 @@ export const rotate: ToolRun = async ([f], options) => {
   };
 };
 
-/**
- * Sets crop boxes. Margins are percentages of each page's visible size, or
- * the Studio passes exact boxes per page: options.boxes[pageIndex] =
- * {x, y, w, h} as fractions of the rendered (rotated) page, origin top-left.
- */
+/** Sets crop boxes. Margins are percentages of each page's visible size. */
 export const crop: ToolRun = async ([f], options) => {
   const doc = await openPdf(f!, options.password);
-  const boxes = (options.boxes ?? null) as Record<string, { x: number; y: number; w: number; h: number }> | null;
-  const indices = boxes ? Object.keys(boxes).map(Number) : parsePageList(options.pages, doc.getPageCount(), { unique: true });
+  const indices = parsePageList(options.pages, doc.getPageCount(), { unique: true });
   const pct = (k: string) => Math.min(45, Math.max(0, num(options[k], 0))) / 100;
   for (const i of indices) {
     const page = doc.getPage(i);
     const box = page.getCropBox();
-    const frac = boxes?.[i] ?? { x: pct("left"), y: pct("top"), w: 1 - pct("left") - pct("right"), h: 1 - pct("top") - pct("bottom") };
+    const frac = { x: pct("left"), y: pct("top"), w: 1 - pct("left") - pct("right"), h: 1 - pct("top") - pct("bottom") };
     if (frac.w <= 0.02 || frac.h <= 0.02) throw invalid("The crop leaves almost nothing of the page.");
     const rect = visualToUser(page, box, frac);
     page.setCropBox(rect.x, rect.y, rect.w, rect.h);
