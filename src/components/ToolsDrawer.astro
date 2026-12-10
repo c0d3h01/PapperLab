@@ -91,6 +91,11 @@ const groups = GROUPS.map((g) => ({ ...g, tools: TOOLS.filter((t) => t.group ===
       drawer!.hidden = false;
       trigger!.setAttribute("aria-expanded", "true");
       document.documentElement.toggleAttribute("data-drawer-open", !wide.matches);
+      // On wide screens the menu grows out of the button that opened it.
+      if (wide.matches) {
+        const t = trigger!.getBoundingClientRect(), p = panel.getBoundingClientRect();
+        panel.style.transformOrigin = `${Math.round(t.left + t.width / 2 - p.left)}px top`;
+      } else panel.style.transformOrigin = "";
       // One frame with the closed styles, so the entrance can transition.
       requestAnimationFrame(() => {
         drawer!.dataset.state = "open";
