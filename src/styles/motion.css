@@ -1,33 +1,39 @@
 /* ==========================================================================
    Interaction motion.
 
-   Motion here answers something the person did. Before anything moves:
-   - How often is it seen? Keyboard actions and things used tens of times a
-     day (focus rings, tab switches, hover on dense menus) do not animate.
-   - What is it for? Press feedback, an opening surface, a state change.
-   - ease-out for entering and answering a press, ease-in-out for moving on
-     screen, plain ease for colour. Never ease-in. Under 300ms.
-   Only opacity and transform move (colours may fade). Never `all`.
-   Transitions, not keyframes, for anything that can be retriggered, so it
-   retargets mid-way instead of restarting. Hover effects only where a real
-   pointer hovers. Durations come from tokens, which drop to 0 for reduced
-   motion.
+   Motion answers something the person did, and behaves like a physical
+   object rather than a timed clip:
+   - Anything that moves uses a spring token (--motion-move, --motion-snappy).
+     Springs are critically damped unless a gesture carried momentum.
+   - Feedback starts on press, not on release: press-in is near instant,
+     the release springs back.
+   - Transitions, not keyframes, for anything that can be retriggered, so it
+     retargets from where it is instead of restarting.
+   - Only opacity and transform move (colours may fade). Never `all`.
+   - Hover effects only where a real pointer hovers. Reduced motion keeps
+     the fades and drops the movement.
    ========================================================================== */
 
 @layer components {
   /* ---- Buttons: press feedback ------------------------------------------ */
   .btn {
     transition:
-      transform var(--duration-fast) var(--ease-out),
+      transform var(--motion-snappy),
       background-color var(--duration-fast) ease,
       box-shadow var(--duration-fast) ease,
       color var(--duration-fast) ease;
   }
+  /* Pressing in is immediate; letting go springs back. */
   .btn:active:not(:disabled, [aria-disabled="true"]) {
     transform: scale(0.97);
+    transition:
+      transform var(--motion-press),
+      background-color var(--duration-fast) ease,
+      box-shadow var(--duration-fast) ease,
+      color var(--duration-fast) ease;
   }
   .btn .icon {
-    transition: transform var(--duration-fast) var(--ease-out);
+    transition: transform var(--motion-snappy);
   }
   /* Arrows lean the way they point. */
   @media (hover: hover) and (pointer: fine) {
@@ -68,7 +74,7 @@
   }
   .switch__input::after {
     transition:
-      transform var(--duration-base) var(--ease-spring),
+      transform var(--motion-move),
       scale var(--duration-fast) var(--ease-out);
   }
 
@@ -84,7 +90,7 @@
   .notice {
     transition:
       opacity var(--duration-base) var(--ease-out),
-      transform var(--duration-base) var(--ease-out);
+      transform var(--motion-move);
     @starting-style {
       opacity: 0;
       transform: translateY(4px);

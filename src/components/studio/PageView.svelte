@@ -83,7 +83,7 @@
     width: 100%;
     height: 100%;
     opacity: 0;
-    transition: opacity var(--duration-fast) var(--ease-out), transform var(--duration-base) var(--ease-out);
+    transition: opacity var(--duration-fast) var(--ease-out), transform var(--motion-move);
   }
   .page__canvas--ready {
     opacity: 1;

@@ -554,7 +554,7 @@
     transform: translateX(-4px);
     transition:
       opacity var(--duration-fast) var(--ease-out),
-      transform var(--duration-fast) var(--ease-out);
+      transform var(--motion-snappy);
   }
   .palette__item[aria-selected="true"] :global(.palette__go) {
     opacity: 1;

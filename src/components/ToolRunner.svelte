@@ -305,7 +305,7 @@
   }
   .advanced-toggle :global(.icon) {
     transform: rotate(90deg);
-    transition: transform var(--duration-fast) var(--ease-out);
+    transition: transform var(--motion-snappy);
   }
   .advanced-toggle[aria-expanded="true"] :global(.icon) {
     transform: rotate(-90deg);

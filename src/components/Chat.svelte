@@ -300,7 +300,7 @@
     transition:
       border-color var(--duration-fast) ease,
       background-color var(--duration-fast) ease,
-      transform var(--duration-fast) var(--ease-out);
+      transform var(--motion-snappy);
   }
   /* Hover only where a real pointer hovers; a tap would leave it stuck. */
   @media (hover: hover) and (pointer: fine) {
