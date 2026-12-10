@@ -7,9 +7,9 @@ summary: Tools is designed so that we never receive your documents. This policy 
 
 ## The short version
 
-- **Your files are not uploaded.** Every tool except the AI tools and web capture runs entirely in your browser tab. The file is read from your disk into the tab's memory, processed there and handed back to you as a download.
+- **Your files are not uploaded.** On this website, every tool except the AI tools and web capture runs entirely in your browser tab. The file is read from your disk into the tab's memory, processed there and handed back to you as a download.
 - **No accounts, no analytics, no advertising, no cookies.** We do not profile you and we do not sell or share personal information.
-- **Two optional features send data to a service**, only when you use them: the AI tools (extracted text) and web capture (a web address or HTML). Each is described below.
+- **Three optional features send data to a service**, only when you use them: the AI tools (extracted text), web capture (a web address or HTML), and the MCP server and HTTP API for programs (the files a program sends). Each is described below.
 - **Our hosting provider sees basic request data**, such as your IP address, as any website host does. We use it only to run, protect and rate-limit the service.
 
 ## Who we are
@@ -34,6 +34,10 @@ These tools read your document on your device and then send **extracted text onl
 
 HTML files you choose are converted on your device. If you enter a web address, or ask for high-fidelity rendering, the address or the HTML is sent to Tools' API and to Cloudflare Browser Run, which opens it in a headless browser, prints it to PDF and returns the file. Nothing is kept after the response is sent.
 
+### Tools for programs: the MCP server and HTTP API
+
+Tools also offers an [MCP server and an HTTP API](/developers/) so that AI assistants and other software can call the tools. These are separate from the website: they are used only when you, or a program you set up, send a request to `/mcp` or `/api/v1`. Unlike the website, **the files in those requests are sent to Tools' server**, because that is where the work happens. They are held in memory for the length of the request, processed, returned in the response and discarded. They are not written to disk, cached, logged or used for anything else, and neither are their names. If a request names a public web address instead of attaching a file, the server downloads that address to process it in the same way. The [npm package](/developers/#command-line) runs the same tools on your own computer and sends no files at all.
+
 ### OCR language data
 
 The first time you use OCR in a language, your browser downloads the language data file from the jsDelivr content delivery network. Your scans are not sent; jsDelivr receives an ordinary request for a public file, including your IP address, under [its own privacy policy](https://www.jsdelivr.com/terms/privacy-policy-jsdelivr-net).
@@ -49,7 +53,7 @@ Tools is served by Cloudflare. Like any web host, Cloudflare processes technical
 
 Where the GDPR or UK GDPR applies, we rely on:
 
-- **performing the service you ask for** (Article 6(1)(b)) when you use an AI tool or web capture;
+- **performing the service you ask for** (Article 6(1)(b)) when you use an AI tool, web capture, the MCP server or the HTTP API;
 - **our legitimate interests** (Article 6(1)(f)) in operating a secure, reliable service, for hosting and security logs and rate limiting.
 
 We do not make decisions about you based solely on automated processing.
@@ -58,7 +62,7 @@ We do not make decisions about you based solely on automated processing.
 
 | Recipient | What | Why |
 | --- | --- | --- |
-| Cloudflare, Inc. | Request data; extracted text for AI tools; addresses or HTML for web capture | Hosting, security, AI inference and page rendering |
+| Cloudflare, Inc. | Request data; extracted text for AI tools; addresses or HTML for web capture; files sent to the MCP server or HTTP API | Hosting, security, AI inference, page rendering and running tools for programs |
 | jsDelivr | Requests for OCR language files | Delivering public files |
 
 We do not sell personal information, share it for cross-context behavioural advertising, or give it to data brokers.
@@ -69,7 +73,7 @@ Cloudflare operates a global network, so request data may be processed outside y
 
 ## How long we keep data
 
-- **Documents:** never received, so never kept.
+- **Documents:** never received from the website, so never kept. Files sent to the MCP server or HTTP API are discarded when the response is sent.
 - **AI and web-capture inputs:** processed to produce the response, then discarded.
 - **Operational logs:** kept only for the short retention period of Cloudflare's logging service, then deleted automatically.
 

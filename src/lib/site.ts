@@ -28,7 +28,7 @@ export const SITE = {
   licenseUrl: "https://github.com/c0d3h01/tools/blob/main/LICENSE",
   copyrightHolder: "Harshal Sawant and Tools contributors",
   /** When the legal pages last changed in substance. */
-  legalUpdated: "2026-12-05",
+  legalUpdated: "2026-12-10",
 } as const;
 
 export const LEGAL_PAGES = [
