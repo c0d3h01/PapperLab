@@ -15,6 +15,8 @@ export interface ReportItem {
   label: string;
   value: string;
   tone?: "neutral" | "good" | "warn" | "bad";
+  /** Long values people paste elsewhere (checksums, Base64, HTML): shown in monospace with a Copy button. */
+  copy?: boolean;
 }
 
 export interface ToolResult {

@@ -43,7 +43,7 @@
   const needsFiles = $derived(!tool.allowNoInput);
   const ready = $derived(
     (!needsFiles || files.length >= tool.minFiles) &&
-      (tool.allowNoInput ? files.length > 0 || Boolean(String(values.url ?? "").trim()) : true) &&
+      (tool.allowNoInput ? files.length > 0 || Boolean(String(values.url ?? values.text ?? "").trim()) : true) &&
       tool.fields.every((f) => !f.required || !fieldVisible(f, values) || (f.type === "asset" ? assets[f.key] : String(values[f.key] ?? "").trim())),
   );
 
@@ -162,7 +162,7 @@
         run();
       }}
     >
-      {#if needsFiles || tool.allowNoInput}
+      {#if (needsFiles || tool.allowNoInput) && tool.maxFiles > 0}
         <section class="stack" style="--stack-gap: var(--space-3)" aria-label="Files">
           {#if files.length}
             <FileList bind:files ordered={tool.multiple} />
