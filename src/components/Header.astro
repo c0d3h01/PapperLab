@@ -30,7 +30,10 @@ const links = [
         <span class="search-trigger__text" aria-hidden="true">Search</span>
         <kbd class="kbd" aria-hidden="true">/</kbd>
       </button>
-      <ThemeToggle client:idle />
+      <!-- Astro writes its island scripts just before the toggle. On a slow
+           connection the header paints before they finish arriving, so the
+           slot holds the toggle's size from the first byte. -->
+      <span class="header__theme"><ThemeToggle client:idle /></span>
     </div>
   </div>
 </header>
