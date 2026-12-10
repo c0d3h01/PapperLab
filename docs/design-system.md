@@ -1,16 +1,16 @@
-# PaperLab design system: Impeccable
+# PaperLab design system
 
 ## Context and goals
 
-PaperLab uses a graphic, editorial-poster look: warm and confident, with cream sheets, ink text, an amber brand colour and burnt-orange bands that set the rhythm of a page.
+PaperLab is quiet and monochrome. It reads like a well-kept text document: one column, black on white (or light grey on near-black), the system's own font, and a list of tools you can move through with the keyboard. Nothing on the page is decoration; the tools are the content.
 
 The system has three goals:
 
-- One typeface family carries the whole product, so every page reads as the same voice.
+- The page loads with no web fonts, no images and no layout shift.
 - Every colour pair passes WCAG 2.2 AA in both themes.
 - Interaction states are explicit and work with the keyboard first.
 
-All values live in `src/styles/tokens.css`. `tests/unit/tokens.test.ts` checks the contrast of every text, control and fill pair. `scripts/lint-tokens.mjs` rejects raw colours and font sizes outside the token and font files.
+All values live in `src/styles/tokens.css`. `tests/unit/tokens.test.ts` checks the contrast of every text, control and fill pair. `scripts/lint-tokens.mjs` rejects raw colours and font sizes outside the token file.
 
 ## Design tokens and foundations
 
@@ -18,126 +18,97 @@ All values live in `src/styles/tokens.css`. `tests/unit/tokens.test.ts` checks t
 
 | Role | Token | Light | Dark | Use |
 | --- | --- | --- | --- | --- |
-| Primary | `--color-accent` | `#CC8800` amber | `#F0A92B` | Primary buttons, selection, the Studio's active tool, the chat's own messages |
-| Text on primary | `--color-on-accent` | `#111827` | `#111827` | Labels on amber (6.0:1) |
-| Secondary | `--color-band` | `#C55221` burnt orange | `#C55221` | Full-bleed bands, folded corner of the mark |
-| Text on secondary | `--color-on-band` | `#FFFFFF` | `#FFFFFF` | Solid white only (4.56:1) |
-| Annotation | `--color-pen` | `#A84418` | `#F59E6B` | Eyebrows, callout balloons, dimension lines |
-| Focus | `--color-focus` | `#C55221` | `#F59E6B` | 2px focus outline, 2px offset |
-| Page | `--color-page` | `#FAF5EB` cream | `#0B0E14` | Canvas |
-| Surface | `--color-surface` | `#FFFFFF` | `#111827` | Cards, sheets, fields |
-| Text | `--color-text` | `#111827` | `#F3F4F6` | Body and headings |
-| Success | `--color-success` | `#15803D` | `#4ADE80` | Text; `#16A34A` is for fills only |
-| Warning | `--color-warning` | `#B45309` | `#FBBF24` | Text; `#D97706` is for fills only |
-| Danger | `--color-danger` | `#B91C1C` | `#F87171` | Text and destructive buttons; `#DC2626` is for fills only |
+| Page and surface | `--color-page`, `--color-surface` | `#FFFFFF` | `#0A0A0A` / `#111111` | Canvas, fields, panels |
+| Sunken | `--color-surface-sunken` | `#FAFAFA` | one step lighter than the page | Hover highlight, icon tiles, the drop area while dragging |
+| Text | `--color-text` | `#111111` | `#EDEDED` | Body and headings |
+| Muted text | `--color-text-muted` | `#5E5E5E` | | Taglines, meta, footer |
+| Primary | `--color-accent` | `#111111` | `#EDEDED` | Primary buttons, selection, the Studio's active tool |
+| Text on primary | `--color-on-accent` | `#FFFFFF` | `#0A0A0A` | Labels on the primary fill |
+| Focus | `--color-focus` | `#111111` | `#EDEDED` | 2px outline, 2px offset |
+| Lines | `--color-border-subtle`, `--color-border` | hairline / 3:1 | | Dividers and field edges |
+| Success, warning, danger | `--color-success`, `--color-warning`, `--color-danger` | green, amber, red text shades | lighter shades | Status only. They are the only colour in the interface |
 
-**Accessibility trade-offs.** The brand's own success, warning and danger values (`#16A34A`, `#D97706` and `#DC2626`) miss 4.5:1 on cream. Their text tokens therefore use one shade darker, and the brand values are kept for fills and dots. For the same reason, amber never carries text on a light surface (2.96:1).
+Group colours (`--tab-*`, `--group-*`) are neutral greys. Groups are told apart by their heading and position, not by hue.
 
 ### Typography
 
-| Style | Font | Size / line height | Weight | Notes |
+One family: the platform's system font (`system-ui`, San Francisco, Segoe UI, Roboto). `--font-mono` is the system monospace and is used for keyboard hints, code and short technical labels only.
+
+| Style | Token | Size | Weight | Notes |
 | --- | --- | --- | --- | --- |
-| Display (`--text-4xl`…`--text-6xl`) | Chakra Petch | 32–92px, fluid / 0.94–1.02 | 700 | Tracking -0.02em to -0.03em; posters and page titles only |
-| h1, page head (`--text-3xl`) | Chakra Petch | 32px / 1.25 | 700 | |
-| Section and panel titles (`--text-2xl`, `--text-xl`) | Chakra Petch | 24 / 20px | 600–700 | |
-| Lead (`--text-lg`) | Chakra Petch | 20px / 1.65 | 400 | |
-| Body (`--text-md`) | Chakra Petch | 16px / 1.55 | 400 | |
-| Dense UI (`--text-sm`) | Chakra Petch | 14px | 400–600 | |
-| Meta (`--text-xs`, `--text-2xs`) | Chakra Petch | 12px | 500 | Nothing renders smaller |
-| Label caps (`--label-caps`) | JetBrains Mono | 12px / 1.2 | 600 | Uppercase, tracking 0.08em |
-| Code, kbd | JetBrains Mono | 0.92em | 400 | |
+| Page title | `--text-4xl` / `--text-3xl` | 32–48px fluid | 600 | Tracking about -0.02em, line height 1.1 |
+| Section title | `--text-sm` | 14px | 600 | Plain text, sentence case, sits above a hairline |
+| Lead | `--text-lg` | 20px | 400 | Muted colour |
+| Body | `--text-md` | 16px / 1.55 | 400 | |
+| Dense UI, taglines | `--text-sm` | 14px | 400–500 | |
+| Meta | `--text-xs` | 12px | 400–500 | Nothing renders smaller |
+| Label caps | `--label-caps` | 12px | 500 | Monospace; keyboard hints and tags only |
 
-Chakra Petch ships weights 400 to 700 here, plus a regular italic. Requests for heavier weights resolve to 700.
+### Layout, spacing, radius and elevation
 
-### Spacing, radius and elevation
+- **Column:** content pages use `.page--column` (`--shell-narrow`, 42rem). The header and footer narrow to the same width on those pages, so the whole page is one column. Tool pages and the Studio keep the wider `--shell` (68rem).
+- **Spacing:** use the 4/8/12/16/24/32 tokens (`--space-1` … `--space-8`). Section rhythm uses `--space-section`.
+- **Radius:** `--radius-sm` 6px for rows, tags and the highlight; `--radius-md` 8px for buttons and fields; `--radius-lg` 12px for the drop area and panels.
+- **Elevation:** there is none on the page itself. Hairlines separate things. `--shadow-float` is for floating chrome only (the search palette, menus, toasts).
 
-- **Spacing:** the 4/8/12/16/24/32 tokens are `--space-1`, `--space-2`, `--space-3`, `--space-4`, `--space-6` and `--space-8`. Section rhythm uses `--space-section`.
-- **Radius:**
-  - `--radius-sm` 4px: chips and tags.
-  - `--radius-md` 8px: buttons and fields.
-  - `--radius-lg` 12px: cards.
-  - `--radius-xl` 16px: panels and bands' inner sheets.
-  - Pills are for badges only.
-- **Elevation:** edges are translucent shadow rings (`--shadow-ring`, `--shadow-sheet`), never solid borders. Floating chrome uses `--shadow-float`.
+## Motion
+
+Motion answers a person's action. Nothing moves on its own except progress and one load reveal.
+
+| Moment | Motion | Timing |
+| --- | --- | --- |
+| Press on any button, row or link-button | `scale(0.97)`–`scale(0.99)` | `--duration-instant`, `--ease-out` |
+| Pointer moves over the tool list | One highlight slides to the hovered row | `--duration-base` (220ms), `--ease-out`; fine pointers only |
+| Arrow keys in the tool list | The highlight jumps, without animation | none |
+| First load of the home and tools pages | Intro, drop area and list rise 6px and fade in, 60ms apart | `--duration-slow`; once |
+| FAQ opens | Height animates with `interpolate-size` and the "+" turns 45° | `--duration-base` |
+| Page scrolls | The header's bottom hairline fades in (scroll-driven) | tied to scroll |
+| A file is dragged over the drop area | Border turns solid, background sinks, `scale(1.01)` | `--duration-fast` |
+
+Under `prefers-reduced-motion: reduce` every duration token becomes 0ms and the load reveal is a fade only.
 
 ## Component-level rules
 
+### Tool list (`ToolIndex.astro`)
+
+- **Anatomy:** a filter field, then one section per group (title and count), then rows. A row is an icon, the tool name, a one-line tagline and an optional `AI` or `Web` tag.
+- **Keyboard:** `/` focuses search; in the filter, ↑ and ↓ move the active row, Enter opens it, Esc clears the filter.
+- **Rule:** rows have no box, border or shadow. The sliding highlight is the only hover state.
+
 ### Button
 
-- **Anatomy:** an optional 20px icon, a label and an optional trailing icon. The height is `--size-control-md` (44px); `--size-control-lg` (52px) is reserved for heroes.
-- **Variants:**
-  - Primary: amber, with ink text.
-  - Default: white, with a ring.
-  - Ink: ink fill, used on bands and on burnt orange.
-  - Ghost: transparent, with a ring.
-  - Quiet: no fill.
-  - Danger: red, with white text.
-- **States:**
-  - Hover: one step darker. Only applies to fine pointers.
-  - Focus-visible: a 2px burnt-orange outline.
-  - Active: `scale(0.97)`.
-  - Disabled: sunken fill and subtle text, with no hover.
-  - Loading: `aria-busy` and a spinner. The label stays.
-- **Rule:** a primary button must not sit on a burnt-orange band. Use Ink there instead, because amber on burnt orange has no edge.
-- **Edge cases:** labels never wrap. Below 640px, hero actions stretch to full width.
+- **Variants:** Primary (ink fill), Default (surface with a hairline), Ghost, Quiet and Danger.
+- **States:** hover one step darker on fine pointers only; 2px focus outline; `scale(0.97)` when pressed; disabled uses sunken fill and muted text; loading sets `aria-busy` and keeps the label.
+- **Rule:** labels never wrap. Below 640px, primary actions stretch to the full width.
 
-### Bands
+### Drop area
 
-- **Anatomy:** a full-bleed `section.band` with a `.page` inside it.
-- **Rules:**
-  - Text on a band must be solid `--color-on-band`. Muted or translucent text is not allowed, because the contrast budget is used up.
-  - Anything quieter, such as captions or tool chips, sits on a white card inside the band.
-- **Rhythm:** cream and burnt orange alternate. Two bands must not touch.
-
-### Cards (tool cards, drawers, steps)
-
-- **Anatomy:** a white surface with a 12px radius and `--shadow-sheet`. A 4px tab in the group colour sits on the top edge.
-- **States:**
-  - Hover: `--shadow-hover` and a 1px lift, only on fine pointers.
-  - Active: `scale(0.985)`.
-  - Focus-visible: an outline.
-
-### Labels (eyebrows, dimension notes, sticky notes)
-
-- **Style:** label caps, uppercase JetBrains Mono at 12px.
-- **Rule:** label text must be short (at most 5 words) and must never be the only place a fact appears.
+- A dashed hairline box with a small icon tile and the line "Nothing is uploaded" close to it. Dragging a file over it makes the border solid.
 
 ### Fields
 
-- **Anatomy:** a 44px height, an 8px radius, and a border in `--color-border` (3:1).
-- **States:**
-  - Focus: a burnt-orange outline.
-  - Error: a danger border, plus the message below the field, linked with `aria-describedby`.
+- 44px tall, 8px radius, `--color-border` edge. Focus shows the outline; an error shows a danger border and the message below, linked with `aria-describedby`.
 
-## Accessibility requirements and acceptance criteria
+## Accessibility requirements
 
-- Every text token must reach 4.5:1, and every border and focus token 3:1, on page, surface and sunken, in both themes. `npm test` checks this.
-- Every interactive element must show a visible 2px focus outline when reached by keyboard. Check this by tabbing through each page; no element may be skipped or hidden.
-- Touch targets must be at least 44 × 44px.
-- `prefers-reduced-motion: reduce` must stop the format strip and remove movement. Colour and opacity changes may stay.
-- Decorative props (stamp, tape, notes, dimension lines) must carry `aria-hidden="true"`, and the facts they show must also appear in text.
+- Every text token reaches 4.5:1, and every border and focus token 3:1, on page, surface and sunken, in both themes. `npm test` checks this.
+- Every interactive element shows a visible 2px focus outline when reached by keyboard.
+- Touch targets are at least 44 × 44px.
+- Colour is never the only signal: status text always says what happened.
 
 ## Content and tone
 
-Copy is concise, confident and helpful:
-
-- Use sentence case, apart from label caps.
-- Buttons say what happens. "Compress PDF" is right; "Submit" is wrong.
-- Errors say what failed and how to fix it. "This file is password-protected. Enter the password to open it." is right; "Something went wrong." is wrong.
-- An action keeps its name through the whole flow. A "Compress PDF" button leads to a "Compressed" result.
+- Sentence case everywhere.
+- Buttons say what happens ("Compress PDF"), and results echo it ("Compressed").
+- Errors say what failed and how to fix it, without apology.
 
 ## Anti-patterns
 
-- Do not put amber text on cream or white. Use `--color-accent-text` (`#8A5C00`) instead.
-- Do not use cream or translucent white text on a band. Use solid white.
-- Do not set a font size outside the scale, for example `font-size: 15px`. Use a token.
-- Do not use a third typeface for decoration. Chakra Petch and JetBrains Mono cover every role.
-- Do not animate keyboard-driven or high-frequency surfaces, such as the search palette and list navigation.
-
-## Migration notes
-
-- The 2, 6, 10 and 20px spacing steps (`--space-0-5`, `--space-1-5`, `--space-2-5` and `--space-5`) predate this system. New work must use the 4/8/12/16/24/32 steps. Old uses move over as their components are touched.
-- Inter, Archivo and Caveat are removed. Former handwritten notes are now label caps.
+- Adding a brand colour, gradient, glow or illustration. The interface is monochrome; colour means status.
+- Adding a web font. The system font is the design.
+- Putting tools in cards with borders and shadows. Use rows.
+- Animating keyboard actions, the search palette, or anything that happens many times a minute.
+- Eyebrow labels above headings, numbered markers on things that are not steps, arrows on every link.
 
 ## QA checklist
 
@@ -146,5 +117,4 @@ Copy is concise, confident and helpful:
 - [ ] `npm run test:e2e` passes, covering every tool and the UI checks.
 - [ ] No horizontal scroll at 390px wide.
 - [ ] Tabbing through the page shows a focus outline on every stop.
-- [ ] Bands alternate with cream and carry only solid white text.
-- [ ] The new UI uses no raw hex values, and no fonts other than Chakra Petch and JetBrains Mono.
+- [ ] Screenshots at 1440px and 390px, light and dark.

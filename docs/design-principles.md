@@ -9,7 +9,7 @@ Creative minimalism is not "less stuff". It is a small number of strong decision
 People arrive with a file and a task. The page's first duty is to get them from "I need to..." to a download in as few taps as possible.
 
 - **Three taps to a result**: pick a tool, drop a file, press the button. Defaults must be good enough that most people never touch an option.
-- **The tool grid is the hero.** On the home page, tools are visible without scrolling on a laptop, grouped the way people talk ("Images", "Convert", "Secure"), not the way the code is organised.
+- **The tool list is the hero.** On the home page, tools are a keyboard-driven list near the top, grouped the way people talk ("Images", "Convert", "Secure"), not the way the code is organised.
 - **Search everywhere.** `/` opens search from any page. Typing "smaller photo" finds Compress image; keywords in the catalog carry everyday words.
 - **Drop anywhere.** Dropping a file on the home page suggests the tools that accept it.
 - **No dead ends.** Every result offers the next likely step ("Compress this PDF", "Sign it").
@@ -18,7 +18,7 @@ People arrive with a file and a task. The page's first duty is to get them from 
 
 Spend boldness in one place and keep everything around it quiet.
 
-- On the home page the bold move is the headline and the tool grid. Nothing else competes: no gradients behind cards, no floating shapes, no animated counters.
+- On the home page the bold move is the headline and the tool list. Nothing else competes: no gradients behind cards, no floating shapes, no animated counters.
 - On a tool page the bold move is the drop area. The description, tips and related tools sit back.
 - If a new element needs a colour, a shadow and an animation to be noticed, it probably shouldn't be there.
 
@@ -65,7 +65,7 @@ Spend boldness in one place and keep everything around it quiet.
 - Every interactive element has a visible focus ring and a 44 px touch target on phones.
 - Layouts hold at 320 px wide with long file names and long translations.
 - No layout shift when fonts, previews or results load: reserve the space.
-- Fonts are self-hosted, preloaded and subset; images are sized; the page is usable before scripts finish.
+- The interface uses the system font, so nothing waits on a font download; images are sized; the page is usable before scripts finish.
 
 ## Things to avoid
 
