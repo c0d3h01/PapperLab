@@ -7,7 +7,8 @@
     dark = !dark;
     document.documentElement.dataset.theme = dark ? "dark" : "light";
     try {
-      localStorage.setItem("paperlab-theme", dark ? "dark" : "light");
+      localStorage.setItem("tools-theme", dark ? "dark" : "light");
+      localStorage.removeItem("paperlab-theme"); // the key used before the rename
     } catch {
       // storage may be blocked; the choice lasts for this page only
     }

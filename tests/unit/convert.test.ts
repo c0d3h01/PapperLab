@@ -33,7 +33,7 @@ describe("PDF → text formats", () => {
     const out = await pdfToWord([asInput(pdf)], {}, ctx());
     const docx = readDocx(out.files[0]!.bytes);
     const paras = docx.blocks.flatMap((b) => (b.kind === "para" ? [b.spans.map((s) => s.text).join("")] : []));
-    expect(paras).toContain("PaperLab Field Notes");
+    expect(paras).toContain("Tools Field Notes");
     expect(paras.some((p) => p.includes("Page breaks and headings should survive conversion."))).toBe(true);
     expect(docx.blocks.some((b) => b.kind === "pagebreak")).toBe(true);
   });

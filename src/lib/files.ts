@@ -67,10 +67,13 @@ export function download(file: OutputFile) {
 
 // Files carried from one page to the next (home → tool, tool → tool).
 // Stored in IndexedDB for this tab only, and removed when read.
-const DB = "paperlab";
+const DB = "tools";
 const STORE = "handoff";
 
 function db(): Promise<IDBDatabase> {
+  // Drop the database left under the name used before the rename; it only
+  // ever held short-lived handoffs.
+  indexedDB.deleteDatabase("paperlab");
   return new Promise((resolve, reject) => {
     const req = indexedDB.open(DB, 1);
     req.onupgradeneeded = () => req.result.createObjectStore(STORE);
@@ -87,12 +90,12 @@ export async function handOff(files: InputFile[]): Promise<void> {
     tx.oncomplete = () => resolve();
     tx.onerror = () => reject(tx.error);
   });
-  sessionStorage.setItem("paperlab-handoff", "1");
+  sessionStorage.setItem("tools-handoff", "1");
 }
 
 export async function takeHandOff(): Promise<Picked[]> {
-  if (!sessionStorage.getItem("paperlab-handoff")) return [];
-  sessionStorage.removeItem("paperlab-handoff");
+  if (!sessionStorage.getItem("tools-handoff")) return [];
+  sessionStorage.removeItem("tools-handoff");
   const d = await db();
   return new Promise((resolve) => {
     const tx = d.transaction(STORE, "readwrite");

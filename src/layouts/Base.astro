@@ -47,7 +47,8 @@ const ogImage = new URL("/og.png", Astro.site).toString();
     <script is:inline>
       // Apply the saved or system theme before first paint.
       try {
-        const saved = localStorage.getItem("paperlab-theme");
+        // Falls back to the key used before the rename, so a saved choice survives.
+        const saved = localStorage.getItem("tools-theme") ?? localStorage.getItem("paperlab-theme");
         const dark = saved ? saved === "dark" : matchMedia("(prefers-color-scheme: dark)").matches;
         document.documentElement.dataset.theme = dark ? "dark" : "light";
       } catch {}

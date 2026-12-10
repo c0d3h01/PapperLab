@@ -66,7 +66,7 @@ describe("docx", () => {
     expect(d.page?.width).toBeCloseTo(595.3, 0);
     expect(d.blocks.filter((b) => b.kind === "pagebreak")).toHaveLength(1);
     const first = d.blocks[0];
-    expect(first?.kind === "para" && first.spans[0]!.text).toBe("PaperLab Field Notes");
+    expect(first?.kind === "para" && first.spans[0]!.text).toBe("Tools Field Notes");
   });
   it("converts to a two-page PDF with selectable text", async () => {
     const out = await wordToPdf([fixture("sample.docx")], { paper: "auto" }, ctx());
@@ -83,7 +83,7 @@ describe("pptx", () => {
     expect(p.slides).toHaveLength(2);
     expect(p.width).toBeCloseTo(960);
     const t = p.slides[0]!.shapes.find((s) => s.kind === "text");
-    expect(t && t.kind === "text" && t.paragraphs[0]!.spans[0]!.text).toBe("PaperLab in three minutes");
+    expect(t && t.kind === "text" && t.paragraphs[0]!.spans[0]!.text).toBe("Tools in three minutes");
   });
   it("converts to one page per slide", async () => {
     const out = await powerpointToPdf([fixture("sample.pptx")], {}, ctx());
