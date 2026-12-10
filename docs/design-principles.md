@@ -1,8 +1,8 @@
-# Design principles: creative minimalism
+# Design principles: fluid and quiet
 
 How Tools (and any site built from this repo) should look and feel. This is the thinking; [design-system.md](design-system.md) holds the tokens and components that carry it out.
 
-Creative minimalism is not "less stuff". It is a small number of strong decisions, held everywhere, with the rest stripped back so those decisions are what people remember.
+The interface should stop feeling like a computer and start feeling like an extension of the person using it. Two ideas carry that. Quiet: a few strong decisions held everywhere, with the rest stripped back. Fluid: everything responds at once, moves like a physical object, keeps the speed it was given and can be caught and turned around at any moment.
 
 ## 1. The job comes first
 
@@ -26,7 +26,8 @@ Spend boldness in one place and keep everything around it quiet.
 
 - One family for everything, two at most. Hierarchy comes from size, weight and space, not from mixing faces.
 - A clear scale with real jumps (12 / 14 / 16 / 20 / 24 / 32 and display sizes). Neighbouring levels that are 1–2 px apart read as mistakes.
-- Large headings get tighter tracking and line height; body text stays near 1.5 line height and under about 70 characters a line.
+- Tracking follows size, never one value for all: a touch open at 12 px, neutral for body text, tighter as headings grow. One formula in `--tracking-optical` does this for every element.
+- Leading runs the other way: tight on large headings, near 1.5 for body text, and lines stay under about 70 characters.
 - Sentence case everywhere. All caps only for short technical labels, and sparingly.
 - Don't highlight one word of a headline in a different colour or style. Let the sentence stand.
 
@@ -45,22 +46,37 @@ Spend boldness in one place and keep everything around it quiet.
 - Vary radius with size: small controls get small radii, large surfaces larger ones. One radius on everything looks templated.
 - Align to a grid. Left-align text; centre only short, standalone moments.
 
-## 6. Motion explains, never decorates
+## 6. Motion behaves like a physical object
 
-- Respond on press: buttons scale to about 0.97 immediately.
-- Animate only what changed because of the person's action: a panel opening, a file arriving, a result appearing. 150–250 ms, strong ease-out.
-- Nothing moves on its own except progress. No scroll-triggered fade-ins on every section.
-- Keyboard actions and the search palette open instantly, with no animation.
-- `prefers-reduced-motion` swaps movement for a short fade.
+- **Respond on press, not on release.** Pressing in is immediate (100 ms); letting go springs back.
+- **Springs, not timed curves, for anything that moves.** A spring is tuned by damping ratio and response, has no fixed duration and starts from wherever the element is. Critically damped (no bounce) by default; a little bounce only after a gesture carried momentum, or for something physical like a page turning.
+- **Interruptible everywhere.** Nothing locks out input while it animates. A closing sheet can be caught mid-way and dragged back.
+- **Gestures track 1:1 and hand off their speed.** A drag follows the finger from where it was grabbed, projects where a flick was heading, and the spring that finishes it leaves at the finger's speed so there is no seam. Past an edge it resists rather than stopping dead.
+- **Spatial consistency.** Things leave the way they came, and menus grow out of the button that opened them.
+- **Frequency decides.** Keyboard actions and the search palette open instantly, with no animation. Nothing moves on its own except progress.
+- **Reduced motion means fades, not nothing.** Movement stops; opacity changes stay, and theme and page changes still cross-fade so brightness never jumps.
 
-## 7. Words are design
+## 7. Materials show depth
+
+- Chrome and floating surfaces are translucent layers that content passes under: the header, sticky bars, sheets, menus, dialogs and toasts.
+- The bigger the surface, the thicker it reads: more opaque, more blur, deeper shadow, and light catching its top edge.
+- Never stack one translucent layer on another; legibility goes first.
+- Where content meets floating chrome it fades into it (a scroll edge), instead of meeting a hard line.
+- Less transparency or more contrast requested: solid surfaces, and with more contrast a visible edge.
+
+## 8. Feedback is multimodal, and rare
+
+- The moments that matter (a finished job, an error, a sheet committing) get a short vibration on phones, fired in the same frame as the screen change.
+- Nothing else buzzes. Feedback that fires all the time teaches people to ignore it.
+
+## 9. Words are design
 
 - Name things by what people want: "Remove photo data", not "Strip EXIF".
 - A button says exactly what happens ("Compress image"); the result echoes it ("Image compressed").
 - Errors say what went wrong and what to do next, in one or two sentences, without apology.
 - Trust is stated once, plainly, where it matters: "Nothing is uploaded" next to the drop area.
 
-## 8. Craft you can't see
+## 10. Craft you can't see
 
 - Every interactive element has a visible focus ring and a 44 px touch target on phones.
 - Layouts hold at 320 px wide with long file names and long translations.
@@ -70,7 +86,7 @@ Spend boldness in one place and keep everything around it quiet.
 ## Things to avoid
 
 - Identical rounded cards with the same soft shadow for every kind of content.
-- Gradient washes, glows and glassy blur as decoration.
+- Gradient washes and glows as decoration. Blur is for materials with a job (chrome, sheets, dialogs), never a background effect.
 - Eyebrow labels above every heading, numbered "01 / 02 / 03" markers on things that aren't steps, arrows appended to every link.
 - Stock illustrations and 3D blobs. Show the product: real pages, real tools.
 - Pop-ups, cookie walls, newsletter prompts and anything that stands between a person and their file.
@@ -82,4 +98,5 @@ Spend boldness in one place and keep everything around it quiet.
 3. Does it pass `npm run check` (tokens) and the contrast tests?
 4. Screenshots at 1440 px and 390 px, light and dark, with nothing overflowing.
 5. Keyboard only: can you reach and operate everything, with focus always visible?
-6. Reduced motion on: does it still make sense?
+6. Reduced motion on: does it still make sense, with fades in place of movement?
+7. Grab every moving thing mid-way: can you catch and reverse it?
