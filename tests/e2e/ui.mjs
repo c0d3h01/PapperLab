@@ -82,81 +82,41 @@ function coveredIn(rootSelector) {
   return out;
 }
 
-/** The floating header: hover/click/keyboard panel on desktop, sheet below 64rem. */
+/** The header fits on one line, and the tool list filters and works from the keyboard. */
 async function checkHeader(page, base, device, check) {
   await page.goto(base + "/", { waitUntil: "networkidle" });
-  await page.evaluate(() => scrollTo({ top: 700, behavior: "instant" }));
-  await page.waitForTimeout(200);
-  // The strip around the floating bar must pass clicks through to the page.
-  const stripBlocks = await page.evaluate(() => {
-    const h = document.querySelector("[data-header]").getBoundingClientRect();
-    const bar = document.querySelector(".navbar").getBoundingClientRect();
-    const points = [[2, h.top + 2], [innerWidth - 2, h.top + 2], [innerWidth / 2, bar.top - 2]].filter(([, y]) => y >= 0);
-    return points.filter(([x, y]) => document.elementFromPoint(x, y)?.closest("[data-header]")).length;
+  const fits = await page.evaluate(() => {
+    const h = document.querySelector(".header__inner");
+    return h.scrollWidth <= h.clientWidth + 1 && [...h.querySelectorAll("a, button")].every((e) => e.getBoundingClientRect().right <= innerWidth);
   });
-  check(`${device} header strip passes clicks through`, stripBlocks === 0, `${stripBlocks} point(s) blocked`);
+  check(`${device} header fits on one line`, fits);
+  const covered = await page.evaluate(coveredIn, ".header");
+  check(`${device} every header link is clickable`, covered.length === 0, covered.slice(0, 3).join("; "));
 
-  const desktop = await page.locator("[data-tools-trigger]").isVisible();
-  if (desktop) {
-    for (const [w, h] of [[1440, 900], [1100, 800]]) {
-      await page.setViewportSize({ width: w, height: h });
-      await page.goto(base + "/", { waitUntil: "networkidle" });
-      await page.hover("[data-tools-trigger]");
-      const opened = await page.waitForSelector("#tools-panel[data-open]", { timeout: 1500 }).then(() => true, () => false);
-      check(`${device} ${w}x${h} tools panel opens on hover`, opened);
-      await page.waitForTimeout(250);
-      const fits = await page.evaluate(() => document.querySelector("#tools-panel").getBoundingClientRect().bottom <= innerHeight);
-      check(`${device} ${w}x${h} tools panel fits the screen`, fits);
-      const covered = [];
-      for (const tab of await page.locator("#tools-panel [role=tab]").all()) {
-        await tab.click();
-        covered.push(...(await page.evaluate(coveredIn, "#tools-panel")));
-      }
-      check(`${device} ${w}x${h} every tools panel link is clickable`, covered.length === 0, covered.slice(0, 3).join("; "));
-      // Hover-open followed by a click must not snap it shut.
-      await page.mouse.move(0, h - 5);
-      await page.waitForSelector("#tools-panel:not([data-open])", { state: "attached", timeout: 1500 });
-      await page.hover("[data-tools-trigger]");
-      await page.waitForSelector("#tools-panel[data-open]");
-      await page.click("[data-tools-trigger]");
-      check(`${device} ${w}x${h} click after hover keeps the panel open`, await page.locator("#tools-panel[data-open]").count() === 1);
-    }
-    await page.setViewportSize({ width: 1440, height: 900 });
-    await page.goto(base + "/", { waitUntil: "networkidle" });
-    await page.focus("[data-tools-trigger]");
-    await page.keyboard.press("ArrowDown");
-    const kbd = await page.evaluate(() => document.querySelector("#tools-panel").hasAttribute("data-open") && document.activeElement?.getAttribute("role") === "tab");
-    await page.keyboard.press("ArrowDown");
-    const moved = await page.evaluate(() => document.activeElement?.id === "mega-tab-edit" && document.querySelector("#mega-panel-edit").hasAttribute("data-active"));
-    await page.keyboard.press("Escape");
-    const escaped = await page.evaluate(() => !document.querySelector("#tools-panel").hasAttribute("data-open") && document.activeElement?.hasAttribute("data-tools-trigger"));
-    check(`${device} tools panel works from the keyboard`, kbd && moved && escaped, `open ${kbd}, arrows ${moved}, escape ${escaped}`);
-    await page.click("[data-tools-trigger]");
-    await page.mouse.click(20, 450); // empty gutter beside the hero
-    check(`${device} an outside click closes the tools panel`, await page.locator("#tools-panel[data-open]").count() === 0);
-  } else {
-    await page.evaluate(() => scrollTo({ top: 0, behavior: "instant" }));
-    await page.locator("[data-sheet-trigger]").click();
-    await page.waitForSelector("#mobile-menu[data-open]");
+  // Filter, move with the arrows, open with Enter.
+  await page.goto(base + "/tools/", { waitUntil: "networkidle" });
+  const filter = page.locator("[data-tool-filter]");
+  await filter.click();
+  await filter.fill("word");
+  const shown = await page.$$eval(".tool-row", (rows) => rows.filter((r) => !r.closest("li").hidden).map((r) => r.dataset.tool));
+  check(`${device} the tool list filters as you type`, shown.includes("pdf-to-word") && shown.includes("word-to-pdf") && !shown.includes("merge"), shown.join(","));
+  await page.keyboard.press("ArrowDown");
+  const target = await page.$eval(".tool-row[data-active]", (r) => r.getAttribute("href"));
+  await page.locator("[data-tool-filter]").focus();
+  await Promise.all([page.waitForURL((u) => u.pathname === target), page.keyboard.press("Enter")]);
+  check(`${device} arrows and Enter open a tool from the list`, new URL(page.url()).pathname === target, target);
+
+  // The highlight follows the pointer on devices that hover.
+  if (device === "desktop") {
+    await page.goto(base + "/tools/", { waitUntil: "networkidle" });
+    await page.hover('.tool-row[data-tool="compress"]');
     await page.waitForTimeout(350);
-    const box = await page.evaluate(() => {
-      const r = document.querySelector("#mobile-menu").getBoundingClientRect();
-      return { h: r.height, bottom: r.bottom, vh: innerHeight };
+    const glow = await page.evaluate(() => {
+      const g = document.querySelector("[data-glow]").getBoundingClientRect();
+      const r = document.querySelector('.tool-row[data-tool="compress"]').getBoundingClientRect();
+      return Math.abs(g.top - r.top) < 2 && getComputedStyle(document.querySelector("[data-glow]")).opacity === "1";
     });
-    check(`${device} menu sheet opens full size on screen`, box.h > 300 && box.bottom <= box.vh, JSON.stringify(box));
-    await page.locator('#mobile-menu details[data-group="convert"] summary').click();
-    await page.waitForTimeout(350); // the category opens with a short animation
-    const covered = await page.evaluate(coveredIn, "#mobile-menu");
-    check(`${device} every visible menu sheet link is clickable`, covered.length === 0, covered.slice(0, 3).join("; "));
-    await page.keyboard.press("Escape");
-    const closed = await page.evaluate(() => !document.querySelector("#mobile-menu").hasAttribute("data-open") && document.documentElement.style.overflow === "");
-    check(`${device} Escape closes the menu sheet and unlocks scrolling`, closed);
-    await page.locator("[data-sheet-trigger]").click();
-    await page.waitForSelector("#mobile-menu[data-open]");
-    await page.waitForTimeout(350);
-    const vp = page.viewportSize();
-    await page.mouse.click(vp.width / 2, vp.height - 4);
-    check(`${device} tapping outside closes the menu sheet`, await page.locator("#mobile-menu[data-open]").count() === 0);
+    check(`${device} the highlight follows the pointer`, glow);
   }
 }
 
@@ -183,14 +143,6 @@ async function checkSearch(page, base, device, check) {
   await Promise.all([page.waitForURL((u) => u.pathname === target, { timeout: 5000 }), page.keyboard.press("Enter")]);
   check(`${device} Enter opens the selected result`, new URL(page.url()).pathname === target, target);
 
-  if (await page.locator("[data-tools-trigger]").isVisible()) {
-    await page.click("[data-tools-trigger]");
-    await page.keyboard.press("/");
-    await page.waitForSelector("dialog.palette[open]");
-    const closed = await page.locator("#tools-panel[data-open]").count();
-    check(`${device} opening search closes the tools panel`, closed === 0);
-    await page.keyboard.press("Escape");
-  }
 }
 
 async function touchSwipe(page, cdp, x, y, distance = 250) {
