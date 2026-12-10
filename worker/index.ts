@@ -2,10 +2,13 @@ import { Hono } from "hono";
 import { version } from "../package.json";
 import { LIMITS, chatMessages, chatStream, summarize, translate } from "./ai";
 import { type AppEnv, GuardError, fail, num, oneOf, originGuard, publicURL, rateLimit, readJSON, str } from "./guard";
+import { handleMcp } from "./mcp";
+import { handleV1 } from "./v1";
 
-// Tools' only server code. Static pages and every PDF operation are
-// handled by the browser; this Worker exists for the three things a browser
-// cannot do alone: run a language model, and render a remote web page.
+// Tools' only server code. Static pages and every operation on the site
+// are handled by the browser; this Worker runs a language model, renders
+// remote web pages, and serves the public tool surfaces for programs:
+// the MCP server at /mcp and the HTTP API at /api/v1 (see hosted.ts).
 
 const app = new Hono<AppEnv>().basePath("/api");
 
@@ -26,6 +29,8 @@ app.get("/health", (c) =>
     features: {
       ai: Boolean(c.env.AI),
       urlCapture: Boolean(c.env.BROWSER),
+      mcp: "/mcp",
+      api: "/api/v1",
     },
   }),
 );
@@ -138,5 +143,10 @@ app.onError((error, c) => {
 });
 
 export default {
-  fetch: app.fetch,
+  fetch(request, env, ctx) {
+    const { pathname } = new URL(request.url);
+    if (pathname === "/mcp" || pathname === "/mcp/") return handleMcp(request, env);
+    if (pathname === "/api/v1" || pathname.startsWith("/api/v1/")) return handleV1(request, env);
+    return app.fetch(request, env, ctx);
+  },
 } satisfies ExportedHandler<Env>;

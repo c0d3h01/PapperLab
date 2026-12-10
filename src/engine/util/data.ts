@@ -115,7 +115,7 @@ Object.assign(MIME_BY_EXT, { jpeg: "image/jpeg", htm: "text/html", md: "text/mar
 export function looksLikeText(b: Uint8Array): boolean {
   if (!b.length) return true;
   try {
-    const s = new TextDecoder("utf-8", { fatal: true }).decode(b.subarray(0, 4096));
+    const s = new TextDecoder("utf-8", { fatal: true, ignoreBOM: false }).decode(b.subarray(0, 4096));
     return !/[\u0000-\u0008\u000e-\u001a]/.test(s);
   } catch {
     // A multi-byte character cut at 4096 bytes is not a reason to call it binary.

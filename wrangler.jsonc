@@ -17,13 +17,13 @@
   "preview_urls": true,
 
   // The whole site is static. Assets are matched first and never invoke the
-  // Worker (asset requests are free); only /api/* runs Worker code.
+  // Worker (asset requests are free); only /api/* and /mcp run Worker code.
   "assets": {
     "directory": "./dist",
     "binding": "ASSETS",
     "html_handling": "auto-trailing-slash",
     "not_found_handling": "404-page",
-    "run_worker_first": ["/api/*"]
+    "run_worker_first": ["/api/*", "/mcp", "/mcp/"]
   },
 
   // Summaries, translation and chat. The browser sends extracted text only;
@@ -39,7 +39,9 @@
 
   "ratelimits": [
     { "name": "AI_LIMITER", "namespace_id": "4101", "simple": { "limit": 20, "period": 60 } },
-    { "name": "RENDER_LIMITER", "namespace_id": "4102", "simple": { "limit": 6, "period": 60 } }
+    { "name": "RENDER_LIMITER", "namespace_id": "4102", "simple": { "limit": 6, "period": 60 } },
+    // Tool calls through /mcp and /api/v1, per client.
+    { "name": "TOOLS_LIMITER", "namespace_id": "4103", "simple": { "limit": 30, "period": 60 } }
   ],
 
   "vars": {
@@ -59,7 +61,8 @@
     "browser": { "binding": "BROWSER" },
     "ratelimits": [
       { "name": "AI_LIMITER", "namespace_id": "4201", "simple": { "limit": 20, "period": 60 } },
-      { "name": "RENDER_LIMITER", "namespace_id": "4202", "simple": { "limit": 6, "period": 60 } }
+      { "name": "RENDER_LIMITER", "namespace_id": "4202", "simple": { "limit": 6, "period": 60 } },
+      { "name": "TOOLS_LIMITER", "namespace_id": "4203", "simple": { "limit": 30, "period": 60 } }
     ],
     "vars": {
       "AI_MODEL": "@cf/meta/llama-3.3-70b-instruct-fp8-fast",
