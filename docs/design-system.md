@@ -51,6 +51,16 @@ One family: the platform's system font (`system-ui`, San Francisco, Segoe UI, Ro
 - **Radius:** `--radius-sm` 6px for rows, tags and the highlight; `--radius-md` 8px for buttons and fields; `--radius-lg` 12px for the drop area and panels.
 - **Elevation:** there is none on the page itself. Hairlines separate things. `--shadow-float` is for floating chrome only (the search palette, menus, toasts).
 
+## The mark
+
+The mark is the "dog-ear": a P whose top corner is folded back like the corner of a page, on a rounded ink tile. It is drawn on a 64-unit grid with 9-unit strokes (stem, bowl walls and fold), a 9.5-unit bowl radius and a 4-unit counter radius, set one unit left of centre.
+
+- **Sources:** `public/favicon.svg` (it switches to the light tile in a dark system theme) and `src/components/Logo.astro` (the same shapes on a 32-unit grid, coloured with theme tokens). `npm run assets` renders the PNG icons and the share image from the favicon, so change the shapes there.
+- **Colours:** ink tile, paper P, `#A3A3A3` fold in light; `#EDEDED` tile, `#0A0A0A` P, `#5E5E5E` fold in dark. Never a brand colour.
+- **Lockup:** the mark, a gap of one fold width, then "PaperLab" in the system font at semibold with -0.025em tracking. Keep one fold width of clear space around it.
+- **Motion:** on hover (fine pointers only) the fold grows 22% from its inner corner over `--duration-base`, as if the page peels up; on press the mark scales to 0.94.
+- **Don't:** recolour, rotate, outline or stretch it, or bring back the old page-with-lines icon.
+
 ## Motion
 
 Motion answers a person's action. Nothing moves on its own except progress and one load reveal.
