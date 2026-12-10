@@ -122,7 +122,7 @@ const wide = Boolean(tool.studio && ["edit", "sign", "redact", "organize", "crop
 
   {related.length > 0 && (
     <section class="page section related" data-group={tool.group}>
-      <h2 class="related__title">More {group.name.toLowerCase()} tools</h2>
+      <h2 class="related__title">More in {group.name}</h2>
       <div class="tool-grid">{related.map((t) => <ToolCard tool={t} />)}</div>
     </section>
   )}

@@ -860,7 +860,7 @@
   [data-group="convert"] { --_ink: var(--group-convert-text); --_fill: var(--group-convert-fill); }
   [data-group="edit"] { --_ink: var(--group-edit-text); --_fill: var(--group-edit-fill); }
   [data-group="security"] { --_ink: var(--group-security-text); --_fill: var(--group-security-fill); }
-  [data-group="forms"] { --_ink: var(--group-forms-text); --_fill: var(--group-forms-fill); }
+  [data-group="images"] { --_ink: var(--group-images-text); --_fill: var(--group-images-fill); }
   [data-group="ai"] { --_ink: var(--group-ai-text); --_fill: var(--group-ai-fill); }
 
   /* ---- Tool cards ---------------------------------------------------------- */

@@ -127,7 +127,7 @@ async function checkHeader(page, base, device, check) {
     await page.keyboard.press("ArrowDown");
     const kbd = await page.evaluate(() => document.querySelector("#tools-panel").hasAttribute("data-open") && document.activeElement?.getAttribute("role") === "tab");
     await page.keyboard.press("ArrowDown");
-    const moved = await page.evaluate(() => document.activeElement?.id === "mega-tab-optimize" && document.querySelector("#mega-panel-optimize").hasAttribute("data-active"));
+    const moved = await page.evaluate(() => document.activeElement?.id === "mega-tab-edit" && document.querySelector("#mega-panel-edit").hasAttribute("data-active"));
     await page.keyboard.press("Escape");
     const escaped = await page.evaluate(() => !document.querySelector("#tools-panel").hasAttribute("data-open") && document.activeElement?.hasAttribute("data-tools-trigger"));
     check(`${device} tools panel works from the keyboard`, kbd && moved && escaped, `open ${kbd}, arrows ${moved}, escape ${escaped}`);
