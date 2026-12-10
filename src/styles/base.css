@@ -59,9 +59,6 @@
     font-family: var(--font-body);
     font-size: var(--text-md);
     line-height: var(--leading-normal);
-    font-optical-sizing: auto;
-    /* Inter: a tailed lowercase l, so l, I and 1 never look alike. */
-    font-feature-settings: "cv05";
     -webkit-font-smoothing: antialiased;
     text-rendering: optimizeLegibility;
     overflow-x: clip;
@@ -80,7 +77,6 @@
 
   h1, h2 {
     font-family: var(--font-display);
-    font-stretch: var(--stretch-heading);
     font-weight: var(--weight-bold);
     letter-spacing: var(--tracking-tight);
     line-height: var(--leading-snug);

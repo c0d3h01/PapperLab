@@ -1,13 +1,10 @@
 PaperLab bundles the following fonts under the SIL Open Font License 1.1:
 
-Inter
-Copyright 2016 The Inter Project Authors (https://github.com/rsms/inter)
+Chakra Petch
+Copyright 2018 The Chakra Petch Project Authors (https://github.com/m4rc1e/Chakra-Petch)
 
-Archivo
-Copyright 2020 The Archivo Project Authors (https://github.com/Omnibus-Type/Archivo)
-
-Caveat
-Copyright 2014 The Caveat Project Authors (https://github.com/googlefonts/caveat)
+JetBrains Mono
+Copyright 2020 The JetBrains Mono Project Authors (https://github.com/JetBrains/JetBrainsMono)
 
 ---------------------------------------------------------------------------
 

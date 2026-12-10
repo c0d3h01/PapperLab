@@ -12,9 +12,8 @@ Served from `public/fonts/`; the full license is in `public/fonts/OFL.txt`.
 
 | Font | Copyright |
 | --- | --- |
-| Inter | Copyright 2016 The Inter Project Authors (https://github.com/rsms/inter) |
-| Archivo | Copyright 2020 The Archivo Project Authors (https://github.com/Omnibus-Type/Archivo) |
-| Caveat | Copyright 2014 The Caveat Project Authors (https://github.com/googlefonts/caveat) |
+| Chakra Petch | Copyright 2018 The Chakra Petch Project Authors (https://github.com/m4rc1e/Chakra-Petch) |
+| JetBrains Mono | Copyright 2020 The JetBrains Mono Project Authors (https://github.com/JetBrains/JetBrainsMono) |
 
 ## Document fonts (SIL Open Font License 1.1)
 
