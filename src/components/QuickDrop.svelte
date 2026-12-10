@@ -118,11 +118,20 @@
     font-weight: var(--weight-semibold);
     text-align: left;
     cursor: pointer;
-    transition: border-color var(--duration-fast) var(--ease-out), background var(--duration-fast) var(--ease-out);
+    transition:
+      border-color var(--duration-fast) var(--ease-out),
+      background var(--duration-fast) var(--ease-out),
+      transform var(--motion-snappy);
   }
-  .suggest__item:hover {
-    border-color: var(--color-brass);
-    background: var(--color-brass-tint);
+  .suggest__item:active:not(:disabled) {
+    transform: scale(0.98);
+    transition-duration: var(--duration-fast), var(--duration-fast), var(--duration-instant);
+  }
+  @media (hover: hover) and (pointer: fine) {
+    .suggest__item:hover {
+      border-color: var(--color-brass);
+      background: var(--color-brass-tint);
+    }
   }
   .suggest__icon {
     display: grid;

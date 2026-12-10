@@ -159,10 +159,20 @@
     border-radius: var(--radius-md);
     background: var(--color-surface);
     cursor: pointer;
-    transition: border-color var(--duration-fast), background var(--duration-fast);
+    transition:
+      border-color var(--duration-fast) ease,
+      background var(--duration-fast) ease,
+      transform var(--motion-snappy);
   }
-  .choice-card:hover {
-    border-color: var(--color-border);
+  /* Pressing in is immediate; letting go springs back. */
+  .choice-card:active {
+    transform: scale(0.98);
+    transition-duration: var(--duration-fast), var(--duration-fast), var(--duration-instant);
+  }
+  @media (hover: hover) and (pointer: fine) {
+    .choice-card:hover {
+      border-color: var(--color-border);
+    }
   }
   .choice-card input {
     position: absolute;
