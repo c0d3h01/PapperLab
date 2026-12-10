@@ -11,9 +11,10 @@ import { PDFDocument, StandardFonts, rgb } from "@cantoo/pdf-lib";
 
 const root = new URL("..", import.meta.url).pathname;
 const out = (name) => new URL(`../public/${name}`, import.meta.url).pathname;
-const INK = "#17171b";
-const DESK = "#f5f4ef";
-const MARKER = "#ffd23f";
+const INK = "#111827";
+const TILE = "#cc8800";
+const DESK = "#faf5eb";
+const MARKER = "#cc8800";
 
 const mark = await readFile(out("favicon.svg"), "utf8");
 const inner = mark.replace(/^<svg[^>]*>|<\/svg>\s*$/g, "").replace(/<rect[^>]*\/>/, "");
@@ -76,7 +77,7 @@ async function icon(file, size, { bleed = false } = {}) {
   // Maskable icons keep the mark inside the central 80% safe zone on a
   // full-bleed ink square; the others use the rounded tile as drawn.
   const svg = bleed
-    ? `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64"><rect width="64" height="64" fill="${INK}"/><g transform="translate(6.4 6.4) scale(0.8)">${inner}</g></svg>`
+    ? `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64"><rect width="64" height="64" fill="${TILE}"/><g transform="translate(6.4 6.4) scale(0.8)">${inner}</g></svg>`
     : mark;
   await page.setContent(`<style>html,body{margin:0;background:transparent}svg{display:block;width:${size}px;height:${size}px}</style>${svg}`);
   await page.screenshot({ path: out(file), omitBackground: !bleed });
@@ -88,7 +89,7 @@ await icon("icon-maskable-512.png", 512, { bleed: true });
 // Apple draws its own rounded corners and shows transparency as black.
 {
   const page = await browser.newPage({ viewport: { width: 180, height: 180 } });
-  await page.setContent(`<style>html,body{margin:0}svg{display:block;width:180px;height:180px}</style><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64"><rect width="64" height="64" fill="${INK}"/><g transform="translate(3.2 3.2) scale(0.9)">${inner}</g></svg>`);
+  await page.setContent(`<style>html,body{margin:0}svg{display:block;width:180px;height:180px}</style><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64"><rect width="64" height="64" fill="${TILE}"/><g transform="translate(3.2 3.2) scale(0.9)">${inner}</g></svg>`);
   await page.screenshot({ path: out("apple-touch-icon.png") });
   await page.close();
 }
@@ -159,12 +160,12 @@ try {
   // A blank page, not the site: the site's content security policy would
   // block this inline markup. Fonts are inlined, since a blank page cannot
   // fetch them from the preview server across origins.
-  const fonts = Object.fromEntries(await Promise.all(["inter-latin-opsz-normal", "archivo-latin-wdth-normal", "caveat-latin-wght-normal"].map(async (f) => [`${f}.woff2`, (await readFile(out(`fonts/${f}.woff2`))).toString("base64")])));
+  const fonts = Object.fromEntries(await Promise.all(["chakra-petch-latin-500-normal", "chakra-petch-latin-700-normal", "jetbrains-mono-latin-wght-normal"].map(async (f) => [`${f}.woff2`, (await readFile(out(`fonts/${f}.woff2`))).toString("base64")])));
   const font = (f) => `url(data:font/woff2;base64,${fonts[f]}) format("woff2")`;
   await og.setContent(`<!doctype html><html><head><style>
-  @font-face{font-family:Inter;font-weight:100 900;font-display:block;src:${font("inter-latin-opsz-normal.woff2")}}
-  @font-face{font-family:Archivo;font-weight:100 900;font-stretch:62% 125%;font-display:block;src:${font("archivo-latin-wdth-normal.woff2")}}
-  @font-face{font-family:Caveat;font-weight:400 700;font-display:block;src:${font("caveat-latin-wght-normal.woff2")}}
+  @font-face{font-family:"Chakra Petch";font-weight:500;font-display:block;src:${font("chakra-petch-latin-500-normal.woff2")}}
+  @font-face{font-family:"Chakra Petch";font-weight:700;font-display:block;src:${font("chakra-petch-latin-700-normal.woff2")}}
+  @font-face{font-family:"JetBrains Mono";font-weight:100 800;font-display:block;src:${font("jetbrains-mono-latin-wght-normal.woff2")}}
 </style></head>
 <body style="margin:0">
 <div class="og">
@@ -177,10 +178,10 @@ try {
   <div class="og__shot"><i></i><i></i><img src="data:image/png;base64,${shot}" alt=""><b class="tape"></b><b class="note">nothing<br>uploaded</b></div>
 </div>
 <style>
-  .og{box-sizing:border-box;width:1200px;height:630px;display:grid;grid-template-columns:580px 1fr;gap:40px;padding:64px 0 64px 72px;background-color:${DESK};background-image:linear-gradient(rgb(36 89 224/.07) 1px,transparent 1px),linear-gradient(90deg,rgb(36 89 224/.07) 1px,transparent 1px);background-size:24px 24px;overflow:hidden;font-family:Inter,system-ui,sans-serif;color:${INK}}
+  .og{box-sizing:border-box;width:1200px;height:630px;display:grid;grid-template-columns:580px 1fr;gap:40px;padding:64px 0 64px 72px;background-color:${DESK};background-image:linear-gradient(rgb(197 82 33/.08) 1px,transparent 1px),linear-gradient(90deg,rgb(197 82 33/.08) 1px,transparent 1px);background-size:24px 24px;overflow:hidden;font-family:"Chakra Petch",system-ui,sans-serif;color:${INK}}
   .og__copy{display:grid;align-content:space-between}
   .og__brand{display:flex;align-items:center;gap:14px;font-size:30px;font-weight:650;letter-spacing:-0.02em}
-  h1{margin:0;font-family:Archivo,Inter,sans-serif;font-size:62px;line-height:0.96;font-weight:800;font-stretch:118%;letter-spacing:-0.045em;text-wrap:balance}
+  h1{margin:0;font-size:64px;line-height:0.98;font-weight:700;letter-spacing:-0.03em;text-wrap:balance}
   p{margin:18px 0 0;font-size:25px;line-height:1.4;color:#3c3c43;max-width:28ch}
   ul{display:flex;gap:10px;margin:0;padding:0;list-style:none}
   li{padding:10px 18px;border-radius:999px;background:#fff;box-shadow:0 0 0 1px rgb(23 23 27/.12),0 1px 2px rgb(23 23 27/.06);font-size:21px;font-weight:600}
@@ -190,10 +191,10 @@ try {
   .og__shot i{box-shadow:0 0 0 1px rgb(23 23 27/.08),0 1px 3px rgb(23 23 27/.06)}
   .og__shot i:nth-child(1){transform:rotate(-2.2deg) translate(-8px,10px)}
   .og__shot i:nth-child(2){transform:rotate(1.4deg) translate(8px,6px)}
-  .og__shot .tape{position:absolute;left:-26px;top:-6px;width:110px;height:28px;background:rgb(255 210 63/.5);transform:rotate(-32deg)}
-  .og__shot .note{position:absolute;left:-40px;bottom:40px;padding:12px 18px;background:${MARKER};box-shadow:0 12px 20px -12px rgb(23 23 27/.4);font:600 30px/1 Caveat,cursive;color:${INK};transform:rotate(-5deg)}
+  .og__shot .tape{position:absolute;left:-26px;top:-6px;width:110px;height:28px;background:rgb(204 136 0/.45);transform:rotate(-32deg)}
+  .og__shot .note{position:absolute;left:-40px;bottom:40px;padding:12px 18px;background:${MARKER};box-shadow:0 12px 20px -12px rgb(23 23 27/.4);font:600 18px/1.35 "JetBrains Mono",monospace;letter-spacing:.08em;text-transform:uppercase;color:${INK};transform:rotate(-5deg)}
 </style></body></html>`);
-  await og.evaluate(() => Promise.all(["800 62px Archivo", "600 30px Caveat", "600 21px Inter"].map((f) => document.fonts.load(f))));
+  await og.evaluate(() => Promise.all(["700 64px 'Chakra Petch'", "500 21px 'Chakra Petch'", "600 18px 'JetBrains Mono'"].map((f) => document.fonts.load(f))));
   await og.waitForTimeout(300);
   await og.screenshot({ path: out("og.png") });
 } finally {
