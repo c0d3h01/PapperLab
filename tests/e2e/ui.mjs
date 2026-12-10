@@ -120,6 +120,62 @@ async function checkHeader(page, base, device, check) {
   }
 }
 
+/** The tools drawer: opens from the header, switches groups, links work, Escape closes it. */
+async function checkDrawer(page, base, device, check) {
+  await page.goto(base + "/tools/merge/", { waitUntil: "networkidle" });
+  const trigger = page.locator("[data-drawer-trigger]");
+  await trigger.click();
+  await page.waitForSelector('[data-drawer][data-state="open"]', { state: "attached" });
+  await page.waitForTimeout(450);
+  const open = await page.evaluate(() => {
+    const panel = document.querySelector(".drawer__panel").getBoundingClientRect();
+    return {
+      expanded: document.querySelector("[data-drawer-trigger]").getAttribute("aria-expanded"),
+      inView: panel.width > 200 && panel.height > 200 && panel.right <= innerWidth + 1 && panel.left >= -1,
+    };
+  });
+  check(`${device} the tools drawer opens on screen`, open.expanded === "true" && open.inView, JSON.stringify(open));
+  const covered = await page.evaluate(async () => {
+    const out = [];
+    for (const e of document.querySelectorAll(".drawer__panel a[href], .drawer__panel button")) {
+      if (!e.getClientRects().length || getComputedStyle(e).visibility === "hidden") continue;
+      e.scrollIntoView({ block: "nearest", behavior: "instant" });
+      await new Promise((r) => requestAnimationFrame(r));
+      const r = e.getBoundingClientRect();
+      const hit = document.elementFromPoint(r.left + r.width / 2, r.top + r.height / 2);
+      if (!(hit && (hit === e || e.contains(hit)))) out.push(`"${e.textContent.trim().slice(0, 30)}" under ${hit ? `${hit.tagName.toLowerCase()}.${String(hit.className).split(" ")[0]}` : "nothing"}`);
+    }
+    return out;
+  });
+  check(`${device} every drawer link is clickable`, covered.length === 0, covered.slice(0, 3).join("; "));
+
+  if (device === "desktop") {
+    const selected = await page.$eval('[data-drawer-tab][aria-selected="true"]', (t) => t.dataset.drawerTab);
+    check(`${device} the drawer opens on the current tool's group`, selected === "organize", selected);
+    await page.keyboard.press("ArrowDown");
+    const next = await page.$eval('[data-drawer-tab][aria-selected="true"]', (t) => t.dataset.drawerTab);
+    const shown = await page.$eval("[data-drawer-panel][data-active]", (p) => p.dataset.drawerPanel);
+    check(`${device} arrow keys switch drawer groups`, next !== "organize" && shown === next, `${next} / ${shown}`);
+  }
+
+  await page.keyboard.press("Escape");
+  await page.waitForTimeout(450);
+  const closed = await page.evaluate(() => ({
+    hidden: document.querySelector("[data-drawer]").hidden,
+    focus: document.activeElement?.hasAttribute("data-drawer-trigger"),
+  }));
+  check(`${device} Escape closes the drawer and returns focus`, closed.hidden && closed.focus, JSON.stringify(closed));
+
+  await trigger.click();
+  await page.waitForSelector('[data-drawer][data-state="open"]', { state: "attached" });
+  await page.waitForTimeout(450);
+  const link = page.locator('.drawer__tool[href="/tools/compress/"]');
+  if (device !== "desktop") await link.scrollIntoViewIfNeeded();
+  else await page.hover('[data-drawer-tab="optimize"]');
+  await Promise.all([page.waitForURL((u) => u.pathname === "/tools/compress/"), link.click()]);
+  check(`${device} a drawer link opens its tool`, new URL(page.url()).pathname === "/tools/compress/");
+}
+
 /** The search panel: grouped results, category filter, keyboard, and a clean close. */
 async function checkSearch(page, base, device, check) {
   await page.goto(`${base}/`, { waitUntil: "networkidle" });
@@ -183,6 +239,7 @@ async function main() {
       }
 
       await checkHeader(page, base, device, check);
+      await checkDrawer(page, base, device, check);
       await checkSearch(page, base, device, check);
 
       // The search palette closes cleanly and leaves the page usable.

@@ -5,12 +5,12 @@ import ThemeToggle from "./ThemeToggle.svelte";
 import { TOOLS } from "~/catalog/tools";
 
 /*
- * One quiet line: the name, three links, search and the theme switch. No
- * menus to open; the tools index is one tap away and search is everywhere.
+ * One quiet line: the name, the tools drawer, two links, search and the
+ * theme switch.
  */
 const path = Astro.url.pathname;
+const onTools = path.startsWith("/tools/");
 const links = [
-  { href: "/tools/", label: "Tools", match: (p: string) => p.startsWith("/tools/") },
   { href: "/studio/", label: "Studio", match: (p: string) => p.startsWith("/studio/") },
   { href: "/about/", label: "About", match: (p: string) => p.startsWith("/about/") },
 ];
@@ -19,6 +19,9 @@ const links = [
   <div class="header__inner">
     <a class="brand" href="/" aria-label="Tools home"><Logo /><span>tools</span></a>
     <nav class="header__nav" aria-label="Main">
+      <button class="header__link header__trigger" type="button" data-drawer-trigger aria-expanded="false" aria-controls="tools-drawer" aria-current={onTools ? "page" : undefined}>
+        Tools <Icon name="chevron" size={14} />
+      </button>
       {links.map((l) => <a class="header__link" href={l.href} aria-current={l.match(path) ? "page" : undefined}>{l.label}</a>)}
     </nav>
     <div class="header__actions">

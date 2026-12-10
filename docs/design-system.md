@@ -85,6 +85,12 @@ Under `prefers-reduced-motion: reduce` every duration token becomes 0ms and the 
 - **Keyboard:** `/` focuses search; in the filter, ↑ and ↓ move the active row, Enter opens it, Esc clears the filter.
 - **Rule:** rows have no box, border or shadow. The sliding highlight is the only hover state.
 
+### Tools drawer (`ToolsDrawer.astro`)
+
+- **Anatomy:** opened from "Tools" in the header. On wide screens a panel under the header: groups with their count on the left, the chosen group's blurb and tools in two columns on the right, links to the full list and the Studio at the foot. On phones and tablets a sheet from the right with every group stacked.
+- **Behaviour:** it opens on the group of the tool you are on. Hovering a group (fine pointers) or pressing ↑ ↓ Home End switches it. Esc, the scrim, a click outside or opening search closes it and returns focus to the trigger.
+- **Motion:** the panel fades in and settles 6px down with `--ease-out`; the sheet slides in with `--ease-drawer`. Switching groups does not animate: it is used many times in a row.
+
 ### Button
 
 - **Variants:** Primary (ink fill), Default (surface with a hairline), Ghost, Quiet and Danger.
