@@ -14,6 +14,7 @@ Pick the group a person would look in first, not the one that matches the code:
 | Images | Working on pictures themselves |
 | Optimize | Making a PDF smaller, sturdier or searchable |
 | Secure | Locking, unlocking, redacting, comparing |
+| Files & data | Any file: checksums, archives, encodings, data formats, QR codes |
 | Read & ask | Understanding the content, with AI |
 
 If a tool fits two, choose the one whose name a non-technical person would say out loud ("I need to make this photo smaller" → Images).
@@ -46,6 +47,8 @@ Field guidance:
 - Show at most three fields by default. Put the rest behind `advanced: true`.
 - Use `segment` for two to four short choices, `cards` when each choice needs a hint, `select` for longer lists.
 - Use `when` to hide fields that don't apply.
+- For tools that take any file, set `accept: ""`. To let people paste instead of picking a file, set `allowNoInput: true` and add a `textarea` field with the key `text`; a tool that never takes a file (such as the QR code maker) also sets `minFiles: 0, maxFiles: 0`, which hides the drop area.
+- Long values people paste elsewhere (a checksum, Base64, an HTML snippet) go in the report with `copy: true`, which shows them in monospace with a Copy button.
 - Every default should produce a good result with no changes. Most people press the button straight away.
 
 ## 3. Write the implementation
