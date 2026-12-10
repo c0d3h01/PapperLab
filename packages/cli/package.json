@@ -1,0 +1,28 @@
+{
+  "name": "@c0d3h01/tools",
+  "version": "0.1.0",
+  "description": "PDF, Office and file tools for the command line and AI agents (MCP). Runs on your computer; files never leave it.",
+  "license": "Apache-2.0",
+  "type": "module",
+  "bin": {
+    "tools": "dist/tools.mjs"
+  },
+  "files": [
+    "dist",
+    "README.md"
+  ],
+  "engines": {
+    "node": ">=22"
+  },
+  "homepage": "https://tools.harshalsawant.com/developers/",
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/c0d3h01/tools.git",
+    "directory": "packages/cli"
+  },
+  "keywords": ["pdf", "mcp", "model-context-protocol", "cli", "merge-pdf", "split-pdf", "docx-to-pdf", "pdf-to-text"],
+  "dependencies": {
+    "@neslinesli93/qpdf-wasm": "^0.3.1",
+    "pdfjs-dist": "^6.5.438"
+  }
+}

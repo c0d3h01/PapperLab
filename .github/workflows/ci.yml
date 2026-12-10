@@ -31,6 +31,11 @@ jobs:
         run: npm test
       - name: Build
         run: npx astro build
+      - name: npm package (build, then run it as a user would)
+        run: |
+          npm run build:cli
+          node packages/cli/dist/tools.mjs merge testdata/sample.pdf testdata/sample.pdf -o "$RUNNER_TEMP/cli"
+          printf '%s\n' '{"jsonrpc":"2.0","id":1,"method":"tools/list"}' | node packages/cli/dist/tools.mjs mcp | grep -q '"merge"'
       - name: Install Chromium for Playwright
         run: npx playwright install --with-deps chromium
       - name: End-to-end (every tool in Chromium)

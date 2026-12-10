@@ -1,6 +1,6 @@
 {
   "extends": "astro/tsconfigs/strictest",
-  "include": [".astro/types.d.ts", "src/**/*", "tests/unit/**/*"],
+  "include": [".astro/types.d.ts", "src/**/*", "tests/unit/**/*", "packages/cli/src/**/*"],
   "exclude": ["dist", "worker", "public/vendor"],
   "compilerOptions": {
     "baseUrl": ".",

@@ -1,0 +1,40 @@
+name: Publish npm package
+
+# Push a tag like cli-v0.1.0 (matching packages/cli/package.json) to publish
+# @c0d3h01/tools to npm with provenance. Needs an NPM_TOKEN repository secret.
+
+on:
+  push:
+    tags: ["cli-v*.*.*"]
+
+permissions:
+  contents: read
+  id-token: write
+
+jobs:
+  publish:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version-file: .node-version
+          cache: npm
+          registry-url: https://registry.npmjs.org
+      - run: npm ci
+      - name: Check the tag matches the package version
+        run: |
+          want="cli-v$(node -p 'require("./packages/cli/package.json").version')"
+          if [ "$GITHUB_REF_NAME" != "$want" ]; then
+            echo "::error::Tag $GITHUB_REF_NAME does not match packages/cli/package.json ($want)"
+            exit 1
+          fi
+      - run: npm run vendor
+      - run: npx vitest run tests/unit/api.test.ts
+      - run: npm run build:cli
+      - name: Publish
+        working-directory: packages/cli
+        run: npm publish --access public --provenance
+        env:
+          NODE_AUTH_TOKEN: ${{ secrets.NPM_TOKEN }}
