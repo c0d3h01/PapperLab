@@ -63,6 +63,7 @@ const groups = GROUPS.map((g) => ({ ...g, tools: TOOLS.filter((t) => t.group ===
 
 <script>
   import { springEasing } from "~/lib/spring";
+  import { haptic } from "~/lib/haptics";
   const drawer = document.querySelector<HTMLElement>("[data-drawer]");
   const trigger = document.querySelector<HTMLButtonElement>("[data-drawer-trigger]");
   if (drawer && trigger) {
@@ -170,7 +171,10 @@ const groups = GROUPS.map((g) => ({ ...g, tools: TOOLS.filter((t) => t.group ===
       scrim.style.transition = `opacity ${curve}`;
       panel.style.transform = "";
       scrim.style.opacity = "";
-      if (shut) close();
+      if (shut) {
+        haptic("commit");
+        close();
+      }
       window.clearTimeout(settle);
       settle = window.setTimeout(() => {
         panel.style.transition = "";

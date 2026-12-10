@@ -17,6 +17,7 @@
   import type { Progress, ToolResult } from "~/engine/types";
   import { readFile, takeHandOff, type Picked } from "~/lib/files";
   import { toast } from "~/lib/toast.svelte";
+  import { haptic } from "~/lib/haptics";
 
   let { mode: initialMode = "edit", fixed = false }: { mode?: StudioMode; fixed?: boolean } = $props();
 
@@ -351,6 +352,7 @@
     progress = { label: "Preparing" };
     try {
       result = await runTool(toolId, [$state.snapshot(file) as Picked], options, { onProgress: (p) => (progress = p) });
+      haptic("success");
     } catch (e) {
       toast((e as Error).message, "danger", 8000);
     } finally {
