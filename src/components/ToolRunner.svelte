@@ -9,6 +9,7 @@
   import Results from "./Results.svelte";
   import { defaultOptions, fieldVisible } from "~/catalog/tools";
   import type { Tool } from "~/catalog/types";
+  import { haptic } from "~/lib/haptics";
   import { runTool } from "~/engine/client";
   import { ToolError } from "~/engine/errors";
   import type { InputFile, Progress, ToolResult } from "~/engine/types";
@@ -129,10 +130,14 @@
       });
       const seconds = (performance.now() - started) / 1000;
       result.report = [...(result.report ?? []), { label: "Time", value: `${seconds < 10 ? seconds.toFixed(1) : Math.round(seconds)} s on this device` }];
+      haptic("success");
       requestAnimationFrame(() => document.getElementById("results-title")?.focus());
     } catch (e) {
       if (e instanceof ToolError && (e.code === "password_required" || e.code === "password_wrong") && hasPasswordField) promptPassword(e.code === "password_wrong", "run");
-      else if (!(e instanceof ToolError && e.code === "cancelled")) error = (e as Error).message || "Something went wrong.";
+      else if (!(e instanceof ToolError && e.code === "cancelled")) {
+        error = (e as Error).message || "Something went wrong.";
+        haptic("error");
+      }
     } finally {
       running = false;
       progress = null;

@@ -1,4 +1,6 @@
 /** App-wide toasts. Announced through a polite live region (role="status"). */
+import { haptic } from "./haptics";
+
 interface Toast {
   id: number;
   tone: "neutral" | "success" | "danger" | "warning";
@@ -11,6 +13,8 @@ export const toasts = $state<Toast[]>([]);
 export function toast(message: string, tone: Toast["tone"] = "neutral", ms = 5000) {
   const id = next++;
   toasts.push({ id, tone, message });
+  if (tone === "danger") haptic("error");
+  else if (tone === "success") haptic("success");
   if (ms > 0) setTimeout(() => dismiss(id), ms);
   return id;
 }
