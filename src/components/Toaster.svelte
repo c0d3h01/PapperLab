@@ -7,7 +7,9 @@
   import { MediaQuery } from "svelte/reactivity";
   // Svelte transitions ignore the CSS duration tokens, so honour reduced
   // motion here directly.
+  // Reduced motion: toasts still fade, they just do not travel.
   const ms = (n: number) => (prefersReducedMotion.current ? 0 : n);
+  const travel = (n: number) => (prefersReducedMotion.current ? 0 : n);
   // A toast leaves the way it came: back down into the corner on wide
   // screens, back up under the top bar on phones.
   const phone = new MediaQuery("max-width: 39.99rem");
@@ -15,7 +17,7 @@
 
 <div class="toaster" role="status" aria-live="polite">
   {#each toasts as t (t.id)}
-    <div class="toast" data-tone={t.tone} animate:flip={{ duration: ms(200) }} out:fly={{ y: phone.current ? -12 : 12, duration: ms(160), opacity: 0 }}>
+    <div class="toast" data-tone={t.tone} animate:flip={{ duration: ms(200) }} out:fly={{ y: travel(phone.current ? -12 : 12), duration: 160, opacity: 0 }}>
       <span>{t.message}</span>
       <button class="btn btn--quiet btn--icon btn--sm" type="button" aria-label="Dismiss" onclick={() => dismiss(t.id)}><Icon name="close" size={16} /></button>
     </div>

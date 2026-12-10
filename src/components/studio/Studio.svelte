@@ -916,6 +916,20 @@
       visibility: visible;
       transition: transform var(--motion-move);
     }
+    /* Reduced motion: fade in place; move off only once faded. */
+    @media (prefers-reduced-motion: reduce) {
+      .inspector {
+        opacity: 0;
+        transition:
+          opacity var(--duration-base) var(--ease-out),
+          transform 0s linear var(--duration-base),
+          visibility 0s linear var(--duration-base);
+      }
+      .inspector--open {
+        opacity: 1;
+        transition: opacity var(--duration-base) var(--ease-out);
+      }
+    }
   }
   @media (min-width: 40rem) and (max-width: 71.99rem) {
     .inspector {

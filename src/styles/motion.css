@@ -101,20 +101,18 @@
 /* ---- Moving between pages ------------------------------------------------
    A short cross-fade between pages in browsers that support cross-document
    view transitions. The header keeps its own name so it holds still while
-   the page under it changes. Off for reduced motion. */
-@media (prefers-reduced-motion: no-preference) {
-  @view-transition {
-    navigation: auto;
-  }
-  .header {
-    view-transition-name: header;
-  }
-  ::view-transition-old(root),
-  ::view-transition-new(root) {
-    animation-duration: var(--duration-page);
-    animation-timing-function: var(--ease-out);
-  }
-  ::view-transition-group(header) {
-    animation-duration: var(--duration-page);
-  }
+   the page under it changes. A fade, so reduced motion keeps it too. */
+@view-transition {
+  navigation: auto;
+}
+.header {
+  view-transition-name: header;
+}
+::view-transition-old(root),
+::view-transition-new(root) {
+  animation-duration: var(--duration-page);
+  animation-timing-function: var(--ease-out);
+}
+::view-transition-group(header) {
+  animation-duration: var(--duration-page);
 }

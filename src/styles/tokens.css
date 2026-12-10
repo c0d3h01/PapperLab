@@ -536,11 +536,9 @@
 
 @media (prefers-reduced-motion: reduce) {
   :root {
+    /* Movement stops; fades stay, so changes are still eased in rather
+       than snapping. Every transform runs on a spring token below. */
     --duration-instant: 0ms;
-    --duration-fast: 0ms;
-    --duration-base: 0ms;
-    --duration-slow: 0ms;
-    --duration-page: 0ms;
     --spring-smooth-duration: 0ms;
     --spring-snappy-duration: 0ms;
     --spring-bouncy-duration: 0ms;
