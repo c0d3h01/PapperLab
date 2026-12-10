@@ -166,7 +166,8 @@ const stories = [
     <div class="tool-grid">{popular.map((t) => <ToolCard tool={t} />)}</div>
   </section>
 
-  <section class="page section" aria-labelledby="steps-title">
+  <section class="band" aria-labelledby="steps-title">
+    <div class="page">
     <div class="section-head">
       <h2 class="section-title" id="steps-title">Three moves, and the file never leaves</h2>
     </div>
@@ -179,6 +180,7 @@ const stories = [
         </li>
       ))}
     </ol>
+    </div>
   </section>
 
   {stories.map((s, i) => (
@@ -205,11 +207,12 @@ const stories = [
     </section>
   ))}
 
-  <section class="page section" aria-labelledby="jobs-title">
+  <section class="band" aria-labelledby="jobs-title">
+    <div class="page">
     <div class="section-head section-head--row">
       <div class="section-head">
         <h2 class="section-title" id="jobs-title">Every tool, filed by the job it does</h2>
-        <p class="muted">Seven drawers, {TOOLS.length} tools. Open one and take what you need.</p>
+        <p class="band__lede">Seven drawers, {TOOLS.length} tools. Open one and take what you need.</p>
       </div>
     </div>
     <div class="bento">
@@ -225,6 +228,7 @@ const stories = [
           </ul>
         </div>
       ))}
+    </div>
     </div>
   </section>
 
@@ -267,14 +271,16 @@ const stories = [
     </div>
   </section>
 
-  <section class="page closing" aria-labelledby="closing-title">
-    <h2 class="closing__title" id="closing-title">Put a PDF on the desk</h2>
-    <p class="lede">It stays on your device from the moment you drop it to the moment you save.</p>
-    <div class="hero__actions closing__actions">
-      <a class="btn btn--primary btn--lg" href="/tools/">Browse {TOOLS.length} tools</a>
-      <a class="btn btn--lg" href="/studio/"><Icon name="studio" /> Open the Studio</a>
+  <section class="band band--closing" aria-labelledby="closing-title">
+    <div class="page closing">
+      <h2 class="closing__title" id="closing-title">Put a PDF on the desk</h2>
+      <p class="band__lede">It stays on your device from the moment you drop it to the moment you save.</p>
+      <div class="hero__actions closing__actions">
+        <a class="btn btn--ink btn--lg" href="/tools/">Browse {TOOLS.length} tools</a>
+        <a class="btn btn--lg" href="/studio/"><Icon name="studio" /> Open the Studio</a>
+      </div>
+      <p class="note closing__note" aria-hidden="true">Yours, start to finish</p>
     </div>
-    <p class="note closing__note" aria-hidden="true">yours, start to finish</p>
   </section>
 </Base>
 
@@ -343,7 +349,6 @@ const stories = [
   .hero__title {
     font-size: var(--text-6xl);
     font-weight: var(--weight-heavy);
-    font-stretch: var(--stretch-display);
     letter-spacing: var(--tracking-poster);
     line-height: 0.94;
     max-width: 11ch;
@@ -391,10 +396,9 @@ const stories = [
     position: absolute;
     display: none;
     color: var(--color-pen);
-    font-family: var(--font-hand);
-    font-size: var(--text-hand);
-    font-weight: var(--weight-semibold);
-    line-height: 1;
+    font: var(--label-caps);
+    letter-spacing: var(--tracking-caps);
+    text-transform: uppercase;
     white-space: nowrap;
   }
   @media (min-width: 40rem) {
@@ -521,7 +525,6 @@ const stories = [
     font-family: var(--font-display);
     font-size: var(--text-xl);
     font-weight: var(--weight-bold);
-    font-stretch: var(--stretch-heading);
     letter-spacing: var(--tracking-tight);
     font-variant-numeric: tabular-nums;
   }
@@ -532,7 +535,7 @@ const stories = [
   .formats {
     overflow: hidden;
     padding-block: var(--space-4);
-    background: var(--color-inverse);
+    background: var(--color-band);
     mask-image: linear-gradient(90deg, transparent, var(--color-text) 8%, var(--color-text) 92%, transparent);
   }
   .formats__track {
@@ -574,6 +577,29 @@ const stories = [
     }
   }
 
+  /* ---------- Bands ------------------------------------------------------ */
+  /* Full-bleed burnt-orange sections alternate with the cream page. Text on
+     a band is solid white (4.56:1); anything quieter sits on a white card. */
+  .band {
+    margin-top: var(--space-section);
+    padding-block: var(--space-section);
+    background: var(--color-band);
+    color: var(--color-on-band);
+  }
+  .band .section-title,
+  .band__lede {
+    color: var(--color-on-band);
+  }
+  .band__lede {
+    font-size: var(--text-lg);
+    max-width: 40rem;
+  }
+  .band .step,
+  .band .drawer {
+    color: var(--color-text);
+    box-shadow: 0 1px 0 var(--color-band-strong), 0 12px 24px -16px var(--color-shade);
+  }
+
   /* ---------- Steps ------------------------------------------------------ */
   .steps {
     display: grid;
@@ -599,7 +625,6 @@ const stories = [
     font-family: var(--font-display);
     font-size: var(--text-xl);
     font-weight: var(--weight-bold);
-    font-stretch: var(--stretch-heading);
     letter-spacing: var(--tracking-tight);
   }
   /* A blue-pen leader runs from each step to the next on wide screens. */
@@ -611,7 +636,7 @@ const stories = [
       left: calc(100% - var(--space-2));
       width: calc(var(--space-4) + var(--space-4));
       height: 1.5px;
-      background: var(--color-pen);
+      background: var(--color-on-band);
     }
   }
 
@@ -718,7 +743,6 @@ const stories = [
     font-family: var(--font-display);
     font-size: var(--text-2xl);
     font-weight: var(--weight-heavy);
-    font-stretch: var(--stretch-display);
     letter-spacing: var(--tracking-display);
   }
   .drawer h3 a {
@@ -889,18 +913,20 @@ const stories = [
   }
 
   /* ---------- Closing ---------------------------------------------------- */
+  .band--closing {
+    margin-bottom: calc(-1 * var(--space-section));
+  }
   .closing {
     position: relative;
     display: grid;
     justify-items: center;
     gap: var(--space-5);
-    padding-block: var(--space-section) calc(var(--space-section) * 1.25);
+    padding-block: var(--space-8);
     text-align: center;
   }
   .closing__title {
     font-size: var(--text-6xl);
     font-weight: var(--weight-heavy);
-    font-stretch: var(--stretch-display);
     letter-spacing: var(--tracking-poster);
     line-height: 0.94;
     max-width: 12ch;
