@@ -1,15 +1,12 @@
 /* ==========================================================================
-   PaperLab design tokens — "Impeccable"
+   PaperLab design tokens
    --------------------------------------------------------------------------
-   A graphic, editorial-poster system: warm cream sheets, confident ink, an
-   amber brand colour and burnt-orange bands that set the rhythm of a page.
-     amber        primary actions, selection, "this one";
-     burnt orange secondary: full-bleed bands, focus, annotations;
-     ink #111827  every word you read.
-   Chakra Petch sets everything, display to body; JetBrains Mono sets small
-   uppercase labels and code. Spacing runs 4/8/12/16/24/32 and the UI type
-   scale 12/14/16/20/24/32. Motion is fast and ease-out.
-   Full guide: docs/design-system.md.
+   Quiet and monochrome. Black ink on white in light mode, near-white on
+   near-black in dark mode, and nothing in between that isn't doing a job.
+   The system font sets everything; ui-monospace sets keys and figures.
+   Colour is reserved for state: success, warning, danger. Tool groups are
+   told apart by name and icon, not hue.
+   Full guide: docs/design-system.md and docs/design-principles.md.
 
    Three tiers. Components may only use tiers 2 and 3.
 
@@ -28,46 +25,45 @@
 :root {
   /* ---------- 1. Primitives ---------------------------------------------- */
 
-  /* Neutrals (light): paper greys, the faintest warm cast so white sheets
-     read as paper on a desk rather than boxes on a screen. */
+  /* Neutrals (light): true greys, no tint. */
   --pl-white: #ffffff;
-  --pl-grey-25: #fdfaf3;
-  --pl-grey-50: #faf5eb;
-  --pl-grey-100: #f3eadb;
-  --pl-grey-150: #eadfcb;
-  --pl-grey-200: #ddd0b8;
-  --pl-grey-400: #9a8f7e;
-  --pl-grey-500: #8c8273;
-  --pl-grey-600: #4b5563;
-  --pl-grey-700: #374151;
-  --pl-grey-800: #1f2937;
-  --pl-grey-900: #111827;
+  --pl-grey-25: #fafafa;
+  --pl-grey-50: #ffffff;
+  --pl-grey-100: #f4f4f4;
+  --pl-grey-150: #ebebeb;
+  --pl-grey-200: #e2e2e2;
+  --pl-grey-400: #a3a3a3;
+  --pl-grey-500: #8a8a8a;
+  --pl-grey-600: #5e5e5e;
+  --pl-grey-700: #3d3d3d;
+  --pl-grey-800: #262626;
+  --pl-grey-900: #111111;
 
   /* Neutrals (dark) */
-  --pl-night-0: #0b0e14;
-  --pl-night-1: #111827;
-  --pl-night-2: #172033;
-  --pl-night-3: #1f2937;
-  --pl-night-rule-1: #2a3445;
-  --pl-night-rule-2: #7c8594;
-  --pl-night-text-1: #f3f4f6;
-  --pl-night-text-2: #d1d5db;
-  --pl-night-text-3: #a3aab6;
-  --pl-night-text-4: #9ca3af;
+  --pl-night-0: #0a0a0a;
+  --pl-night-1: #111111;
+  --pl-night-2: #171717;
+  --pl-night-3: #1f1f1f;
+  --pl-night-rule-1: #262626;
+  --pl-night-rule-2: #6e6e6e;
+  --pl-night-text-1: #ededed;
+  --pl-night-text-2: #cfcfcf;
+  --pl-night-text-3: #a3a3a3;
+  --pl-night-text-4: #949494;
 
   /* Ink: the pen every action is written in */
-  --pl-ink: #111827;
-  --pl-ink-hover: #1f2937;
-  --pl-ink-night: #f3f4f6;
+  --pl-ink: #111111;
+  --pl-ink-hover: #2b2b2b;
+  --pl-ink-night: #ededed;
   --pl-ink-night-hover: #ffffff;
 
-  /* Marker: the highlighter. Fills only; never text on a light page. */
-  --pl-marker: #cc8800;
-  --pl-marker-soft: #f7e3b0;
-  --pl-marker-wash: #fcf1d6;
-  --pl-marker-text: #8a5c00;
-  --pl-marker-night: #f0a92b;
-  --pl-marker-night-text: #fbbf24;
+  /* Marker: selection and "this one". Monochrome: ink on light, paper on dark. */
+  --pl-marker: #111111;
+  --pl-marker-soft: #ececec;
+  --pl-marker-wash: #f4f4f4;
+  --pl-marker-text: #111111;
+  --pl-marker-night: #ededed;
+  --pl-marker-night-text: #ededed;
 
   /* Kept for success states and the organize group */
   --pl-green-50: #e8f6ec;
@@ -81,56 +77,55 @@
   --pl-amber: #d97706;
   --pl-amber-text: #b45309;
   --pl-amber-night: #fbbf24;
-  --pl-blue: #2459e0;
+  --pl-blue: #2563eb;
   --pl-blue-night: #8fb2ff;
-  /* Blue pen: drafting lines and margin notes. */
-  --pl-pen: #a84418;
-  --pl-pen-wash: #fbe9df;
-  --pl-pen-night: #f59e6b;
-  /* Brand: amber is the primary colour, burnt orange the secondary. Amber
-     never carries text on a light surface (2.96:1); burnt orange carries
-     white only (4.56:1). Darker cuts above carry their text. */
-  --pl-amber-brand: #cc8800;
-  --pl-amber-brand-hover: #b37700;
-  --pl-burnt: #c55221;
-  --pl-burnt-hover: #ad4519;
+  /* Pen: annotations and secondary emphasis. */
+  --pl-pen: #3d3d3d;
+  --pl-pen-wash: #f4f4f4;
+  --pl-pen-night: #cfcfcf;
+  /* Brand aliases: the brand is ink. Kept so older names resolve. */
+  --pl-amber-brand: #111111;
+  --pl-amber-brand-hover: #2b2b2b;
+  --pl-burnt: #111111;
+  --pl-burnt-hover: #2b2b2b;
   --pl-red-500: #dc2626;
   --pl-green-brand: #16a34a;
 
-  /* Tool groups (fill / text / night) */
-  --pl-tab-green: #12936a;
-  --pl-tab-green-text: #086345;
-  --pl-tab-amber: #d68f0f;
-  --pl-tab-amber-text: #7a4d00;
-  --pl-tab-blue: #2f6ae0;
-  --pl-tab-blue-text: #1d4fb4;
-  --pl-tab-blue-night: #93b4ff;
-  --pl-tab-rust: #d4602f;
-  --pl-tab-rust-text: #9a3a12;
-  --pl-tab-rust-night: #ffa27a;
-  --pl-tab-slate: #5c5c66;
-  --pl-tab-slate-text: #3f3f47;
-  --pl-tab-slate-night: #c8c8d0;
-  --pl-tab-violet: #7c4fd0;
-  --pl-tab-violet-text: #5f37ab;
-  --pl-tab-violet-night: #c6a9ff;
-  --pl-tab-teal: #0f8aa3;
-  --pl-tab-teal-text: #0b6679;
-  --pl-tab-teal-night: #6fd2e8;
+  /* Tool groups (fill / text / night): one neutral for all. Groups are
+     told apart by their names and icons. */
+  --pl-tab-green: #5e5e5e;
+  --pl-tab-green-text: #3d3d3d;
+  --pl-tab-amber: #5e5e5e;
+  --pl-tab-amber-text: #3d3d3d;
+  --pl-tab-blue: #5e5e5e;
+  --pl-tab-blue-text: #3d3d3d;
+  --pl-tab-blue-night: #cfcfcf;
+  --pl-tab-rust: #5e5e5e;
+  --pl-tab-rust-text: #3d3d3d;
+  --pl-tab-rust-night: #cfcfcf;
+  --pl-tab-slate: #5e5e5e;
+  --pl-tab-slate-text: #3d3d3d;
+  --pl-tab-slate-night: #cfcfcf;
+  --pl-tab-violet: #5e5e5e;
+  --pl-tab-violet-text: #3d3d3d;
+  --pl-tab-violet-night: #cfcfcf;
+  --pl-tab-teal: #5e5e5e;
+  --pl-tab-teal-text: #3d3d3d;
+  --pl-tab-teal-night: #cfcfcf;
 
   /* Translucent ink for hairlines and shadows: they pick up whatever sits
      underneath, so edges read as depth instead of drawn lines. */
-  --pl-ink-a4: rgb(17 24 39 / 0.04);
-  --pl-ink-a6: rgb(17 24 39 / 0.06);
-  --pl-ink-a8: rgb(17 24 39 / 0.08);
-  --pl-ink-a12: rgb(17 24 39 / 0.12);
-  --pl-ink-a20: rgb(17 24 39 / 0.2);
+  --pl-ink-a4: rgb(0 0 0 / 0.03);
+  --pl-ink-a6: rgb(0 0 0 / 0.05);
+  --pl-ink-a8: rgb(0 0 0 / 0.07);
+  --pl-ink-a12: rgb(0 0 0 / 0.1);
+  --pl-ink-a20: rgb(0 0 0 / 0.16);
   --pl-paper-a10: rgb(255 255 255 / 0.1);
   --pl-paper-a7: rgb(255 255 255 / 0.07);
 
   /* ---------- 2. Semantic: colour (light theme) -------------------------- */
 
-  --color-page: var(--pl-grey-50);
+  --color-page: var(--pl-white);
   --color-surface: var(--pl-white);
   --color-sunken: var(--pl-grey-25);
   --color-sunken-strong: var(--pl-grey-100);
@@ -162,31 +157,29 @@
   --color-on-chrome: var(--pl-grey-25);
   --color-on-chrome-muted: var(--pl-grey-400);
 
-  /* Ink carries actions, links and the logo. The marker carries selection
-     and "this one": the current page, the active tab, a file held over a
-     drop zone. "Brass" names stay as aliases so components read the same. */
-  --color-accent: var(--pl-amber-brand);
-  --color-accent-strong: var(--pl-amber-brand-hover);
+  /* Ink carries actions, links, selection and the logo. "Brass", "marker"
+     and "band" names stay as aliases so components read the same. */
+  --color-accent: var(--pl-ink);
+  --color-accent-strong: var(--pl-ink-hover);
   --color-accent-text: var(--pl-marker-text);
-  --color-on-accent: var(--pl-ink);
+  --color-on-accent: var(--pl-white);
   --color-accent-tint: var(--pl-marker-wash);
   --color-brass: var(--pl-amber-brand);
   --color-brass-text: var(--pl-marker-text);
-  --color-on-brass: var(--pl-ink);
+  --color-on-brass: var(--pl-white);
   --color-brass-tint: var(--pl-marker-wash);
   --color-marker: var(--pl-marker);
   --color-marker-soft: var(--pl-marker-soft);
-  --color-on-marker: var(--pl-grey-900);
-  --color-focus: var(--pl-burnt);
-  /* Burnt-orange bands: full-bleed sections that alternate with cream. */
+  --color-on-marker: var(--pl-white);
+  --color-focus: var(--pl-ink);
+  /* Inverse bands: rare full-width emphasis. */
   --color-band: var(--pl-burnt);
   --color-band-strong: var(--pl-burnt-hover);
   --color-on-band: var(--pl-white);
-  /* Blue pen: dimension lines, callouts and handwritten notes. Text-safe
-     on page and surface. */
+  /* Pen: secondary emphasis. Text-safe on page and surface. */
   --color-pen: var(--pl-pen);
   --color-pen-wash: var(--pl-pen-wash);
-  --color-selection: color-mix(in srgb, var(--pl-marker) 55%, transparent);
+  --color-selection: color-mix(in srgb, var(--pl-ink) 14%, transparent);
   --color-link: var(--pl-grey-900);
 
   --color-success: var(--pl-green-700);
@@ -196,7 +189,7 @@
   --color-danger-tint: color-mix(in srgb, var(--pl-red) 7%, var(--color-surface));
   --color-warning: var(--pl-amber-text);
   --color-warning-tint: color-mix(in srgb, var(--pl-amber) 16%, var(--color-surface));
-  --color-highlight: var(--pl-marker);
+  --color-highlight: var(--pl-marker-soft);
   /* Bright status dots for use on --color-inverse (toasts). */
   --color-dot-success: var(--pl-green-night);
   --color-dot-danger: var(--pl-red-night);
@@ -228,14 +221,14 @@
 
   /* ---------- 2. Semantic: typography ------------------------------------ */
 
-  /* Chakra Petch for everything: squared, engineered letterforms that hold
-     up from 12px labels to poster headlines. */
-  --font-display: "Chakra Petch", system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
-  --font-body: "Chakra Petch", system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
-  --font-mono: "JetBrains Mono", ui-monospace, "SFMono-Regular", "Cascadia Code", Menlo, monospace;
-  /* Label caps: JetBrains Mono, 12px, uppercase, tracked open. */
-  --label-caps: var(--weight-semibold) var(--text-2xs) / 1.2 var(--font-mono);
-  --tracking-caps: 0.08em;
+  /* The platform's own UI font: tuned by the OS for every size, no download,
+     and nothing between the person and their file. */
+  --font-display: system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
+  --font-body: var(--font-display);
+  --font-mono: ui-monospace, "SF Mono", SFMono-Regular, "Cascadia Code", "Roboto Mono", Menlo, Consolas, monospace;
+  /* Small mono labels for keys and figures; sentence case, not caps. */
+  --label-caps: var(--weight-medium) var(--text-2xs) / 1.2 var(--font-mono);
+  --tracking-caps: 0.02em;
 
   /* Fixed UI scale (rem, so it follows the user's browser font size).
      The smallest step is 0.75rem = 12px; nothing renders smaller. */
@@ -257,9 +250,9 @@
   --leading-normal: 1.55;
   --leading-relaxed: 1.65;
 
-  --tracking-display: -0.02em;
-  --tracking-poster: -0.03em;
-  --tracking-tight: -0.01em;
+  --tracking-display: -0.025em;
+  --tracking-poster: -0.035em;
+  --tracking-tight: -0.011em;
   --tracking-normal: 0;
   --tracking-wide: 0.01em;
 
@@ -267,7 +260,7 @@
   --weight-medium: 500;
   --weight-semibold: 600;
   --weight-bold: 700;
-  --weight-heavy: 700; /* Chakra Petch tops out at Bold */
+  --weight-heavy: 700;
 
   /* ---------- 2. Semantic: space, size, shape ---------------------------- */
 
@@ -300,8 +293,8 @@
   --size-icon-lg: 1.5rem;
 
   /* App shell */
-  --shell: 76rem;             /* content max width inside the workspace */
-  --shell-narrow: 46rem;
+  --shell: 68rem;             /* content max width inside the workspace */
+  --shell-narrow: 42rem;
   --gutter: clamp(1rem, 0.4rem + 2.4vw, 2.5rem);
   /* The header floats: a gap above a rounded bar. --topbar-h is the whole
      strip, which is what sticky bars and scroll offsets clear. */
@@ -315,7 +308,7 @@
      are softly rounded, badges are pills. */
   --radius-none: 0;
   --radius-paper: 2px;
-  --radius-sm: 4px;
+  --radius-sm: 6px;
   --radius-md: 8px;
   --radius-lg: 12px;
   --radius-xl: 16px;
@@ -325,15 +318,11 @@
   --border-thin: 1px;
   --border-thick: 2px;
 
-  /* Elevation: edges are drawn with translucent shadow rings, never solid
-     borders, so a sheet reads as paper resting on the desk. Each step adds
-     a softer, wider layer under the ring. */
+  /* Elevation: flat by default. Surfaces are hairline rings; only things
+     that float above the page (menus, dialogs, toasts) cast a shadow. */
   --shadow-ring: 0 0 0 1px var(--color-edge);
   --shadow-xs: 0 0 0 1px var(--color-edge-strong), 0 1px 2px var(--pl-ink-a6);
-  --shadow-sheet:
-    0 0 0 1px var(--color-edge),
-    0 1px 2px var(--pl-ink-a4),
-    0 2px 6px -2px var(--pl-ink-a6);
+  --shadow-sheet: 0 0 0 1px var(--color-edge);
   --shadow-stack: var(--shadow-sheet);
   --shadow-page:
     0 0 0 1px var(--pl-ink-a6),
@@ -407,9 +396,8 @@
 
   --label-font: var(--weight-medium) var(--text-sm) / 1.3 var(--font-body);
 
-  /* A highlighter stroke behind the lower half of a word: marks "you are
-     here" in navigation. On dark it becomes a thin marker rule. */
-  --mark-band: linear-gradient(transparent 52%, var(--color-marker-soft) 52% 88%, transparent 88%);
+  /* A hairline under the current navigation item. */
+  --mark-band: linear-gradient(transparent 92%, var(--color-text) 92%);
 
   color-scheme: light;
 }
@@ -445,22 +433,27 @@
   --color-on-chrome: var(--pl-night-text-1);
   --color-on-chrome-muted: var(--pl-night-text-3);
 
-  --color-accent: var(--pl-marker-night);
-  --color-accent-strong: var(--pl-marker-night-text);
+  --color-accent: var(--pl-ink-night);
+  --color-accent-strong: var(--pl-ink-night-hover);
   --color-accent-text: var(--pl-marker-night-text);
-  --color-on-accent: var(--pl-night-1);
-  --color-accent-tint: color-mix(in srgb, var(--pl-marker-night) 12%, var(--pl-night-1));
+  --color-on-accent: var(--pl-night-0);
+  --color-accent-tint: var(--pl-night-3);
   --color-brass: var(--pl-marker-night);
   --color-brass-text: var(--pl-marker-night-text);
   --color-on-brass: var(--pl-night-1);
-  --color-brass-tint: color-mix(in srgb, var(--pl-marker-night) 12%, var(--pl-night-1));
-  --color-marker-soft: color-mix(in srgb, var(--pl-marker-night) 22%, var(--pl-night-1));
-  --color-focus: var(--pl-pen-night);
+  --color-brass-tint: var(--pl-night-3);
+  --color-marker-soft: var(--pl-night-3);
+  --color-on-marker: var(--pl-night-0);
+  --color-band: var(--pl-night-text-1);
+  --color-band-strong: var(--pl-ink-night-hover);
+  --color-on-band: var(--pl-night-0);
+  --color-highlight: var(--pl-night-3);
+  --color-focus: var(--pl-night-text-1);
   --color-pen: var(--pl-pen-night);
   --color-pen-wash: color-mix(in srgb, var(--pl-pen-night) 12%, var(--pl-night-1));
-  --color-selection: color-mix(in srgb, var(--pl-marker-night) 38%, transparent);
+  --color-selection: color-mix(in srgb, var(--pl-night-text-1) 22%, transparent);
   --color-link: var(--pl-night-text-1);
-  --mark-band: linear-gradient(transparent 86%, var(--pl-marker-night) 86% 93%, transparent 93%);
+  --mark-band: linear-gradient(transparent 92%, var(--color-text) 92%);
 
   --color-success: var(--pl-green-night);
   --color-success-tint: color-mix(in srgb, var(--pl-green-night) 12%, var(--pl-night-1));

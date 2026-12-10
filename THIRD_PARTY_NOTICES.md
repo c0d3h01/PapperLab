@@ -6,15 +6,6 @@ Cloudflare Worker. Their own licenses apply to them, not to PaperLab's code.
 Full license texts are included in each package in `node_modules` and in the
 built assets' license comments.
 
-## Interface fonts (SIL Open Font License 1.1)
-
-Served from `public/fonts/`; the full license is in `public/fonts/OFL.txt`.
-
-| Font | Copyright |
-| --- | --- |
-| Chakra Petch | Copyright 2018 The Chakra Petch Project Authors (https://github.com/m4rc1e/Chakra-Petch) |
-| JetBrains Mono | Copyright 2020 The JetBrains Mono Project Authors (https://github.com/JetBrains/JetBrainsMono) |
-
 ## Document fonts (SIL Open Font License 1.1)
 
 Copied to `public/vendor/fonts/` at build time from the `@expo-google-fonts/*`
