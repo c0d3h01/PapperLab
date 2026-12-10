@@ -12,6 +12,9 @@ const PAGE = "#ffffff";
 const mark = await readFile(out("favicon.svg"), "utf8");
 const catalog = await readFile(new URL("../src/catalog/tools.ts", import.meta.url), "utf8");
 const toolCount = (catalog.match(/^  tool\(\{/gm) ?? []).length;
+// The two shapes of the mark, read from the favicon so they stay in step.
+const P_PATH = /class="p"[^>]*\sd="([^"]+)"/.exec(mark)[1];
+const FOLD_PATH = /class="f"[^>]*\sd="([^"]+)"/.exec(mark)[1];
 const inner = mark.replace(/^<svg[^>]*>|<\/svg>\s*$/g, "").replace(/<rect[^>]*\/>/, "");
 
 const browser = await chromium.launch();
@@ -40,21 +43,24 @@ await icon("icon-maskable-512.png", 512, { bleed: true });
 }
 
 // ---- Social preview -----------------------------------------------------
-// Typographic: the name, one line and the facts. Rendered on a blank page
-// with the system font, the same one the site uses.
+// Typographic: the name, one line and the facts, with the dog-ear P drawn
+// large on the right. Rendered with the system font, the same one the site uses.
 {
   const og = await browser.newPage({ viewport: { width: 1200, height: 630 } });
   await og.setContent(`<!doctype html><html><head><style>
   body{margin:0}
   .og{box-sizing:border-box;width:1200px;height:630px;display:grid;align-content:space-between;padding:80px 88px;background:${PAGE};font-family:system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;color:${INK}}
   .brand{display:flex;align-items:center;gap:16px;font-size:30px;font-weight:600;letter-spacing:-0.02em}
-  h1{margin:0;font-size:76px;line-height:1.02;font-weight:700;letter-spacing:-0.035em;max-width:16ch}
+  h1{margin:0;font-size:62px;line-height:1.04;font-weight:700;letter-spacing:-0.035em;max-width:14ch}
   p{margin:0;font-size:26px;line-height:1.4;color:#5e5e5e}
+  .og{position:relative}
+  .big{position:absolute;right:96px;top:115px;height:400px}
   </style></head><body>
   <div class="og">
     <div class="brand"><svg viewBox="0 0 64 64" width="52" height="52">${mark.replace(/^<svg[^>]*>|<\/svg>\s*$/g, "")}</svg>PaperLab</div>
     <h1>PDF and image tools that never upload your files.</h1>
     <p>${toolCount} tools · Free · Open source</p>
+    <svg class="big" viewBox="18 13 29 38" aria-hidden="true"><path fill="${INK}" fill-rule="evenodd" d="${P_PATH}"/><path fill="#a3a3a3" d="${FOLD_PATH}"/></svg>
   </div></body></html>`);
   await og.waitForTimeout(200);
   await og.screenshot({ path: out("og.png") });
