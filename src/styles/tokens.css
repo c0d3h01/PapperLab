@@ -252,10 +252,15 @@
   --leading-normal: 1.55;
   --leading-relaxed: 1.65;
 
-  --tracking-display: -0.025em;
-  --tracking-poster: -0.035em;
-  --tracking-tight: -0.011em;
-  --tracking-normal: 0;
+  /* Tracking follows size, as a type designer's tracking table would:
+     slightly open at 12px (+0.01em), neutral at body size, tighter as text
+     grows (-0.019em at 32px, -0.03em at 92px). One formula, resolved at each
+     element's own font size: 0.035rem - 0.0367em. */
+  --tracking-optical: calc(0.035rem - 0.0367em);
+  --tracking-display: var(--tracking-optical);
+  --tracking-poster: calc(var(--tracking-optical) - 0.005em);
+  --tracking-tight: var(--tracking-optical);
+  --tracking-normal: var(--tracking-optical);
   --tracking-wide: 0.01em;
 
   --weight-regular: 400;
