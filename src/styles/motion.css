@@ -31,8 +31,7 @@
   }
   /* Arrows lean the way they point. */
   @media (hover: hover) and (pointer: fine) {
-    .btn:hover .icon[data-icon="arrow"],
-    .mega__all:hover .icon {
+    .btn:hover .icon[data-icon="arrow"] {
       transform: translateX(2px);
     }
   }
@@ -81,63 +80,6 @@
       color var(--duration-fast) ease;
   }
 
-  /* ---- Tool cards: lift toward the pointer, settle on press ------------- */
-  .tool-card {
-    transition:
-      box-shadow var(--duration-base) var(--ease-out),
-      transform var(--duration-base) var(--ease-out);
-  }
-  @media (hover: hover) and (pointer: fine) {
-    .tool-card:hover {
-      transform: translateY(-1px);
-    }
-  }
-  .tool-card:active {
-    transform: scale(0.985);
-    transition-duration: var(--duration-instant);
-  }
-
-  /* ---- Tools panel --------------------------------------------------------
-     The panel itself fades in (see .mega). Switching categories inside it is
-     a hover-speed action, so the content swaps without animating. */
-  .mega-tool__icon,
-  .mega-feature__icon {
-    transition: background-color var(--duration-fast) ease;
-  }
-  .mega-tool:active,
-  .rail-tab:active,
-  .navsheet__primary a:active,
-  .navsheet-group__tools a:active {
-    transform: scale(0.98);
-  }
-  .mega-tool,
-  .rail-tab,
-  .navsheet__primary a,
-  .navsheet-group__tools a {
-    transition:
-      background-color var(--duration-fast) ease,
-      box-shadow var(--duration-fast) ease,
-      transform var(--duration-fast) var(--ease-out);
-  }
-  .rail-tab__count {
-    transition: background-color var(--duration-fast) ease, color var(--duration-fast) ease;
-  }
-
-  /* ---- Phone menu: categories open smoothly where supported ------------- */
-  .navsheet-group {
-    interpolate-size: allow-keywords;
-  }
-  .navsheet-group::details-content {
-    block-size: 0;
-    overflow: clip;
-    transition:
-      block-size var(--duration-base) var(--ease-in-out),
-      content-visibility var(--duration-base) allow-discrete;
-  }
-  .navsheet-group[open]::details-content {
-    block-size: auto;
-  }
-
   /* ---- Notices and results arriving -------------------------------------- */
   .notice {
     transition:
@@ -152,21 +94,21 @@
 
 /* ---- Moving between pages ------------------------------------------------
    A short cross-fade between pages in browsers that support cross-document
-   view transitions. The floating bar keeps its own name so it holds still
-   while the page under it changes. Off for reduced motion. */
+   view transitions. The header keeps its own name so it holds still while
+   the page under it changes. Off for reduced motion. */
 @media (prefers-reduced-motion: no-preference) {
   @view-transition {
     navigation: auto;
   }
-  .navbar {
-    view-transition-name: navbar;
+  .header {
+    view-transition-name: header;
   }
   ::view-transition-old(root),
   ::view-transition-new(root) {
     animation-duration: var(--duration-page);
     animation-timing-function: var(--ease-out);
   }
-  ::view-transition-group(navbar) {
+  ::view-transition-group(header) {
     animation-duration: var(--duration-page);
   }
 }

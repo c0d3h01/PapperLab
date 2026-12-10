@@ -60,16 +60,14 @@
 </div>
 
 <style>
-  /* A small stack of paper on the desk. Holding a file over it fans the
-     sheets apart and marks the top one, so the target is obvious before
-     the drop. Only the sheets' transforms move. */
+  /* A dashed outline that firms up and tints when a file is held over it. */
   .dropzone {
     position: relative;
     isolation: isolate;
     display: grid;
     justify-items: center;
-    gap: var(--space-4);
-    padding: var(--space-10) var(--space-5);
+    gap: var(--space-3);
+    padding: var(--space-8) var(--space-5);
     text-align: center;
     color: var(--color-text-muted);
   }
@@ -77,58 +75,35 @@
   .dropzone__sheets i {
     position: absolute;
     inset: 0;
-    border-radius: var(--radius-md);
-    background: var(--color-surface);
+    border-radius: var(--radius-lg);
     pointer-events: none;
   }
   .dropzone__sheets {
     z-index: -1;
-    background: none;
   }
-  .dropzone__sheets i {
-    box-shadow: var(--shadow-sheet);
-    transition: transform var(--duration-base) var(--ease-out), background-color var(--duration-fast) ease;
+  .dropzone__sheets i:not(:last-child) {
+    display: none;
   }
-  .dropzone__sheets i:nth-child(1) {
-    transform: rotate(-0.9deg) translate(-3px, 4px);
-  }
-  .dropzone__sheets i:nth-child(2) {
-    transform: rotate(0.6deg) translate(3px, 3px);
-  }
-  .dropzone__sheets i:nth-child(3) {
-    box-shadow: var(--shadow-page);
-  }
-  /* The top sheet carries a quiet inner frame that firms up on hover. */
-  .dropzone__sheets i:nth-child(3)::after {
-    content: "";
-    position: absolute;
-    inset: var(--space-2);
+  .dropzone__sheets i:last-child {
     border: var(--border-thin) dashed var(--color-border-subtle);
-    border-radius: var(--radius-sm);
-    transition: border-color var(--duration-fast) ease;
+    background: var(--color-surface);
+    transition: border-color var(--duration-fast) ease, background-color var(--duration-fast) ease, transform var(--duration-base) var(--ease-out);
   }
-  .dropzone--over .dropzone__sheets i:nth-child(1) {
-    transform: rotate(-2deg) translate(-10px, 8px);
-  }
-  .dropzone--over .dropzone__sheets i:nth-child(2) {
-    transform: rotate(1.4deg) translate(10px, 6px);
-  }
-  .dropzone--over .dropzone__sheets i:nth-child(3) {
-    background: var(--color-accent-tint);
-    transform: translateY(-2px);
-  }
-  .dropzone--over .dropzone__sheets i:nth-child(3)::after {
-    border-color: var(--color-text-muted);
+  .dropzone--over .dropzone__sheets i:last-child {
+    border-style: solid;
+    border-color: var(--color-text);
+    background: var(--color-sunken);
+    transform: scale(1.01);
   }
   .dropzone__badge {
     display: grid;
     place-items: center;
-    width: 3.5rem;
-    height: 3.5rem;
-    border-radius: var(--radius-lg);
+    width: 2.75rem;
+    height: 2.75rem;
+    border-radius: var(--radius-md);
     background: var(--color-sunken);
     color: var(--color-text);
-    box-shadow: var(--shadow-xs);
+    box-shadow: inset 0 0 0 1px var(--color-divider);
     transition: background-color var(--duration-fast) ease, transform var(--duration-base) var(--ease-out);
   }
   .dropzone--over .dropzone__badge {
@@ -138,7 +113,7 @@
   }
   .dropzone__title {
     font-family: var(--font-display);
-    font-size: var(--text-2xl);
+    font-size: var(--text-lg);
     font-weight: var(--weight-semibold);
     letter-spacing: var(--tracking-tight);
     line-height: var(--leading-snug);
