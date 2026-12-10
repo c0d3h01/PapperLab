@@ -13,6 +13,7 @@ export const GROUPS: Group[] = [
   { id: "images", name: "Images", label: "Fix your photos", blurb: "Shrink, resize, crop, turn and clean pictures." },
   { id: "optimize", name: "Optimize", label: "Make files better", blurb: "Smaller files, repaired files, searchable scans." },
   { id: "security", name: "Secure", label: "Keep things private", blurb: "Lock, unlock, black out and compare." },
+  { id: "files", name: "Files & data", label: "Work with any file", blurb: "Checksums, ZIP, Base64, JSON, CSV and QR codes." },
   { id: "ai", name: "Read & ask", label: "Understand the content", blurb: "Summaries, translation and answers with page citations." },
 ];
 
@@ -1308,6 +1309,310 @@ export const TOOLS: Tool[] = [
     tips: ["Rotated phone photos keep only their orientation flag so they still show the right way up."],
   }),
 
+  tool({
+    id: "make-favicon",
+    name: "Make favicon",
+    short: "Favicon",
+    group: "images",
+    icon: "star",
+    tagline: "Every icon size a website needs, from one picture.",
+    description: "Turn a logo or photo into favicon.ico (16, 32 and 48 px), an Apple touch icon, Android icons, a web manifest and the HTML tags to paste into your page.",
+    how: "The picture is drawn once at 1024 px, then scaled down in halving steps so small sizes stay crisp. The .ico holds PNG images.",
+    accept: IMAGE_ACCEPT,
+    keywords: ["favicon", "ico", "website icon", "apple touch icon", "pwa", "manifest", "logo", "app icon"],
+    fields: [
+      {
+        key: "fit",
+        label: "Shape",
+        type: "segment",
+        default: "contain",
+        options: [
+          { value: "contain", label: "Fit whole picture" },
+          { value: "cover", label: "Fill the square" },
+        ],
+      },
+      { key: "padding", label: "Space around (%)", type: "range", default: 0, min: 0, max: 30, step: 2, format: "number" },
+      {
+        key: "background",
+        label: "Background",
+        type: "segment",
+        default: "transparent",
+        width: "half",
+        options: [
+          { value: "transparent", label: "None" },
+          { value: "white", label: "White" },
+          { value: "color", label: "Colour" },
+        ],
+      },
+      { key: "color", label: "Background colour", type: "color", default: "#111111", width: "half", when: { key: "background", equals: "color" } },
+    ],
+    outputs: ["favicon.ico", "PNG icons", "site.webmanifest", "ZIP"],
+  }),
+
+  /* ------------------------------------------------------- Files & data */
+  tool({
+    id: "hash-file",
+    name: "Hash a file",
+    short: "Checksum",
+    group: "files",
+    icon: "hash",
+    popular: true,
+    tagline: "Check a download is exactly what it should be.",
+    description: "Work out the SHA-256, SHA-1, SHA-512, MD5 or CRC32 checksum of any file, compare it with the value from a download page, or check that several files are identical.",
+    how: "SHA digests use your browser's built-in Web Crypto; MD5 and CRC32 run in a background thread. Files of any size up to 512 MB stay on this device.",
+    accept: "",
+    multiple: true,
+    maxFiles: 50,
+    allowNoInput: true,
+    keywords: ["checksum", "hash", "sha256", "sha-256", "sha1", "md5", "crc32", "sha512", "verify download", "integrity", "compare files", "identical", "fingerprint"],
+    fields: [
+      { key: "expected", label: "Compare with", type: "text", placeholder: "Paste a checksum from the download page (optional)", width: "full" },
+      {
+        key: "algorithms",
+        label: "Algorithms",
+        type: "checks",
+        default: ["sha256"],
+        options: [
+          { value: "sha256", label: "SHA-256" },
+          { value: "sha1", label: "SHA-1" },
+          { value: "sha512", label: "SHA-512" },
+          { value: "md5", label: "MD5" },
+          { value: "sha384", label: "SHA-384" },
+          { value: "crc32", label: "CRC32" },
+        ],
+      },
+      { key: "text", label: "Or hash some text", type: "textarea", placeholder: "Paste text to hash instead of a file", advanced: true, width: "full" },
+    ],
+    tips: ["Paste the checksum exactly as the download page shows it; extra words and file names are ignored.", "Drop two or more files to check whether they are byte-for-byte identical."],
+    outputs: ["Checksum list (TXT)"],
+  }),
+  tool({
+    id: "zip-files",
+    name: "Make a ZIP",
+    short: "ZIP",
+    group: "files",
+    icon: "archive",
+    popular: true,
+    tagline: "Many files, one tidy download.",
+    description: "Put any files into one ZIP to email or upload them together. Photos and PDFs are stored as they are; text and documents are compressed.",
+    how: "fflate builds the archive in a background thread. Files that are already compressed are stored without recompressing, which is faster and no bigger.",
+    accept: "",
+    multiple: true,
+    maxFiles: 500,
+    keywords: ["zip", "archive", "compress files", "folder", "bundle", "combine files", "send files"],
+    fields: [
+      { key: "name", label: "ZIP name", type: "text", placeholder: "files", width: "half" },
+      {
+        key: "level",
+        label: "Compression",
+        type: "segment",
+        default: "normal",
+        width: "half",
+        options: [
+          { value: "store", label: "None" },
+          { value: "normal", label: "Normal" },
+          { value: "max", label: "Smallest" },
+        ],
+      },
+    ],
+    outputs: ["ZIP"],
+  }),
+  tool({
+    id: "unzip",
+    name: "Open a ZIP",
+    short: "Unzip",
+    group: "files",
+    icon: "unarchive",
+    tagline: "See and save what's inside, on any device.",
+    description: "Extract the files from a ZIP archive and download them one by one, which helps most on phones and tablets.",
+    how: "fflate reads the archive in a background thread. Folders are flattened; system clutter such as __MACOSX is skipped.",
+    accept: ".zip,application/zip,application/x-zip-compressed",
+    keywords: ["unzip", "extract", "open zip", "decompress", "archive", "zip file"],
+    outputs: ["Files from the ZIP"],
+  }),
+  tool({
+    id: "base64",
+    name: "Base64 encode or decode",
+    short: "Base64",
+    group: "files",
+    icon: "binary",
+    tagline: "Files to text and back again.",
+    description: "Turn any file or text into Base64, optionally as a data: URI for HTML and CSS, or turn Base64 back into the original file. The file type is detected from its contents.",
+    how: "Encoding and decoding run in a background thread. Standard and URL-safe Base64 both decode, with or without padding.",
+    accept: "",
+    allowNoInput: true,
+    keywords: ["base64", "encode", "decode", "data uri", "data url", "image to base64", "base64 to image", "base64 to pdf", "embed"],
+    fields: [
+      {
+        key: "mode",
+        label: "Direction",
+        type: "segment",
+        default: "encode",
+        options: [
+          { value: "encode", label: "Encode" },
+          { value: "decode", label: "Decode" },
+        ],
+      },
+      { key: "text", label: "Or paste text", type: "textarea", placeholder: "Text to encode, or Base64 to decode", width: "full" },
+      { key: "dataUri", label: "Make a data: URI", type: "toggle", default: false, help: "For embedding a picture or font straight into HTML or CSS.", when: { key: "mode", equals: "encode" } },
+      { key: "wrap", label: "Break lines at 76 characters", type: "toggle", default: false, advanced: true, help: "The MIME email style.", when: { key: "mode", equals: "encode" } },
+    ],
+    outputs: ["Text file, or the decoded file"],
+  }),
+  tool({
+    id: "format-json",
+    name: "Format JSON",
+    short: "JSON",
+    group: "files",
+    icon: "braces",
+    tagline: "Readable, valid, or as small as it gets.",
+    description: "Check that JSON is valid and see exactly where it breaks, then indent it to read or minify it to ship. Keys can be sorted for clean diffs.",
+    how: "Parsed and printed by your browser's own JSON engine in a background thread.",
+    accept: ".json,.geojson,.txt,application/json,text/plain",
+    allowNoInput: true,
+    keywords: ["json", "format", "beautify", "pretty print", "minify", "validate", "lint", "viewer", "sort keys"],
+    fields: [
+      { key: "text", label: "Or paste JSON", type: "textarea", placeholder: '{"paste": "your JSON here"}', width: "full" },
+      {
+        key: "mode",
+        label: "Output",
+        type: "segment",
+        default: "pretty",
+        width: "half",
+        options: [
+          { value: "pretty", label: "Readable" },
+          { value: "minify", label: "Minified" },
+        ],
+      },
+      {
+        key: "indent",
+        label: "Indent",
+        type: "segment",
+        default: "2",
+        width: "half",
+        when: { key: "mode", equals: "pretty" },
+        options: [
+          { value: "2", label: "2 spaces" },
+          { value: "4", label: "4 spaces" },
+          { value: "tab", label: "Tabs" },
+        ],
+      },
+      { key: "sortKeys", label: "Sort keys A to Z", type: "toggle", default: false, advanced: true },
+    ],
+    outputs: ["JSON"],
+  }),
+  tool({
+    id: "csv-to-json",
+    name: "CSV to JSON",
+    short: "CSV → JSON",
+    group: "files",
+    icon: "braces",
+    tagline: "Spreadsheet rows as clean records.",
+    description: "Turn a CSV or TSV export into a JSON array of records, using the first row as keys. Numbers and true or false become real values.",
+    how: "A standards-compliant CSV reader handles quoted fields and line breaks inside cells; the separator is detected automatically.",
+    accept: ".csv,.tsv,.txt,text/csv,text/tab-separated-values,text/plain",
+    allowNoInput: true,
+    keywords: ["csv", "tsv", "json", "convert", "spreadsheet", "records", "api", "excel to json"],
+    fields: [
+      { key: "text", label: "Or paste CSV", type: "textarea", placeholder: "name,email\nAda,ada@example.com", width: "full", advanced: true },
+      { key: "header", label: "First row holds the column names", type: "toggle", default: true },
+      { key: "types", label: "Turn numbers and true/false into values", type: "toggle", default: true },
+      {
+        key: "delimiter",
+        label: "Separator",
+        type: "select",
+        default: "auto",
+        advanced: true,
+        options: [
+          { value: "auto", label: "Detect" },
+          { value: ",", label: "Comma" },
+          { value: ";", label: "Semicolon" },
+          { value: "tab", label: "Tab" },
+          { value: "|", label: "Pipe" },
+        ],
+      },
+    ],
+    outputs: ["JSON"],
+  }),
+  tool({
+    id: "json-to-csv",
+    name: "JSON to CSV",
+    short: "JSON → CSV",
+    group: "files",
+    icon: "excel",
+    tagline: "API data you can open in a spreadsheet.",
+    description: "Turn a JSON array into a CSV that Excel, Numbers and Google Sheets open cleanly. Nested fields become columns such as address.city.",
+    how: "Records are flattened in a background thread. Cells that a spreadsheet would run as formulas are made safe.",
+    accept: ".json,.txt,application/json,text/plain",
+    allowNoInput: true,
+    keywords: ["json", "csv", "excel", "spreadsheet", "export", "convert", "table", "api"],
+    fields: [
+      { key: "text", label: "Or paste JSON", type: "textarea", placeholder: '[{"name": "Ada", "city": "London"}]', width: "full", advanced: true },
+      {
+        key: "delimiter",
+        label: "Separator",
+        type: "segment",
+        default: ",",
+        options: [
+          { value: ",", label: "Comma" },
+          { value: ";", label: "Semicolon" },
+          { value: "tab", label: "Tab" },
+        ],
+      },
+      { key: "bom", label: "Excel-friendly accents", type: "toggle", default: true, advanced: true, help: "Adds a byte-order mark so Excel reads é, ü and non-Latin text correctly." },
+    ],
+    outputs: ["CSV"],
+  }),
+  tool({
+    id: "qr-code",
+    name: "Make a QR code",
+    short: "QR code",
+    group: "files",
+    icon: "qr",
+    popular: true,
+    tagline: "A link or note anyone can scan.",
+    description: "Turn a link, Wi-Fi details, contact or any text into a QR code. Download a PNG for documents and an SVG that stays sharp at any size.",
+    how: "The code is generated in a background thread with no tracking and no redirect: it holds exactly what you type.",
+    accept: "",
+    allowNoInput: true,
+    minFiles: 0,
+    maxFiles: 0,
+    keywords: ["qr", "qr code", "barcode", "link", "url", "wifi", "scan", "menu", "generator"],
+    fields: [
+      { key: "text", label: "Text or link", type: "textarea", placeholder: "https://example.com", required: true, width: "full" },
+      {
+        key: "size",
+        label: "PNG size",
+        type: "segment",
+        default: 1024,
+        width: "half",
+        options: [
+          { value: 512, label: "512 px" },
+          { value: 1024, label: "1024 px" },
+          { value: 2048, label: "2048 px" },
+        ],
+      },
+      {
+        key: "ecc",
+        label: "Error correction",
+        type: "select",
+        default: "M",
+        width: "half",
+        options: [
+          { value: "L", label: "Low (smallest)" },
+          { value: "M", label: "Medium" },
+          { value: "Q", label: "High" },
+          { value: "H", label: "Highest (for logos or print)" },
+        ],
+      },
+      { key: "foreground", label: "Code colour", type: "color", default: "#000000", width: "half", advanced: true },
+      { key: "background", label: "Background", type: "color", default: "#ffffff", width: "half", advanced: true },
+      { key: "margin", label: "Quiet zone", type: "number", default: 4, min: 0, max: 8, suffix: "modules", advanced: true, help: "The blank border scanners need. Keep 4 unless the code sits on a plain background." },
+    ],
+    tips: ["For Wi-Fi, type WIFI:S:NetworkName;T:WPA;P:password;; and phones offer to join the network."],
+    outputs: ["PNG", "SVG"],
+  }),
+
   /* ------------------------------------------------------------------ AI */
   tool({
     id: "summarize",
@@ -1416,15 +1721,21 @@ export function getTool(id: string): Tool {
 const IMAGE_EXT = ["jpg", "jpeg", "png", "webp", "gif", "tif", "tiff", "bmp", "avif"];
 
 /** Tools that accept a file with this extension, best match first. */
+/** Tools that take any file at all. */
+const ANY_FILE = () => ["hash-file", "zip-files", "base64"].map(getTool);
+
 export function toolsForExtension(ext: string): Tool[] {
   const e = ext.toLowerCase();
   if (e === "pdf") return TOOLS.filter((t) => t.accept.startsWith(".pdf"));
   if (IMAGE_EXT.includes(e)) return TOOLS.filter((t) => t.id === "jpg-to-pdf" || t.group === "images" || t.id === "scan-to-pdf");
-  if (e === "docx") return [getTool("word-to-pdf")];
-  if (e === "pptx") return [getTool("powerpoint-to-pdf")];
-  if (e === "xlsx" || e === "csv") return [getTool("excel-to-pdf")];
-  if (e === "html" || e === "htm") return [getTool("html-to-pdf")];
-  return [];
+  if (e === "docx") return [getTool("word-to-pdf"), ...ANY_FILE()];
+  if (e === "pptx") return [getTool("powerpoint-to-pdf"), ...ANY_FILE()];
+  if (e === "xlsx") return [getTool("excel-to-pdf"), ...ANY_FILE()];
+  if (e === "csv" || e === "tsv") return [getTool("csv-to-json"), getTool("excel-to-pdf"), ...ANY_FILE()];
+  if (e === "json" || e === "geojson") return [getTool("format-json"), getTool("json-to-csv"), ...ANY_FILE()];
+  if (e === "zip") return [getTool("unzip"), ...ANY_FILE()];
+  if (e === "html" || e === "htm") return [getTool("html-to-pdf"), ...ANY_FILE()];
+  return ANY_FILE();
 }
 
 export const toolHref = (id: string) => `/tools/${id}/`;

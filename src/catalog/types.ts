@@ -1,4 +1,4 @@
-export type GroupId = "organize" | "optimize" | "convert" | "edit" | "security" | "images" | "ai";
+export type GroupId = "organize" | "optimize" | "convert" | "edit" | "security" | "images" | "files" | "ai";
 
 export interface Group {
   id: GroupId;

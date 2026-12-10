@@ -92,7 +92,13 @@ export const ICONS = {
   tools: '<path d="M4 6h6v6H4zM14 6h6v6h-6zM4 16h6M14 16h6M4 20h6M14 20h6"/>',
   sliders: '<path d="M4 7h10M18 7h2M4 17h4M12 17h8M14 4v6M8 14v6"/>',
   more: '<circle cx="5" cy="12" r="1.2"/><circle cx="12" cy="12" r="1.2"/><circle cx="19" cy="12" r="1.2"/>',
-  device: '<path d="M7 3h10v18H7zM11 18h2"/>'
+  device: '<path d="M7 3h10v18H7zM11 18h2"/>',
+  hash: '<path d="M9 4L7 20M17 4l-2 16M4 9h16M3 15h16"/>',
+  archive: '<path d="M4 4h16v4H4zM5 8v12h14V8M10 12h4"/>',
+  unarchive: '<path d="M4 4h16v4H4zM5 8v12h14V8M12 18v-6M9.5 14.5 12 12l2.5 2.5"/>',
+  binary: '<path d="M6 4h2v6M5 10h4M15 4a2 2 0 0 1 2 2v2a2 2 0 0 1-4 0V6a2 2 0 0 1 2-2zM7 14a2 2 0 0 1 2 2v2a2 2 0 0 1-4 0v-2a2 2 0 0 1 2-2zM16 14h2v6M15 20h4"/>',
+  braces: '<path d="M8 4H7a2 2 0 0 0-2 2v3.5a2.5 2.5 0 0 1-2 2.5 2.5 2.5 0 0 1 2 2.5V18a2 2 0 0 0 2 2h1M16 4h1a2 2 0 0 1 2 2v3.5a2.5 2.5 0 0 0 2 2.5 2.5 2.5 0 0 0-2 2.5V18a2 2 0 0 1-2 2h-1"/>',
+  qr: '<path d="M4 4h6v6H4zM14 4h6v6h-6zM4 14h6v6H4zM14 14h2v2h-2zM18 18h2v2h-2zM14 18h2M18 14h2v2"/>'
 } as const satisfies Record<string, string>;
 
 export type IconName = keyof typeof ICONS;

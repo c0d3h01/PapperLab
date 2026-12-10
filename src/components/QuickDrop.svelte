@@ -46,7 +46,7 @@
 </script>
 
 {#if !suggestions.length}
-  <Dropzone accept=".pdf,image/*,.docx,.pptx,.xlsx,.csv,.html,.htm" multiple label="Choose a file" hint="PDF, Word, PowerPoint, Excel, images or HTML. Nothing is uploaded." {onfiles} />
+  <Dropzone multiple label="Choose a file" hint="PDFs, Office files, images, ZIP, JSON, CSV or anything else. Nothing is uploaded." {onfiles} />
 {:else}
   <div class="quick">
     <p class="picked">
