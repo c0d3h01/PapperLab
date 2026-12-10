@@ -5,10 +5,14 @@
   "compatibility_date": "2026-12-04",
   "upload_source_maps": true,
 
-  // Production is served on a custom domain only. The workers.dev address
-  // stays off; branch Previews keep their own URLs (turned on explicitly,
+  // Production is served on custom domains only: tools.harshalsawant.com,
+  // plus the old pappers.harshalsawant.com so existing links keep working.
+  // The workers.dev address stays off; branch Previews keep their own URLs (turned on explicitly,
   // because they would otherwise follow workers_dev and be off).
-  "routes": [{ "pattern": "pappers.harshalsawant.com", "custom_domain": true }],
+  "routes": [
+    { "pattern": "tools.harshalsawant.com", "custom_domain": true },
+    { "pattern": "pappers.harshalsawant.com", "custom_domain": true }
+  ],
   "workers_dev": false,
   "preview_urls": true,
 
