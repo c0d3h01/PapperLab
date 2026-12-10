@@ -91,3 +91,23 @@ Keep helpers pure where possible. Pure code runs in Vitest under Node; anything 
 - `tests/unit`: Vitest, Node. Fixtures in `testdata/`.
 - `tests/e2e/run.mjs`: opens every tool page in Chromium against `astro preview`, uploads a fixture, runs it and checks the downloads. Pass tool ids to run a subset.
 - `tests/e2e/ui.mjs`: navigation, theme, palette, layout overflow and page-error checks at desktop and phone sizes.
+
+## Tools for programs
+
+The engine also runs outside the browser, for AI assistants, scripts and other software. Three surfaces share one core in `src/api/`:
+
+```
+ catalog ──► src/api/schema.ts (JSON Schema, option validation)
+                   │
+ src/api/call.ts (counts, sizes, deadline) ◄── src/api/server.ts (catalog as an MCP server)
+        │                                              │
+        ├── worker/mcp.ts   POST /mcp       (Streamable HTTP, stateless)
+        ├── worker/v1.ts    /api/v1         (multipart or JSON, OpenAPI)
+        └── packages/cli    npx @c0d3h01/tools  (CLI, stdio MCP)
+```
+
+- **Which tools.** `src/api/surface.ts` lists the tools each surface offers. Hosted tools use only pdf-lib, fflate and the Office readers, the modules `worker/loaders.ts` bundles into the Worker. The npm package adds tools that need pdf.js text or qpdf in Node. Tools that draw on a canvas, need someone to place things on a page, OCR and AI are left out.
+- **MCP.** `src/api/mcp.ts` is a dependency-free JSON-RPC core. It speaks the stateless 2026-07-28 revision (`server/discover`, version in `_meta`) and the 2024–2025 revisions (an `initialize` handshake that only negotiates the version). No session state is kept either way, so any Worker isolate can answer any request.
+- **Files.** Hosted calls take Base64 or a public URL and return files embedded in the result; they run in memory under `HOSTED_LIMITS` (10 MB a file, 20 MB a call, 25 seconds) and the `TOOLS_LIMITER` rate limit, and nothing is stored or logged. Local calls take paths and write results next to the input without overwriting.
+- **Options** are validated against the catalog by `coerceOptions`, which accepts strings so form posts and command-line flags work, and names the field and allowed values when something is wrong.
+- **Tests.** `tests/unit/api.test.ts` runs every local tool through the MCP core and checks the hosted loaders match the hosted list. CI also builds the npm package and runs it.

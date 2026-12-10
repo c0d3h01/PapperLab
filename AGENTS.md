@@ -18,6 +18,7 @@ Node 22 (see `.node-version`).
 | End-to-end, every tool in Chromium | `npm run test:e2e` |
 | Some tools only | `node tests/e2e/run.mjs merge compress-image` |
 | Regenerate icons, OG image, screenshots | `npm run assets` |
+| Build the npm package (CLI and local MCP server) | `npm run build:cli` |
 
 `astro preview` keeps running in the background. Stop it with `npx astro preview stop` before `npm run assets` or e2e if a port is busy.
 
@@ -29,13 +30,16 @@ Node 22 (see `.node-version`).
 - `src/engine/pdf`, `office`, `text`, `layout`, `util`: shared engine code. Keep helpers pure so Vitest can run them in Node.
 - `src/components`: Svelte and Astro UI. `ToolRunner.svelte` renders any tool's form from its catalog entry. `studio/` is the visual editor.
 - `src/styles`: `tokens.css` (every colour, size and font), `base.css`, `components.css`, `site.css`.
-- `worker/`: the Cloudflare Worker for `/api` (Workers AI and Browser Run).
+- `src/api/`: the tools for programs, shared by every surface: option schemas from the catalog (`schema.ts`), one validated call (`call.ts`), the MCP protocol core (`mcp.ts`), the catalog as an MCP server (`server.ts`), OpenAPI (`openapi.ts`) and which tools each surface offers (`surface.ts`).
+- `worker/`: the Cloudflare Worker for `/api` (Workers AI and Browser Run), plus the hosted MCP server at `/mcp` (`mcp.ts`) and the HTTP API at `/api/v1` (`v1.ts`). `hosted.ts` holds their limits and file handling; `loaders.ts` lists the engine modules bundled into the Worker.
+- `packages/cli/`: the npm package `@c0d3h01/tools`, a CLI and stdio MCP server running the engine in Node. Built by `npm run build:cli` into `packages/cli/dist`.
 - `tests/unit`, `tests/e2e`, `testdata`.
 - `docs/`: architecture, adding a tool, design principles and the design system.
 
 ## Rules
 
-- **Privacy first.** New tools run on the device. Anything that sends data needs `runtime: "ai"` or `"cloud"` in the catalog and a line in `src/pages/privacy.md`.
+- **Privacy first.** New tools run on the device. Anything that sends data needs `runtime: "ai"` or `"cloud"` in the catalog and a line in `src/pages/privacy.md`. The hosted MCP server and `/api/v1` are the one place files reach the server, by the caller's choice: keep them in memory only, and never log file names or contents.
+- **Programmatic surfaces.** To offer a tool over MCP, the API or the CLI, add its id to `src/api/surface.ts` (and to `worker/loaders.ts` for hosted) and a case to `tests/unit/api.test.ts`. Only list tools that run without a canvas or DOM.
 - **Tokens only.** No raw colours or font sizes outside `src/styles/tokens.css`. `npm run check:tokens` fails otherwise. A deliberate exception needs a `/* token-exempt: reason */` comment.
 - **Contrast.** New text and fill pairs go in `tests/unit/tokens.test.ts`, which checks WCAG AA.
 - **Errors people can act on.** Throw `ToolError` (or `invalid(...)`) with a sentence that says what to do next. Never let a raw exception reach the page.
