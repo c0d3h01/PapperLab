@@ -10,7 +10,7 @@
   },
   "scripts": {
     "vendor": "node scripts/vendor.mjs",
-    "assets": "astro build && node scripts/assets.mjs",
+    "assets": "node scripts/assets.mjs",
     "dev": "npm run vendor && astro dev",
     "build": "npm run vendor && astro build",
     "preview": "npm run build && wrangler dev",
