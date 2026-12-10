@@ -1,66 +1,33 @@
 ---
-import Icon from "./Icon.astro";
-import Logo from "./Logo.astro";
 import StatusChip from "./StatusChip.svelte";
-import { GROUPS } from "~/catalog/tools";
 import { BUILD, LEGAL_PAGES, SITE } from "~/lib/site";
 
 const year = new Date().getFullYear();
-const product = [
-  { href: "/tools/", label: "All tools" },
+const links = [
+  { href: "/tools/", label: "Tools" },
   { href: "/studio/", label: "Studio" },
-  { href: "/tools/ask-pdf/", label: "Ask a PDF" },
-  { href: "/tools/merge/", label: "Merge PDF" },
-  { href: "/tools/compress/", label: "Compress PDF" },
-  { href: "/tools/pdf-to-word/", label: "PDF to Word" },
-];
-const project = [
   { href: "/about/", label: "About" },
-  { href: SITE.releases, label: "Releases" },
   { href: "/sponsor/", label: "Sponsor" },
-  { href: SITE.repo, label: "Source code" },
+  { href: SITE.repo, label: "GitHub" },
   { href: SITE.newIssue, label: "Report an issue" },
 ];
 const external = (href: string) => href.startsWith("http");
 ---
 <footer class="site-footer">
   <div class="site-footer__inner">
-    <div class="site-footer__top">
-      <div class="site-footer__about">
-        <a class="brand" href="/" aria-label="PaperLab home"><Logo /><span>PaperLab</span></a>
-        <p>Free, open-source PDF tools that run in your browser. Your files are processed on your device and never uploaded.</p>
-        <StatusChip client:idle />
-      </div>
-      <div class="site-footer__cols">
-        <nav aria-labelledby="f-product">
-          <h2 id="f-product">Product</h2>
-          <ul class="list-plain">{product.map((l) => <li><a href={l.href}>{l.label}</a></li>)}</ul>
-        </nav>
-        <nav aria-labelledby="f-jobs">
-          <h2 id="f-jobs">Tools by job</h2>
-          <ul class="list-plain">{GROUPS.map((g) => <li><a href={`/tools/#${g.id}`}>{g.name}</a></li>)}</ul>
-        </nav>
-        <nav aria-labelledby="f-project">
-          <h2 id="f-project">Project</h2>
-          <ul class="list-plain">{project.map((l) => <li><a href={l.href} rel={external(l.href) ? "noopener" : undefined}>{l.label}</a></li>)}</ul>
-        </nav>
-        <nav aria-labelledby="f-legal">
-          <h2 id="f-legal">Legal</h2>
-          <ul class="list-plain">{LEGAL_PAGES.map((l) => <li><a href={l.href}>{l.label}</a></li>)}</ul>
-        </nav>
-      </div>
-    </div>
-    <p class="site-footer__mark" aria-hidden="true">PaperLab</p>
-    <div class="site-footer__bottom">
-      <p>© {year} {SITE.copyrightHolder}. Code licensed under <a href={SITE.licenseUrl} rel="noopener">{SITE.license}</a>.</p>
-      <p class="site-footer__version">
-        <a href={SITE.releases} rel="noopener">Version {BUILD.version}</a>
-        {BUILD.commit && <> (<a href={BUILD.commitUrl} rel="noopener" aria-label={`Build commit ${BUILD.commit}`}><code>{BUILD.commit}</code></a>)</>}
-      </p>
-      <div class="site-footer__social">
-        <a class="btn btn--quiet btn--icon btn--sm" href={SITE.repo} rel="noopener" aria-label="PaperLab on GitHub"><Icon name="github" size={18} /></a>
-        <a class="btn btn--quiet btn--icon btn--sm" href={SITE.sponsor} rel="noopener" aria-label="Sponsor on GitHub"><Icon name="heart" size={18} /></a>
-      </div>
-    </div>
+    <p class="site-footer__line">
+      PaperLab runs in your browser. Files never leave your device.
+      <StatusChip client:idle />
+    </p>
+    <nav class="site-footer__links" aria-label="Site">
+      {links.map((l) => <a href={l.href} rel={external(l.href) ? "noopener" : undefined}>{l.label}</a>)}
+    </nav>
+    <nav class="site-footer__links site-footer__links--quiet" aria-label="Legal">
+      {LEGAL_PAGES.map((l) => <a href={l.href}>{l.label}</a>)}
+    </nav>
+    <p class="site-footer__meta">
+      © {year} {SITE.copyrightHolder} · <a href={SITE.licenseUrl} rel="noopener">{SITE.license}</a> ·
+      <a href={SITE.releases} rel="noopener">v{BUILD.version}</a>{BUILD.commit && <> <a href={BUILD.commitUrl} rel="noopener" aria-label={`Build commit ${BUILD.commit}`}><code>{BUILD.commit}</code></a></>}
+    </p>
   </div>
 </footer>
