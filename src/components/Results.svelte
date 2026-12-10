@@ -321,4 +321,14 @@
       opacity: 0;
     }
   }
+  @media (prefers-reduced-motion: reduce) {
+    .results__seal {
+      animation-name: seal-fade;
+    }
+  }
+  @keyframes seal-fade {
+    from {
+      opacity: 0;
+    }
+  }
 </style>

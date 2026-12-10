@@ -489,6 +489,20 @@
          which lets the sheet be dragged back off to the right. */
       touch-action: pan-y;
     }
+    /* Reduced motion: the sheet fades in place instead of sliding. On the
+       way out it moves off only once it has faded. */
+    @media (prefers-reduced-motion: reduce) {
+      .drawer__panel {
+        opacity: 0;
+        transition:
+          opacity var(--duration-base) var(--ease-out),
+          transform 0s linear var(--duration-base);
+      }
+      .drawer[data-state="open"] .drawer__panel {
+        opacity: 1;
+        transition: opacity var(--duration-base) var(--ease-out);
+      }
+    }
     .drawer__body {
       flex: 1;
       overflow: auto;

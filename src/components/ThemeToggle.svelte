@@ -12,11 +12,10 @@
       // storage may be blocked; the choice lasts for this page only
     }
   }
-  // Cross-fade the page between themes where the browser can, unless the
-  // person has asked for less motion.
+  // Cross-fade the page between themes where the browser can, so the
+  // brightness never jumps. A fade, not movement, so reduced motion keeps it.
   function toggle() {
-    const still = matchMedia("(prefers-reduced-motion: reduce)").matches;
-    if (still || !document.startViewTransition) return apply();
+    if (!document.startViewTransition) return apply();
     // The browser aborts the cross-fade if the page is busy or navigating;
     // the theme still changes, so the rejected promises are expected.
     const fade = document.startViewTransition(apply);
@@ -44,6 +43,16 @@
     from {
       opacity: 0;
       transform: rotate(-60deg) scale(0.85);
+    }
+  }
+  @media (prefers-reduced-motion: reduce) {
+    .theme-toggle__icon.spin {
+      animation-name: theme-fade;
+    }
+  }
+  @keyframes theme-fade {
+    from {
+      opacity: 0;
     }
   }
   .theme-toggle[aria-pressed="true"] {
