@@ -123,6 +123,113 @@ const groups = GROUPS.map((g) => ({ ...g, tools: TOOLS.filter((t) => t.group ===
         close();
       }
     });
+    // ---- Phones and tablets: drag the sheet back off to the right ----------
+    // The sheet follows the finger 1:1 from wherever it was grabbed, even
+    // mid-way through closing. On release it projects where the flick was
+    // heading, closes if that is past halfway, and finishes at the finger's
+    // speed so there is no seam between dragging and animating.
+    const scrim = drawer.querySelector<HTMLElement>(".drawer__scrim")!;
+    const still = matchMedia("(prefers-reduced-motion: reduce)");
+    const SLOP = 10; // px of movement before deciding it is a horizontal drag
+    const DRAWER_SLOPE = 0.72 / 0.32; // initial slope of --ease-drawer
+    type Drag = { id: number; x0: number; y0: number; base: number; x: number; decided: boolean; trail: { t: number; x: number }[] };
+    let drag: Drag | null = null;
+    let settle = 0;
+
+    // Where the sheet is on screen right now, mid-transition included.
+    const shownX = () => {
+      const t = getComputedStyle(panel).transform;
+      return t === "none" ? 0 : new DOMMatrixReadOnly(t).m41;
+    };
+    // Past the open position the sheet resists more the further it goes.
+    const rubberband = (over: number, dim = 40, c = 0.55) => (over * dim * c) / (dim + c * Math.abs(over));
+    // Where a flick would come to rest, as scroll deceleration would carry it.
+    const project = (v: number, rate = 0.998) => ((v / 1000) * rate) / (1 - rate);
+
+    function place(x: number) {
+      const width = panel.offsetWidth;
+      panel.style.transform = `translateX(${x < 0 ? rubberband(x) : x}px)`;
+      scrim.style.opacity = String(Math.max(0, Math.min(1, 1 - x / width)));
+    }
+    function release(d: Drag) {
+      const width = panel.offsetWidth;
+      const recent = d.trail.filter((p) => p.t >= d.trail[d.trail.length - 1]!.t - 100);
+      const first = recent[0]!, last = recent[recent.length - 1]!;
+      const v = last.t > first.t ? ((last.x - first.x) / (last.t - first.t)) * 1000 : 0; // px/s
+      const shut = d.x + project(v) > width / 2;
+      const left = shut ? width - d.x : d.x;
+      const toward = shut ? v : -v; // speed in the direction the sheet will travel
+      const fallback = parseFloat(getComputedStyle(document.documentElement).getPropertyValue("--duration-slow")) || 360;
+      // A duration whose opening speed matches the finger's, within reason.
+      const ms = still.matches ? 0 : toward > 50 ? Math.min(Math.max((left * DRAWER_SLOPE) / (toward / 1000), 120), 400) : fallback;
+      const curve = `${ms}ms var(--ease-drawer)`;
+      panel.style.transition = `transform ${curve}`;
+      scrim.style.transition = `opacity ${curve}`;
+      panel.style.transform = "";
+      scrim.style.opacity = "";
+      if (shut) close();
+      window.clearTimeout(settle);
+      settle = window.setTimeout(() => {
+        panel.style.transition = "";
+        scrim.style.transition = "";
+      }, ms + 20);
+    }
+
+    panel.addEventListener("pointerdown", (e) => {
+      if (wide.matches || e.pointerType === "mouse" || !e.isPrimary || drawer!.hidden) return;
+      const x = shownX();
+      drag = { id: e.pointerId, x0: e.clientX, y0: e.clientY, base: x, x, decided: false, trail: [{ t: e.timeStamp, x }] };
+      // Grabbed while it was still sliding away: catch it where it is.
+      if (!isOpen()) {
+        window.clearTimeout(closing);
+        window.clearTimeout(settle);
+        panel.style.transition = "none";
+        scrim.style.transition = "none";
+        place(x);
+        drawer!.dataset.state = "open";
+        trigger!.setAttribute("aria-expanded", "true");
+        document.documentElement.setAttribute("data-drawer-open", "");
+        drag.decided = true;
+        panel.setPointerCapture(e.pointerId);
+      }
+    });
+    panel.addEventListener("pointermove", (e) => {
+      const d = drag;
+      if (!d || e.pointerId !== d.id) return;
+      const dx = e.clientX - d.x0;
+      if (!d.decided) {
+        const dy = e.clientY - d.y0;
+        if (Math.abs(dx) < SLOP && Math.abs(dy) < SLOP) return;
+        // Up, down or leftwards: it was a scroll or a tap, not a dismiss.
+        if (Math.abs(dy) >= Math.abs(dx) || dx < 0) return void (drag = null);
+        d.decided = true;
+        d.x0 = e.clientX; // start tracking from here, so the sheet doesn't jump by the slop
+        panel.setPointerCapture(e.pointerId);
+        panel.style.transition = "none";
+        scrim.style.transition = "none";
+        window.clearTimeout(settle);
+        return;
+      }
+      d.x = d.base + dx;
+      place(d.x);
+      d.trail.push({ t: e.timeStamp, x: d.x });
+      if (d.trail.length > 8) d.trail.shift();
+    });
+    const end = (e: PointerEvent) => {
+      const d = drag;
+      if (!d || e.pointerId !== d.id) return;
+      drag = null;
+      if (!d.decided) return;
+      // A drag that ended over a link is not a tap on it. The click, if
+      // any, comes in the same task as pointerup, so the guard goes after.
+      const guard = (c: Event) => (c.preventDefault(), c.stopPropagation());
+      panel.addEventListener("click", guard, { capture: true });
+      setTimeout(() => panel.removeEventListener("click", guard, { capture: true }), 0);
+      release(d);
+    };
+    panel.addEventListener("pointerup", end);
+    panel.addEventListener("pointercancel", end);
+
     // Search takes over from the drawer.
     document.addEventListener("paperlab:palette-open", () => close(false));
     wide.addEventListener("change", () => close(false));
