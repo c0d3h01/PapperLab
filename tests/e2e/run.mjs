@@ -86,7 +86,13 @@ async function fixtures() {
     cg.fill();
   }
   await writeFile(jpg, await cam.encode("jpeg", 97));
-  return { scan, photo, csv, html, xlsx, jpg };
+  const json = join(out, "records.json");
+  await writeFile(json, JSON.stringify([{ name: "Ada", address: { city: "London" } }, { name: "Grace", address: { city: "New York" } }]));
+  const zip = join(out, "bundle.zip");
+  await writeFile(zip, zipSync({ "notes/readme.txt": strToU8("Hello from a ZIP"), "data.json": strToU8('{"ok":true}') }));
+  const b64 = join(out, "hello-base64.txt");
+  await writeFile(b64, Buffer.from("%PDF-1.4 not really a pdf").toString("base64"));
+  return { scan, photo, csv, html, xlsx, jpg, json, zip, b64 };
 }
 
 /* ---------------------------------------------------------------- cases */
@@ -137,6 +143,15 @@ function cases(fx) {
     "crop-image": { files: [fx.jpg] },
     "rotate-image": { files: [fx.jpg] },
     "clean-image": { files: [fx.jpg] },
+    "make-favicon": { files: [fx.jpg] },
+    "hash-file": { files: [pdf, form] },
+    "zip-files": { files: [pdf, fx.csv, fx.jpg] },
+    unzip: { files: [fx.zip] },
+    base64: { files: [fx.b64], click: "Decode" },
+    "format-json": { files: [fx.json] },
+    "csv-to-json": { files: [fx.csv] },
+    "json-to-csv": { files: [fx.json] },
+    "qr-code": { files: null, fill: { text: "https://example.com" } },
     summarize: {},
     translate: { expect: "unavailable" },
     edit: { studio: "edit" },
@@ -169,8 +184,9 @@ async function serve() {
 
 async function runForm(page, id, c, kept) {
   const input = page.locator(".dropzone input[type=file]").first();
-  const files = c.from ? [kept[c.from]] : c.files ?? [pdf];
-  await input.setInputFiles(files);
+  const files = c.from ? [kept[c.from]] : c.files === undefined ? [pdf] : c.files;
+  if (files) await input.setInputFiles(files);
+  if (c.click) await page.locator(".runner > form").getByText(c.click, { exact: true }).click();
   if (c.waitFor) await page.waitForFunction((sel) => document.querySelector(sel)?.value, c.waitFor, { timeout: 15_000 }).catch(() => {});
   if (c.fillForm) {
     await page.locator(".form-filler input.input").first().fill("Ada Lovelace", { timeout: 15_000 });
