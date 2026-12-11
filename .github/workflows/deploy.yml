@@ -1,0 +1,57 @@
+name: Deploy
+
+# Ships main to Cloudflare once CI has passed on that commit, so a red build
+# never reaches tools.harshalsawant.com. Runs `npm run build` and
+# `wrangler deploy`, the same steps as `npm run deploy`.
+#
+# Needs two repository secrets: CLOUDFLARE_API_TOKEN (an API token made from
+# the "Edit Cloudflare Workers" template, scoped to this account and the
+# harshalsawant.com zone) and CLOUDFLARE_ACCOUNT_ID.
+#
+# workflow_run only fires from the copy of this file on the default branch.
+# "Run workflow" on the Actions tab redeploys the tip of main by hand.
+
+on:
+  workflow_run:
+    workflows: [CI]
+    types: [completed]
+    branches: [main]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+# One deploy at a time, never cancelled halfway. If several wait, only the
+# newest commit is deployed.
+concurrency:
+  group: deploy-production
+  cancel-in-progress: false
+
+jobs:
+  deploy:
+    if: >-
+      (github.event_name == 'workflow_dispatch' && github.ref == 'refs/heads/main') ||
+      (github.event.workflow_run.conclusion == 'success' &&
+       github.event.workflow_run.event == 'push' &&
+       github.event.workflow_run.head_repository.full_name == github.repository)
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    environment:
+      name: production
+      url: https://tools.harshalsawant.com
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: ${{ github.event.workflow_run.head_sha || github.sha }}
+      - uses: actions/setup-node@v4
+        with:
+          node-version-file: .node-version
+          cache: npm
+      - run: npm ci
+      - name: Build (vendor engine assets, then Astro)
+        run: npm run build
+      - name: Deploy to Cloudflare
+        run: npx wrangler deploy
+        env:
+          CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
+          CLOUDFLARE_ACCOUNT_ID: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}
